@@ -3,7 +3,8 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { Markdown } from '@/components/output/Markdown'
-import { allContentSlugs, findBySlug } from '@/lib/content'
+import { SiteShell } from '@/components/site/SiteShell'
+import { allContentSlugs, findBySlug, getNavigation } from '@/lib/content'
 import { isDir } from '@/lib/vfs/types'
 
 import styles from './page.module.css'
@@ -56,11 +57,11 @@ export default async function ContentPage({ params }: PageParams) {
     : `/?c=${encodeURIComponent(`cat ${node.path}`)}`
 
   return (
-    <div className={styles.wrap}>
+    <SiteShell nav={getNavigation()}>
       <article className={styles.page}>
         <header className={styles.header}>
           <nav className={styles.breadcrumb}>
-            <Link href="/">~</Link>
+            <Link href="/home">home</Link>
             {slug.map((segment, index) => (
               <span key={segment} className={styles.crumb}>
                 <span className={styles.slash}>/</span>
@@ -79,7 +80,7 @@ export default async function ContentPage({ params }: PageParams) {
 
         {isDir(node) ? (
           <>
-            <h1 className={styles.title}>{node.path}</h1>
+            <h1 className={styles.title}>{title}</h1>
             <ul className={styles.index}>
               {node.children
                 .filter((child) => !child.name.startsWith('.'))
@@ -102,11 +103,7 @@ export default async function ContentPage({ params }: PageParams) {
           <Markdown source={node.content} />
         )}
 
-        <footer className={styles.footer}>
-          <span>{title}</span>
-          <Link href="/">back to the shell</Link>
-        </footer>
       </article>
-    </div>
+    </SiteShell>
   )
 }

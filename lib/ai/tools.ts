@@ -25,7 +25,7 @@ export interface ToolSchema {
   }
 }
 
-export const TOOL_SCHEMAS: ToolSchema[] = [
+const ALL_TOOLS: ToolSchema[] = [
   {
     type: 'function',
     function: {
@@ -161,4 +161,16 @@ export function runTool(root: VDir, name: string, rawArgs: string): ToolOutcome 
     default:
       return { result: `error: unknown tool ${name}` }
   }
+}
+
+/**
+ * Tools offered on a given surface.
+ *
+ * `open_editor` is withheld on the plain site: there is no editor window
+ * there, so offering it invites a call that can only be a no-op.
+ */
+export function toolsFor(surface: 'terminal' | 'page'): ToolSchema[] {
+  return surface === 'page'
+    ? ALL_TOOLS.filter((tool) => tool.function.name !== 'open_editor')
+    : ALL_TOOLS
 }

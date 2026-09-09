@@ -1,5 +1,6 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
+import { MODE_REDIRECT_SCRIPT } from '@/lib/mode'
 import { JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 
@@ -67,6 +68,7 @@ export default function RootLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
+        <script dangerouslySetInnerHTML={{ __html: MODE_REDIRECT_SCRIPT }} />
       </head>
       <body>
         {children}

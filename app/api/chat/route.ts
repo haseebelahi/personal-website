@@ -1,8 +1,8 @@
 import { after } from 'next/server'
 
-import { buildSystemPrompt } from '@/lib/ai/prompt'
+import { buildSystemPrompt, type Surface } from '@/lib/ai/prompt'
 import { checkRateLimit, RATE_LIMIT, usingSharedStore } from '@/lib/ai/ratelimit'
-import { runTool, TOOL_SCHEMAS, type ClientAction } from '@/lib/ai/tools'
+import { runTool, toolsFor, type ClientAction } from '@/lib/ai/tools'
 import { turnstileConfigured, verifyTurnstile } from '@/lib/ai/turnstile'
 import { getFilesystem } from '@/lib/content'
 
@@ -94,7 +94,7 @@ export async function POST(request: Request) {
     return badRequest('claude: no model configured on this host (OPENROUTER_API_KEY unset)', 503)
   }
 
-  let payload: { messages?: unknown; turnstileToken?: unknown }
+  let payload: { messages?: unknown; turnstileToken?: unknown; surface?: unknown }
   try {
     payload = await request.json()
   } catch {
@@ -111,6 +111,11 @@ export async function POST(request: Request) {
   if (latest.content.length > MAX_MESSAGE_LENGTH) {
     return badRequest(`message too long (max ${MAX_MESSAGE_LENGTH} characters)`)
   }
+
+  // Which face of the site is asking. Changes the advice the model gives and
+  // which tools make sense — there is no editor to open on the plain site.
+  const surface: Surface = payload.surface === 'page' ? 'page' : 'terminal'
+  const tools = toolsFor(surface)
 
   const ip = clientIp(request)
 
@@ -140,7 +145,7 @@ export async function POST(request: Request) {
     .map((message) => ({ role: message.role, content: message.content }))
 
   const messages: ChatMessage[] = [
-    { role: 'system', content: buildSystemPrompt() },
+    { role: 'system', content: buildSystemPrompt(surface) },
     ...history,
   ]
 
@@ -170,7 +175,7 @@ export async function POST(request: Request) {
               messages,
               // On the final round, drop the tools so the model is forced to
               // answer rather than requesting another call we will not run.
-              ...(lastRound ? {} : { tools: TOOL_SCHEMAS, tool_choice: 'auto' }),
+              ...(lastRound ? {} : { tools, tool_choice: 'auto' }),
               max_tokens: MAX_TOKENS,
               stream: true,
             }),
@@ -292,7 +297,7 @@ export async function POST(request: Request) {
     // Cheap operational signal: which commands are actually being used, and
     // whether the limiter is running in its per-instance fallback mode.
     console.log(
-      `[chat] ip=${ip} remaining=${limit.remaining} shared_store=${usingSharedStore()} gated=${turnstileConfigured()}`,
+      `[chat] ip=${ip} surface=${surface} remaining=${limit.remaining} shared_store=${usingSharedStore()} gated=${turnstileConfigured()}`,
     )
   })
 

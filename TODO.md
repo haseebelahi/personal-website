@@ -51,3 +51,12 @@ Working through `SPEC.md` §4 milestone by milestone. `[x]` = done and verified.
 - [x] 6.1 Keyboard a11y + screen-reader live region
 - [x] 6.2 Bundle budget check
 - [x] 6.3 Analytics + command events
+
+## M7 — Simple mode ✅
+- [x] 7.1 Shared streaming chat client, used by both terminal and panel
+- [x] 7.2 Mode preference (localStorage) + pre-paint redirect on `/`
+- [x] 7.3 Site chrome: header nav shared by home and content pages
+- [x] 7.4 Designed home page at `/home`, built from content frontmatter
+- [x] 7.5 `gui` command + persistent switch in the terminal title bar
+- [x] 7.6 Chat panel on the simple site
+- [x] 7.7 Verify: both modes, the switch, memory, SEO, mobile

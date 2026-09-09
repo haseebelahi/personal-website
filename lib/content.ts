@@ -175,3 +175,42 @@ export function allContentSlugs(): string[][] {
   walk(getFilesystem())
   return slugs
 }
+
+// --- Navigation for the plain-page mode -----------------------------------
+
+export interface NavItem {
+  label: string
+  href: string
+}
+
+/**
+ * Header navigation for the simple site.
+ *
+ * Order is declared rather than derived: the VFS sorts directories before
+ * files, which is right for `ls` and wrong for a nav bar. Entries are filtered
+ * against the tree, so deleting a content file removes its link rather than
+ * leaving a 404 behind.
+ */
+export function getNavigation(): NavItem[] {
+  const root = getFilesystem()
+  const declared: [string, string][] = [
+    ['about', '/about'],
+    ['experience', '/experience'],
+    ['projects', '/projects'],
+    ['writing', '/writing'],
+    ['contact', '/contact'],
+  ]
+
+  return declared
+    .filter(([label]) => {
+      const slug = label
+      return Boolean(lookup(root, `/${slug}.md`) ?? lookup(root, `/${slug}`))
+    })
+    .map(([label, href]) => ({ label, href }))
+}
+
+/** Frontmatter of `about.md`, which carries the identity block. */
+export function getIdentity(): FileMeta {
+  const about = lookup(getFilesystem(), '/about.md')
+  return about && about.kind === 'file' ? about.meta : {}
+}

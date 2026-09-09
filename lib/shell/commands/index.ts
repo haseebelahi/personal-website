@@ -9,6 +9,7 @@ import { code, nano } from './apps.ts'
 import { cat, cd, ls, pwd, tree } from './fs.ts'
 import { clear, help, history, open, whoami } from './meta.ts'
 import { exitCmd, rm, sl, sudo, vim } from './eggs.ts'
+import { gui } from './gui.ts'
 import { resume } from './resume.ts'
 import { neofetch } from './system.ts'
 import { theme } from './theme.ts'
@@ -42,6 +43,7 @@ export const COMMANDS: Command[] = [
   neofetch,
   resume,
   theme,
+  gui,
   // Easter eggs — hidden from `help` on purpose.
   sudo,
   rm,

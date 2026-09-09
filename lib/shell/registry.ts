@@ -40,6 +40,8 @@ export interface ShellEffects {
    * An initial question, if given, is asked immediately.
    */
   startChat(agent: AgentName, question?: string): void
+  /** Leaves the terminal for the plain-page version, remembering the choice. */
+  leaveTerminal(): void
 }
 
 export interface ShellEnv {

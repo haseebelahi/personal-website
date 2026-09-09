@@ -131,8 +131,13 @@ body {
 
 html {
   background: var(--bg);
-  /* Terminal owns scrolling; the document itself never scrolls. */
-  overflow: hidden;
+  /*
+    The document scrolls normally, which page mode needs for scroll
+    restoration between routes and for the mobile address bar to collapse.
+    The terminal simply sizes itself to the viewport and scrolls internally,
+    so there is nothing for the document to scroll there.
+  */
+  scrollbar-gutter: stable;
 }
 
 body {

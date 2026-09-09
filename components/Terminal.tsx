@@ -1,9 +1,11 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { ChatQuestion, ChatReply } from './ai/ChatTurn'
-import type { ChatWireMessage, StreamEvent, ToolTrace } from './ai/types'
+import type { ToolTrace } from './ai/types'
+import { streamChat, type ChatWireMessage } from '@/lib/ai/client'
 import { trackChatStart, trackCommand } from '@/lib/analytics'
 import { BOOT_SEQUENCE, DEEP_LINK_BANNER } from '@/lib/shell/boot'
 import { AGENTS } from '@/lib/shell/commands/ai'
@@ -12,6 +14,7 @@ import { completePaths } from '@/lib/shell/commands/fs'
 import type { OutputNode, Span } from '@/lib/shell/output'
 import type { AgentName, ShellEffects, ThemeName, WindowRequest } from '@/lib/shell/registry'
 import { runLine } from '@/lib/shell/run'
+import { writeMode } from '@/lib/mode'
 import { lookup } from '@/lib/vfs/resolve'
 import { isFile, type VDir, type VFile } from '@/lib/vfs/types'
 
@@ -80,6 +83,7 @@ export function Terminal({ root }: { root: VDir }) {
   /** Non-null while the prompt belongs to an assistant instead of the shell. */
   const [agent, setAgent] = useState<AgentName | null>(null)
 
+  const router = useRouter()
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const nextId = useRef(0)
@@ -149,6 +153,10 @@ export function Terminal({ root }: { root: VDir }) {
       openUrl(url) {
         window.open(url, '_blank', 'noopener,noreferrer')
       },
+      leaveTerminal() {
+        writeMode('page')
+        router.push('/home')
+      },
       startChat(next, question) {
         chatHistory.current = []
         setAgent(next)
@@ -156,7 +164,7 @@ export function Terminal({ root }: { root: VDir }) {
         if (question) void sendChatRef.current?.(question, next)
       },
     }),
-    [cwd, focusInput],
+    [cwd, focusInput, router],
   )
 
   const runCommand = useCallback(
@@ -299,54 +307,14 @@ export function Terminal({ root }: { root: VDir }) {
       inFlight.current = controller
       setBusy(true)
 
-      let answer = ''
-
       try {
-        const response = await fetch('/api/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            messages: chatHistory.current,
-            turnstileToken: turnstileToken.current,
-          }),
+        const { text: answer } = await streamChat({
+          messages: chatHistory.current,
+          turnstileToken: turnstileToken.current,
           signal: controller.signal,
-        })
-
-        if (!response.ok || !response.body) {
-          const detail = (await response.json().catch(() => null)) as { error?: string } | null
-          patch((entry) => ({
-            ...entry,
-            streaming: false,
-            error: detail?.error ?? `${forAgent}: request failed (${response.status})`,
-          }))
-          return
-        }
-
-        const reader = response.body.getReader()
-        const decoder = new TextDecoder()
-        let buffer = ''
-
-        while (true) {
-          const { done, value } = await reader.read()
-          if (done) break
-          buffer += decoder.decode(value, { stream: true })
-
-          // Newline-delimited JSON; the last fragment may be incomplete.
-          const lines = buffer.split('\n')
-          buffer = lines.pop() ?? ''
-
-          for (const line of lines) {
-            if (!line.trim()) continue
-            let event: StreamEvent
-            try {
-              event = JSON.parse(line)
-            } catch {
-              continue
-            }
-
+          onEvent(event) {
             switch (event.type) {
               case 'text':
-                answer += event.delta
                 patch((entry) => ({ ...entry, text: entry.text + event.delta }))
                 break
               case 'tool':
@@ -367,21 +335,11 @@ export function Terminal({ root }: { root: VDir }) {
               case 'done':
                 break
             }
-          }
-        }
+          },
+        })
 
         if (answer) {
-          chatHistory.current = [
-            ...chatHistory.current,
-            { role: 'assistant', content: answer },
-          ]
-        }
-      } catch (error) {
-        if (!(error instanceof DOMException && error.name === 'AbortError')) {
-          patch((entry) => ({
-            ...entry,
-            error: error instanceof Error ? error.message : 'request failed',
-          }))
+          chatHistory.current = [...chatHistory.current, { role: 'assistant', content: answer }]
         }
       } finally {
         patch((entry) => ({ ...entry, streaming: false }))
@@ -771,6 +729,14 @@ export function Terminal({ root }: { root: VDir }) {
                 ? `haseeb — ${agent}`
                 : `haseeb — zsh — ${displayCwd(cwd)}`}
           </span>
+          <button
+            type="button"
+            className={styles.pageButton}
+            onClick={() => effects.leaveTerminal()}
+            title="Show this site as ordinary web pages"
+          >
+            view as page
+          </button>
           <button type="button" className={styles.themeButton} onClick={cycleTheme}>
             {theme}
           </button>

@@ -73,6 +73,7 @@ function harness(): Harness {
       state.opened.push(url)
     },
     startChat() {},
+    leaveTerminal() {},
   }
 
   const env: ShellEnv = {
