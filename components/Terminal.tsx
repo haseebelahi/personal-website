@@ -628,8 +628,13 @@ export function Terminal({ root }: { root: VDir }) {
       }
 
       if (event.key === 'Tab') {
+        // Tab is how keyboard-only visitors move between controls, so it can
+        // only be stolen when there is actually something to complete.
+        // Shift+Tab always moves focus, and Tab on an empty line moves focus
+        // forward — otherwise the terminal is a focus trap.
+        if (event.shiftKey || value === '' || agent) return
         event.preventDefault()
-        if (!agent) complete()
+        complete()
         return
       }
 
@@ -765,6 +770,12 @@ export function Terminal({ root }: { root: VDir }) {
           </button>
         </div>
 
+        <p className="sr-only">
+          This is a simulated terminal. Type a command and press Enter; `help`
+          lists what it understands. Every page here also exists as an ordinary
+          web page — press Tab to reach the links, or visit /about.
+        </p>
+
         <div className={styles.viewport}>
           <div
             ref={scrollRef}
@@ -776,7 +787,11 @@ export function Terminal({ root }: { root: VDir }) {
           >
           <div className={styles.stream}>
             {entries.map((entry) => (
-              <div key={entry.id} className={styles.entry}>
+              <div
+                key={entry.id}
+                className={styles.entry}
+                aria-busy={entry.kind === 'chat-reply' && entry.streaming ? true : undefined}
+              >
                 {entry.kind === 'command' ? (
                   <>
                     <div className={styles.echo}>

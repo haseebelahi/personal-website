@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint app lib components",
     "test": "node --test --conditions=react-server \"lib/**/*.test.ts\"",
-    "check": "tsc --noEmit && npm run lint --silent && npm run test --silent"
+    "check": "tsc --noEmit && npm run lint --silent && npm run test --silent",
+    "budget": "node scripts/check-bundle.mjs"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",

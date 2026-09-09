@@ -48,6 +48,6 @@ Working through `SPEC.md` §4 milestone by milestone. `[x]` = done and verified.
 - [x] 5.4 Mobile command chips
 
 ## M6 — Polish
-- [ ] 6.1 Keyboard a11y + screen-reader live region
-- [ ] 6.2 Bundle budget check
-- [ ] 6.3 Analytics + command events
+- [x] 6.1 Keyboard a11y + screen-reader live region
+- [x] 6.2 Bundle budget check
+- [ ] 6.3 Analytics + command events  ← needs your call: sends visitor data to a third party
