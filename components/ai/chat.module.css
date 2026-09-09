@@ -1,0 +1,107 @@
+.question {
+  display: flex;
+  gap: 1ch;
+  align-items: baseline;
+}
+
+.questionSigil {
+  flex: none;
+  color: var(--accent);
+  user-select: none;
+}
+
+.questionText {
+  color: var(--fg);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.reply {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+}
+
+/* Tool calls are shown as they happen — the model driving the terminal is the
+   interesting part, so it should be visible rather than hidden. */
+.tools {
+  display: flex;
+  flex-direction: column;
+  color: var(--fg-faint);
+}
+
+.tool {
+  display: flex;
+  gap: 1ch;
+}
+
+.toolArrow {
+  color: var(--accent-line);
+}
+
+.body {
+  display: flex;
+  gap: 1ch;
+  align-items: baseline;
+  max-width: 78ch;
+}
+
+.sigil {
+  flex: none;
+  color: var(--accent);
+  user-select: none;
+}
+
+.markdown {
+  min-width: 0;
+}
+
+/* Assistant prose is the one place the site is not terse — give it room. */
+.markdown :global(p) {
+  color: var(--fg);
+}
+
+.thinking {
+  display: flex;
+  gap: 1ch;
+  align-items: baseline;
+}
+
+.dots {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  height: calc(var(--fs-base) * var(--line));
+}
+
+.dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--fg-faint);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+.error {
+  color: var(--error);
+}

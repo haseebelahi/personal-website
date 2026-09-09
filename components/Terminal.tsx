@@ -2,11 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
+import { ChatQuestion, ChatReply } from './ai/ChatTurn'
+import type { ChatWireMessage, StreamEvent, ToolTrace } from './ai/types'
 import { BOOT_SEQUENCE, DEEP_LINK_BANNER } from '@/lib/shell/boot'
+import { AGENTS } from '@/lib/shell/commands/ai'
 import { createRegistry } from '@/lib/shell/commands/index'
 import { completePaths } from '@/lib/shell/commands/fs'
 import type { OutputNode, Span } from '@/lib/shell/output'
-import type { ShellEffects, ThemeName, WindowRequest } from '@/lib/shell/registry'
+import type { AgentName, ShellEffects, ThemeName, WindowRequest } from '@/lib/shell/registry'
 import { runLine } from '@/lib/shell/run'
 import { lookup } from '@/lib/vfs/resolve'
 import { isFile, type VDir, type VFile } from '@/lib/vfs/types'
@@ -17,18 +20,28 @@ import { CodeWindow } from './windows/CodeWindow'
 import { NanoPane } from './windows/NanoPane'
 import styles from './Terminal.module.css'
 
-interface Entry {
-  id: number
-  /**
-   * `command` echoes a prompt and the typed line above its output — including
-   * for a bare Enter, which a real shell answers with a fresh prompt. `log` is
-   * printed by the terminal itself and has no prompt.
-   */
-  kind: 'command' | 'log'
-  cwd: string
-  input: string
-  output: OutputNode[]
-}
+/**
+ * One block in the scrollback.
+ *
+ * `command` echoes a prompt and the typed line above its output — including
+ * for a bare Enter, which a real shell answers with a fresh prompt. `log` is
+ * printed by the terminal itself and has no prompt. The two chat kinds are
+ * entries rather than separate state so a conversation interleaves with
+ * command output in the order it actually happened.
+ */
+type Entry =
+  | { id: number; kind: 'command'; cwd: string; input: string; output: OutputNode[] }
+  | { id: number; kind: 'log'; output: OutputNode[] }
+  | { id: number; kind: 'chat-user'; text: string }
+  | {
+      id: number
+      kind: 'chat-reply'
+      agent: AgentName
+      text: string
+      tools: ToolTrace[]
+      streaming: boolean
+      error?: string
+    }
 
 /** `/` reads as `~`, since a visitor is always home. */
 function displayCwd(cwd: string): string {
@@ -60,6 +73,8 @@ export function Terminal({ root }: { root: VDir }) {
   const [historyIndex, setHistoryIndex] = useState<number | null>(null)
   /** One GUI app at a time — see SPEC.md A1. */
   const [app, setApp] = useState<WindowRequest | null>(null)
+  /** Non-null while the prompt belongs to an assistant instead of the shell. */
+  const [agent, setAgent] = useState<AgentName | null>(null)
 
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -71,6 +86,13 @@ export function Terminal({ root }: { root: VDir }) {
   /** Input as it was before the visitor started walking history. */
   const draft = useRef('')
   const history = useRef<string[]>([])
+  /** Conversation sent to the model; separate from shell history. */
+  const chatHistory = useRef<ChatWireMessage[]>([])
+  const inFlight = useRef<AbortController | null>(null)
+  /** Set by the Turnstile widget when one is configured; else undefined. */
+  const turnstileToken = useRef<string | undefined>(undefined)
+  /** Lets `startChat` ask a question before `sendChat` is declared below. */
+  const sendChatRef = useRef<((question: string, agent: AgentName) => Promise<void>) | null>(null)
 
   const registry = useMemo(() => createRegistry(), [])
 
@@ -121,6 +143,11 @@ export function Terminal({ root }: { root: VDir }) {
       openUrl(url) {
         window.open(url, '_blank', 'noopener,noreferrer')
       },
+      startChat(next, question) {
+        chatHistory.current = []
+        setAgent(next)
+        if (question) void sendChatRef.current?.(question, next)
+      },
     }),
     [cwd, focusInput],
   )
@@ -134,7 +161,7 @@ export function Terminal({ root }: { root: VDir }) {
       // command still shows what is happening.
       setEntries((previous) => [
         ...previous,
-        { id, kind: 'command', cwd, input: trimmed, output: [] },
+        { id, kind: 'command' as const, cwd, input: trimmed, output: [] },
       ])
       if (record) {
         setValue('')
@@ -170,7 +197,11 @@ export function Terminal({ root }: { root: VDir }) {
           registry,
         })
         setEntries((previous) =>
-          previous.map((entry) => (entry.id === id ? { ...entry, output: result.output } : entry)),
+          previous.map((entry) =>
+            entry.id === id && entry.kind === 'command'
+              ? { ...entry, output: result.output }
+              : entry,
+          ),
         )
       } finally {
         setBusy(false)
@@ -192,6 +223,158 @@ export function Terminal({ root }: { root: VDir }) {
   useEffect(() => {
     runCommandRef.current = runCommand
   }, [runCommand])
+
+
+  /**
+   * Sends a question to the assistant and streams the reply into the
+   * scrollback.
+   *
+   * The reply entry is created immediately and patched as events arrive, so
+   * tool calls appear while they happen rather than after the fact.
+   */
+  const sendChat = useCallback(
+    async (question: string, forAgent: AgentName) => {
+      const questionId = nextId.current++
+      const replyId = nextId.current++
+
+      setEntries((previous) => [
+        ...previous,
+        { id: questionId, kind: 'chat-user' as const, text: question },
+        {
+          id: replyId,
+          kind: 'chat-reply' as const,
+          agent: forAgent,
+          text: '',
+          tools: [],
+          streaming: true,
+        },
+      ])
+      setValue('')
+      setCaret(0)
+
+      const patch = (
+        update: (entry: Extract<Entry, { kind: 'chat-reply' }>) => Extract<
+          Entry,
+          { kind: 'chat-reply' }
+        >,
+      ) => {
+        setEntries((previous) =>
+          previous.map((entry) =>
+            entry.id === replyId && entry.kind === 'chat-reply' ? update(entry) : entry,
+          ),
+        )
+      }
+
+      chatHistory.current = [...chatHistory.current, { role: 'user', content: question }]
+
+      const controller = new AbortController()
+      inFlight.current = controller
+      setBusy(true)
+
+      let answer = ''
+
+      try {
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            messages: chatHistory.current,
+            turnstileToken: turnstileToken.current,
+          }),
+          signal: controller.signal,
+        })
+
+        if (!response.ok || !response.body) {
+          const detail = (await response.json().catch(() => null)) as { error?: string } | null
+          patch((entry) => ({
+            ...entry,
+            streaming: false,
+            error: detail?.error ?? `${forAgent}: request failed (${response.status})`,
+          }))
+          return
+        }
+
+        const reader = response.body.getReader()
+        const decoder = new TextDecoder()
+        let buffer = ''
+
+        while (true) {
+          const { done, value } = await reader.read()
+          if (done) break
+          buffer += decoder.decode(value, { stream: true })
+
+          // Newline-delimited JSON; the last fragment may be incomplete.
+          const lines = buffer.split('\n')
+          buffer = lines.pop() ?? ''
+
+          for (const line of lines) {
+            if (!line.trim()) continue
+            let event: StreamEvent
+            try {
+              event = JSON.parse(line)
+            } catch {
+              continue
+            }
+
+            switch (event.type) {
+              case 'text':
+                answer += event.delta
+                patch((entry) => ({ ...entry, text: entry.text + event.delta }))
+                break
+              case 'tool':
+                patch((entry) => ({
+                  ...entry,
+                  tools: [...entry.tools, { name: event.name, path: event.path }],
+                }))
+                break
+              case 'action':
+                // The model can only ask for things the terminal already does.
+                if (event.action.kind === 'open_editor') {
+                  setApp({ app: 'code', path: event.action.path })
+                }
+                break
+              case 'error':
+                patch((entry) => ({ ...entry, error: event.message }))
+                break
+              case 'done':
+                break
+            }
+          }
+        }
+
+        if (answer) {
+          chatHistory.current = [
+            ...chatHistory.current,
+            { role: 'assistant', content: answer },
+          ]
+        }
+      } catch (error) {
+        if (!(error instanceof DOMException && error.name === 'AbortError')) {
+          patch((entry) => ({
+            ...entry,
+            error: error instanceof Error ? error.message : 'request failed',
+          }))
+        }
+      } finally {
+        patch((entry) => ({ ...entry, streaming: false }))
+        inFlight.current = null
+        setBusy(false)
+        focusInput()
+      }
+    },
+    [focusInput],
+  )
+
+  useEffect(() => {
+    sendChatRef.current = sendChat
+  }, [sendChat])
+
+  const leaveChat = useCallback(() => {
+    inFlight.current?.abort()
+    inFlight.current = null
+    chatHistory.current = []
+    setAgent(null)
+  }, [])
 
   const actions = useMemo(
     () => ({
@@ -231,9 +414,7 @@ export function Terminal({ root }: { root: VDir }) {
         ...previous,
         {
           id: nextId.current++,
-          kind: 'log',
-          cwd: '/',
-          input: '',
+          kind: 'log' as const,
           output: [{ kind: 'lines', lines: [spans] }],
         },
       ])
@@ -381,13 +562,32 @@ export function Terminal({ root }: { root: VDir }) {
 
       if (event.key === 'Enter' && !event.shiftKey) {
         event.preventDefault()
-        if (!busy) submit(value)
+        if (busy) return
+        if (agent) {
+          const question = value.trim()
+          if (question === '') return
+          // `exit` is handled here rather than as a command so it works even
+          // while the shell is not listening.
+          if (question === 'exit' || question === 'quit' || question === ':q') {
+            setEntries((previous) => [
+              ...previous,
+              { id: nextId.current++, kind: 'chat-user' as const, text: question },
+            ])
+            setValue('')
+            setCaret(0)
+            leaveChat()
+            return
+          }
+          void sendChat(question, agent)
+          return
+        }
+        submit(value)
         return
       }
 
       if (event.key === 'Tab') {
         event.preventDefault()
-        complete()
+        if (!agent) complete()
         return
       }
 
@@ -407,8 +607,15 @@ export function Terminal({ root }: { root: VDir }) {
 
       switch (event.key) {
         case 'c': {
-          // Abandon the line, leaving it visible with a `^C` marker.
           event.preventDefault()
+          if (agent) {
+            // In a chat, ^C abandons the conversation, as it would a program.
+            leaveChat()
+            setValue('')
+            setCaret(0)
+            return
+          }
+          // Otherwise abandon the line, leaving it visible with a `^C` marker.
           setEntries((previous) => [
             ...previous,
             { id: nextId.current++, kind: 'command', cwd, input: `${value}^C`, output: [] },
@@ -462,7 +669,7 @@ export function Terminal({ root }: { root: VDir }) {
           break
       }
     },
-    [busy, complete, cwd, submit, value, walkHistory],
+    [agent, busy, complete, cwd, leaveChat, sendChat, submit, value, walkHistory],
   )
 
   // Clicking anywhere in the terminal focuses the prompt, unless the visitor
@@ -505,7 +712,11 @@ export function Terminal({ root }: { root: VDir }) {
             <i /> <i /> <i />
           </span>
           <span className={styles.title}>
-            {booting ? 'booting — press any key to skip' : `haseeb — zsh — ${displayCwd(cwd)}`}
+            {booting
+              ? 'booting — press any key to skip'
+              : agent
+                ? `haseeb — ${agent}`
+                : `haseeb — zsh — ${displayCwd(cwd)}`}
           </span>
           <button type="button" className={styles.themeButton} onClick={cycleTheme}>
             {theme}
@@ -525,17 +736,30 @@ export function Terminal({ root }: { root: VDir }) {
             {entries.map((entry) => (
               <div key={entry.id} className={styles.entry}>
                 {entry.kind === 'command' ? (
-                  <div className={styles.echo}>
-                    <Prompt cwd={entry.cwd} />
-                    <span className={styles.echoInput}>{entry.input}</span>
-                  </div>
+                  <>
+                    <div className={styles.echo}>
+                      <Prompt cwd={entry.cwd} />
+                      <span className={styles.echoInput}>{entry.input}</span>
+                    </div>
+                    <OutputView nodes={entry.output} />
+                  </>
                 ) : null}
-                <OutputView nodes={entry.output} />
+                {entry.kind === 'log' ? <OutputView nodes={entry.output} /> : null}
+                {entry.kind === 'chat-user' ? <ChatQuestion text={entry.text} /> : null}
+                {entry.kind === 'chat-reply' ? (
+                  <ChatReply
+                    agent={entry.agent}
+                    text={entry.text}
+                    tools={entry.tools}
+                    streaming={entry.streaming}
+                    error={entry.error}
+                  />
+                ) : null}
               </div>
             ))}
 
             <div className={styles.inputRow}>
-              <Prompt cwd={cwd} />
+              {agent ? <ChatPrompt agent={agent} /> : <Prompt cwd={cwd} />}
               <div className={styles.inputWrap}>
                 {/* Mirrors the input to position a block caret exactly, even
                     across wrapped lines, without measuring anything. */}
@@ -585,6 +809,15 @@ export function Terminal({ root }: { root: VDir }) {
         />
       ) : null}
     </TerminalActionsContext.Provider>
+  )
+}
+
+function ChatPrompt({ agent }: { agent: AgentName }) {
+  return (
+    <span className={styles.prompt} aria-hidden>
+      <span className={styles.agent}>{AGENTS[agent].label.toLowerCase()}</span>
+      <span className={styles.sigil}>&gt;</span>
+    </span>
   )
 }
 

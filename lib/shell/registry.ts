@@ -12,6 +12,12 @@ import type { CommandResult } from './output.ts'
 
 export type ThemeName = 'dark' | 'light' | 'retro'
 
+/**
+ * The two assistant skins. Same route, same model, same tools — only the
+ * chrome differs, which is the whole joke.
+ */
+export type AgentName = 'claude' | 'codex'
+
 /** A GUI app the terminal should open. */
 export interface WindowRequest {
   /** `code` floats in a draggable window; `nano` takes over the terminal. */
@@ -29,6 +35,11 @@ export interface ShellEffects {
   typeIntoPrompt(text: string): void
   /** Opens a URL in a new tab. */
   openUrl(url: string): void
+  /**
+   * Hands the prompt over to an assistant until the visitor exits.
+   * An initial question, if given, is asked immediately.
+   */
+  startChat(agent: AgentName, question?: string): void
 }
 
 export interface ShellEnv {

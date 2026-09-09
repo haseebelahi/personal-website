@@ -72,6 +72,7 @@ function harness(): Harness {
     openUrl(url) {
       state.opened.push(url)
     },
+    startChat() {},
   }
 
   const env: ShellEnv = {

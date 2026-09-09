@@ -4,6 +4,7 @@
 
 import { CommandRegistry } from '../registry.ts'
 import type { Command } from '../registry.ts'
+import { claude, codex, exitCommand } from './ai.ts'
 import { code, nano } from './apps.ts'
 import { cat, cd, ls, pwd, tree } from './fs.ts'
 import { clear, help, history, open, whoami } from './meta.ts'
@@ -17,6 +18,10 @@ export const COMMANDS: Command[] = [
   pwd,
   cat,
   tree,
+  // Assistants
+  claude,
+  codex,
+  exitCommand,
   // Apps
   code,
   nano,

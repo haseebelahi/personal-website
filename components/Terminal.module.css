@@ -134,6 +134,10 @@
   color: var(--fg-dim);
 }
 
+.agent {
+  color: var(--accent);
+}
+
 .path {
   margin-left: 1ch;
   color: var(--dir);
