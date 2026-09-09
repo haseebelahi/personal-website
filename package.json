@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint app lib components",
-    "test": "node --test \"lib/**/*.test.ts\"",
+    "test": "node --test --conditions=react-server \"lib/**/*.test.ts\"",
     "check": "tsc --noEmit && npm run lint --silent && npm run test --silent"
   },
   "dependencies": {
@@ -24,6 +24,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.3.4",
+    "server-only": "^0.0.1",
     "typescript": "^5"
   }
 }

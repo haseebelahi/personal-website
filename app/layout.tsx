@@ -54,7 +54,16 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" data-theme="dark" className={mono.variable}>
+    // The bootstrap script below rewrites `data-theme` before React
+    // hydrates, so the server-rendered value legitimately differs from the
+    // client's. Suppressing the warning here is the sanctioned fix; the
+    // attribute is the only thing that differs.
+    <html
+      lang="en"
+      data-theme="dark"
+      className={mono.variable}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
       </head>

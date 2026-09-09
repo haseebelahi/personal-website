@@ -93,8 +93,9 @@ function notFound(name: string, registry: CommandRegistry): OutputNode {
 }
 
 export async function runLine(options: RunOptions): Promise<RunResult> {
-  const { input, root, env, registry } = options
+  const { input, root, registry } = options
   let cwd = options.cwd
+  let env = options.env
 
   const parsed = parse(input)
   if (!parsed.ok) {
@@ -113,6 +114,12 @@ export async function runLine(options: RunOptions): Promise<RunResult> {
     setCwd(path: string) {
       cwd = path
       options.effects.setCwd(path)
+    },
+    setTheme(theme) {
+      // `theme retro && neofetch` should report retro, not the theme that was
+      // current when the line started.
+      env = { ...env, theme }
+      options.effects.setTheme(theme)
     },
   }
 

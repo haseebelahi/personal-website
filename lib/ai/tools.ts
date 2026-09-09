@@ -131,6 +131,12 @@ export function runTool(root: VDir, name: string, rawArgs: string): ToolOutcome 
   // the virtual filesystem, which is the only thing this can reach anyway.
   const path = resolvePath('/', requested)
 
+  // Hidden entries are the site's easter eggs. They are kept out of the system
+  // prompt, and blocked here too so a guessed path cannot reach them either.
+  if (path.split('/').some((segment) => segment.startsWith('.'))) {
+    return { result: `error: no such path: ${requested}` }
+  }
+
   switch (name) {
     case 'list_dir':
       return { result: describe(root, path) }

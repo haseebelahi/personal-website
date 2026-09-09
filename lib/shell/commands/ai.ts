@@ -71,13 +71,3 @@ function makeAgentCommand(agent: AgentName): Command {
 
 export const claude = makeAgentCommand('claude')
 export const codex = makeAgentCommand('codex')
-
-/** Leaves chat mode. Hidden: it only makes sense once you are in a chat. */
-export const exitCommand: Command = {
-  name: 'exit',
-  summary: 'leave the assistant',
-  hidden: true,
-  run() {
-    return ok({ kind: 'lines', lines: [[span('not in a chat.', 'faint')]] })
-  },
-}

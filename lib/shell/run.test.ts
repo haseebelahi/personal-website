@@ -199,10 +199,12 @@ test('wc counts piped input', async () => {
 
 test('an unknown command suggests a near match', async () => {
   const sh = harness()
-  const { text, code } = await sh.run('sl')
+  // A transposition, which is the typo people actually make — and the reason
+  // the suggester uses optimal string alignment rather than Levenshtein.
+  const { text, code } = await sh.run('pdw')
   assert.equal(code, 127)
   assert.match(text, /command not found/)
-  assert.match(text, /did you mean `ls`/)
+  assert.match(text, /did you mean `pwd`/)
 })
 
 test('a syntax error is reported without running anything', async () => {

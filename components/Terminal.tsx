@@ -62,6 +62,9 @@ function commonPrefix(values: string[]): string {
 
 const THEMES: ThemeName[] = ['dark', 'light', 'retro']
 
+/** Shown only on narrow screens, where typing commands is unrealistic. */
+const MOBILE_CHIPS = ['ls', 'resume', 'claude', 'ls projects', 'help']
+
 export function Terminal({ root }: { root: VDir }) {
   const [entries, setEntries] = useState<Entry[]>([])
   const [value, setValue] = useState('')
@@ -93,6 +96,8 @@ export function Terminal({ root }: { root: VDir }) {
   const turnstileToken = useRef<string | undefined>(undefined)
   /** Lets `startChat` ask a question before `sendChat` is declared below. */
   const sendChatRef = useRef<((question: string, agent: AgentName) => Promise<void>) | null>(null)
+  /** Clicked output routes through here, so it matches what typing would do. */
+  const submitLineRef = useRef<((text: string) => void) | null>(null)
 
   const registry = useMemo(() => createRegistry(), [])
 
@@ -193,12 +198,29 @@ export function Terminal({ root }: { root: VDir }) {
             guiMinWidth: 1024,
             startedAt: (startedAt.current ??= Date.now()),
           },
-          effects,
+          effects: {
+            ...effects,
+            clearScreen() {
+              // Drop everything before this command, and strip this command's
+              // own echo — the screen was cleared, so showing the line that
+              // cleared it is wrong. The entry itself survives because a
+              // chained `clear && neofetch` still has output to write into it.
+              setEntries((previous) =>
+                previous
+                  .filter((entry) => entry.id >= id)
+                  .map((entry) =>
+                    entry.id === id
+                      ? { id: entry.id, kind: 'log' as const, output: [] }
+                      : entry,
+                  ),
+              )
+            },
+          },
           registry,
         })
         setEntries((previous) =>
           previous.map((entry) =>
-            entry.id === id && entry.kind === 'command'
+            entry.id === id && (entry.kind === 'command' || entry.kind === 'log')
               ? { ...entry, output: result.output }
               : entry,
           ),
@@ -376,17 +398,56 @@ export function Terminal({ root }: { root: VDir }) {
     setAgent(null)
   }, [])
 
+  const EXIT_WORDS = ['exit', 'quit', ':q']
+
+  /**
+   * Submits a line, whether it was typed or clicked in the output.
+   * Clicking a command must behave exactly as typing it would, which means
+   * both paths have to agree on who currently owns the prompt.
+   */
+  const submitLine = useCallback(
+    (text: string) => {
+      if (busy) return
+      if (!agent) {
+        submit(text)
+        return
+      }
+
+      const question = text.trim()
+      if (question === '') return
+
+      if (EXIT_WORDS.includes(question)) {
+        setEntries((previous) => [
+          ...previous,
+          { id: nextId.current++, kind: 'chat-user' as const, text: question },
+        ])
+        setValue('')
+        setCaret(0)
+        leaveChat()
+        return
+      }
+
+      void sendChat(question, agent)
+    },
+    // EXIT_WORDS is a module-level constant in spirit; it is stable.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [agent, busy, leaveChat, sendChat, submit],
+  )
+
+  useEffect(() => {
+    submitLineRef.current = submitLine
+  }, [submitLine])
+
   const actions = useMemo(
     () => ({
       run(command: string) {
-        if (busy) return
-        submit(command)
+        submitLineRef.current?.(command)
       },
       type(text: string) {
         effects.typeIntoPrompt(text)
       },
     }),
-    [busy, effects, submit],
+    [effects],
   )
 
 
@@ -562,26 +623,7 @@ export function Terminal({ root }: { root: VDir }) {
 
       if (event.key === 'Enter' && !event.shiftKey) {
         event.preventDefault()
-        if (busy) return
-        if (agent) {
-          const question = value.trim()
-          if (question === '') return
-          // `exit` is handled here rather than as a command so it works even
-          // while the shell is not listening.
-          if (question === 'exit' || question === 'quit' || question === ':q') {
-            setEntries((previous) => [
-              ...previous,
-              { id: nextId.current++, kind: 'chat-user' as const, text: question },
-            ])
-            setValue('')
-            setCaret(0)
-            leaveChat()
-            return
-          }
-          void sendChat(question, agent)
-          return
-        }
-        submit(value)
+        submitLine(value)
         return
       }
 
@@ -669,7 +711,7 @@ export function Terminal({ root }: { root: VDir }) {
           break
       }
     },
-    [agent, busy, complete, cwd, leaveChat, sendChat, submit, value, walkHistory],
+    [agent, complete, cwd, leaveChat, submitLine, value, walkHistory],
   )
 
   // Clicking anywhere in the terminal focuses the prompt, unless the visitor
@@ -757,6 +799,23 @@ export function Terminal({ root }: { root: VDir }) {
                 ) : null}
               </div>
             ))}
+
+            {/* Tap targets for visitors with no physical keyboard. Hidden on
+                wider viewports, where typing is the point. */}
+            {!agent ? (
+              <div className={styles.chips}>
+                {MOBILE_CHIPS.map((command) => (
+                  <button
+                    key={command}
+                    type="button"
+                    className={styles.chip}
+                    onClick={() => submitLine(command)}
+                  >
+                    {command}
+                  </button>
+                ))}
+              </div>
+            ) : null}
 
             <div className={styles.inputRow}>
               {agent ? <ChatPrompt agent={agent} /> : <Prompt cwd={cwd} />}

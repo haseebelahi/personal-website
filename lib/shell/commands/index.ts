@@ -4,11 +4,14 @@
 
 import { CommandRegistry } from '../registry.ts'
 import type { Command } from '../registry.ts'
-import { claude, codex, exitCommand } from './ai.ts'
+import { claude, codex } from './ai.ts'
 import { code, nano } from './apps.ts'
 import { cat, cd, ls, pwd, tree } from './fs.ts'
 import { clear, help, history, open, whoami } from './meta.ts'
+import { exitCmd, rm, sl, sudo, vim } from './eggs.ts'
+import { resume } from './resume.ts'
 import { neofetch } from './system.ts'
+import { theme } from './theme.ts'
 import { echo, grep, head, tail, wc } from './text.ts'
 
 export const COMMANDS: Command[] = [
@@ -21,7 +24,6 @@ export const COMMANDS: Command[] = [
   // Assistants
   claude,
   codex,
-  exitCommand,
   // Apps
   code,
   nano,
@@ -38,6 +40,14 @@ export const COMMANDS: Command[] = [
   whoami,
   open,
   neofetch,
+  resume,
+  theme,
+  // Easter eggs — hidden from `help` on purpose.
+  sudo,
+  rm,
+  vim,
+  exitCmd,
+  sl,
 ]
 
 export function createRegistry(extra: Command[] = []): CommandRegistry {

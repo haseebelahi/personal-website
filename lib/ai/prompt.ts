@@ -64,7 +64,13 @@ You can drive the terminal the visitor is looking at.
 
 function contentBlock(): string {
   const root = getFilesystem()
-  const files = flattenFiles(root)
+
+  // Hidden files are easter eggs — things a visitor earns by poking around
+  // with `ls -a`. Putting them in the prompt means the assistant cheerfully
+  // gives away the location, which spoils the only reward for exploring.
+  const files = flattenFiles(root).filter(
+    (file) => !file.path.split('/').some((segment) => segment.startsWith('.')),
+  )
 
   const sections = files.map((file) => {
     const meta = Object.entries(file.meta)

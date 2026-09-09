@@ -33,19 +33,19 @@ Working through `SPEC.md` §4 milestone by milestone. `[x]` = done and verified.
 - [x] 3.4 Mobile: in-fiction "display too small" error
 - [x] 3.5 Verify: drag, close, Monaco loads only on demand
 
-## M4 — AI
+## M4 — AI ✅
 - [x] 4.1 `/api/chat` streaming route (Anthropic SDK, Haiku 4.5)
 - [x] 4.2 Tool loop: read_file, list_dir, open_editor, print
 - [x] 4.3 System prompt built from `content/` at build time
 - [x] 4.4 Turnstile gate + Vercel KV per-IP rate limit
 - [x] 4.5 `claude` / `codex` chat UI inside terminal
-- [ ] 4.6 Verify: streams, calls tools, rate limit trips  ← blocked on O2 (OpenRouter key in .env.local)
+- [x] 4.6 Verify: streams, calls tools, rate limit trips
 
-## M5 — Extras
-- [ ] 5.1 `resume` (terminal view + PDF download)
-- [ ] 5.2 `theme` command + alternate palettes
-- [ ] 5.3 Easter eggs: sudo, rm -rf /, exit, vim
-- [ ] 5.4 Mobile command chips
+## M5 — Extras ✅
+- [x] 5.1 `resume` (terminal view + PDF download)
+- [x] 5.2 `theme` command + alternate palettes
+- [x] 5.3 Easter eggs: sudo, rm -rf /, exit, vim
+- [x] 5.4 Mobile command chips
 
 ## M6 — Polish
 - [ ] 6.1 Keyboard a11y + screen-reader live region
