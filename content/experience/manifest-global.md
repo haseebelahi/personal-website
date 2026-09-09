@@ -1,13 +1,13 @@
 ---
 title: Manifest Global
-role: Staff Engineer
+role: Staff Engineer → Senior Staff Engineer
 period: Apr 2024 — present
 description: Setting technical direction across four EdTech brands, and making the engineering org AI-native.
 order: 1
 tags: [TypeScript, Ruby, Python, LLM agents, Platform]
 ---
 
-# Manifest Global — Staff Engineer
+# Manifest Global — Staff Engineer, now Senior Staff Engineer
 
 **Apr 2024 — present**
 

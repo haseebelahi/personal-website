@@ -1,8 +1,8 @@
 ---
 title: About
-description: Staff engineer building the agent infrastructure an EdTech platform ships on.
+description: Senior staff engineer building the agent infrastructure an EdTech platform ships on.
 order: 1
-role: Staff Engineer
+role: Senior Staff Engineer
 location: Lahore, Pakistan
 stack: [TypeScript, Ruby, Python, Rails, Angular]
 since: 2017
@@ -10,7 +10,7 @@ since: 2017
 
 # Haseeb Elahi
 
-Staff engineer, ~10 years in. Currently at **Manifest Global**, working across
+Senior staff engineer, ~10 years in. Currently at **Manifest Global**, working across
 its brands — Cialfo, BridgeU, Kaaiser and Explore — on EdTech products used by
 thousands of schools, counsellors and students.
 
