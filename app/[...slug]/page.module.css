@@ -1,0 +1,83 @@
+/* The document view. Still monospace — the site has one voice — but with
+   document rhythm rather than terminal density. */
+
+.wrap {
+  height: 100dvh;
+  overflow-y: auto;
+  background: var(--bg);
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  max-width: 72ch;
+  margin: 0 auto;
+  padding: calc(var(--step) * 8) calc(var(--step) * 5) calc(var(--step) * 20);
+}
+
+.header {
+  display: flex;
+  gap: 2ch;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.breadcrumb {
+  color: var(--fg-dim);
+}
+
+.slash,
+.crumb {
+  color: var(--fg-faint);
+}
+
+.crumb span[aria-current] {
+  color: var(--fg);
+}
+
+.openTerminal {
+  flex: none;
+  color: var(--accent);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+.title {
+  color: var(--accent);
+  font-size: 1.2em;
+}
+
+.index {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  list-style: none;
+}
+
+.indexLink {
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.indexDescription {
+  margin-top: 0.2rem;
+  color: var(--fg-dim);
+}
+
+.footer {
+  display: flex;
+  gap: 2ch;
+  justify-content: space-between;
+  padding-top: 1rem;
+  color: var(--fg-faint);
+  font-size: var(--fs-sm);
+  border-top: 1px solid var(--border);
+}
+
+/* Documents want more air between paragraphs than terminal output does. */
+.page > div {
+  line-height: 1.75;
+}

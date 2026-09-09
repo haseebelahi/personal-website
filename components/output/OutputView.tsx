@@ -16,6 +16,17 @@ function Notice({ node }: { node: Extract<OutputNode, { kind: 'notice' }> }) {
   )
 }
 
+function Split({ node }: { node: Extract<OutputNode, { kind: 'split' }> }) {
+  return (
+    <div className={styles.split}>
+      <pre className={`${styles.art} ${node.leftTone ? styles[`tone-${node.leftTone}`] : ''}`}>
+        {node.left.join('\n')}
+      </pre>
+      <Lines lines={node.right} />
+    </div>
+  )
+}
+
 function Art({ node }: { node: Extract<OutputNode, { kind: 'art' }> }) {
   return (
     <pre className={`${styles.art} ${node.tone ? styles[`tone-${node.tone}`] : ''}`}>
@@ -34,6 +45,8 @@ export function OutputNodeView({ node }: { node: OutputNode }) {
       return <Markdown source={node.source} />
     case 'art':
       return <Art node={node} />
+    case 'split':
+      return <Split node={node} />
     case 'notice':
       return <Notice node={node} />
   }

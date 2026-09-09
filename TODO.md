@@ -19,12 +19,12 @@ Working through `SPEC.md` §4 milestone by milestone. `[x]` = done and verified.
 - [x] 1.7 Core commands: ls cd pwd cat tree clear help history whoami open
 - [x] 1.8 Verify: run every command, pipes, completion, no console errors
 
-## M2 — First impression
-- [ ] 2.1 Boot sequence (typed, skippable)
-- [ ] 2.2 `neofetch` with ASCII art
-- [ ] 2.3 SSR content pages `/[...slug]` + meta/OG tags
-- [ ] 2.4 `?c=` deep-link command execution
-- [ ] 2.5 Verify: view-source has real content, deep links work
+## M2 — First impression ✅
+- [x] 2.1 Boot sequence (typed, skippable)
+- [x] 2.2 `neofetch` with ASCII art
+- [x] 2.3 SSR content pages `/[...slug]` + meta/OG tags
+- [x] 2.4 `?c=` deep-link command execution
+- [x] 2.5 Verify: view-source has real content, deep links work
 
 ## M3 — Windows
 - [ ] 3.1 Window shell (drag, close, title bar, focus)

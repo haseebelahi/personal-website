@@ -6,6 +6,7 @@ import { CommandRegistry } from '../registry.ts'
 import type { Command } from '../registry.ts'
 import { cat, cd, ls, pwd, tree } from './fs.ts'
 import { clear, help, history, open, whoami } from './meta.ts'
+import { neofetch } from './system.ts'
 import { echo, grep, head, tail, wc } from './text.ts'
 
 export const COMMANDS: Command[] = [
@@ -27,6 +28,7 @@ export const COMMANDS: Command[] = [
   history,
   whoami,
   open,
+  neofetch,
 ]
 
 export function createRegistry(extra: Command[] = []): CommandRegistry {

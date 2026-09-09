@@ -162,3 +162,17 @@
     display: none;
   }
 }
+
+/* Two-column output (neofetch). Columns are real elements so alignment does
+   not depend on box-drawing glyphs sharing the mono font's metrics. */
+.split {
+  display: flex;
+  gap: 3ch;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.split .art {
+  flex: none;
+  line-height: 1.05;
+}

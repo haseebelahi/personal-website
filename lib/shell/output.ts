@@ -51,6 +51,14 @@ export type OutputNode =
   | { kind: 'markdown'; source: string; path?: string }
   /** Preformatted character art — never reflowed. */
   | { kind: 'art'; lines: string[]; tone?: Tone }
+  /**
+   * Character art beside a block of lines, as `neofetch` does.
+   *
+   * A separate node kind rather than padded text because box-drawing glyphs
+   * fall outside the mono font's metrics — padding by character count leaves
+   * the right column visibly ragged, so the two columns must be real elements.
+   */
+  | { kind: 'split'; left: string[]; right: Span[][]; leftTone?: Tone }
   /** A single call-out line, optionally with a follow-up hint. */
   | { kind: 'notice'; tone: Tone; text: string; hint?: string }
 
@@ -119,6 +127,19 @@ export function toText(nodes: OutputNode[]): string {
       case 'art':
         chunks.push(node.lines.join('\n'))
         break
+      case 'split': {
+        // Flattened side by side, so `neofetch | grep Role` still works.
+        const width = Math.max(...node.left.map((line) => line.length), 0)
+        const height = Math.max(node.left.length, node.right.length)
+        const rows: string[] = []
+        for (let i = 0; i < height; i++) {
+          const left = (node.left[i] ?? '').padEnd(width)
+          const right = (node.right[i] ?? []).map((s) => s.text).join('')
+          rows.push(`${left}  ${right}`.trimEnd())
+        }
+        chunks.push(rows.join('\n'))
+        break
+      }
       case 'notice':
         chunks.push(node.hint ? `${node.text}\n${node.hint}` : node.text)
         break

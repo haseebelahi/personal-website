@@ -77,12 +77,18 @@ function block(token: Token, key: string): ReactNode {
   switch (token.type) {
     case 'heading': {
       const heading = token as Tokens.Heading
-      const level = Math.min(heading.depth, 3)
+      const level = Math.min(heading.depth, 6)
+      // A real heading element, not a styled div: the SSR mirror of this
+      // content is what crawlers and screen readers read.
+      const Tag = `h${level}` as 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
+      const className = styles[`h${Math.min(level, 3)}` as 'h1' | 'h2' | 'h3']
       return (
-        <div key={key} className={styles[`h${level}` as 'h1' | 'h2' | 'h3']}>
-          <span className={styles.hashes}>{'#'.repeat(heading.depth)}</span>
+        <Tag key={key} className={className}>
+          <span className={styles.hashes} aria-hidden>
+            {'#'.repeat(heading.depth)}
+          </span>
           <span>{inline(heading.tokens, key)}</span>
-        </div>
+        </Tag>
       )
     }
     case 'paragraph':
@@ -101,8 +107,10 @@ function block(token: Token, key: string): ReactNode {
       )
     case 'list': {
       const list = token as Tokens.List
+      // `ol` when ordered, so the numbering is structural rather than painted.
+      const Tag = list.ordered ? 'ol' : 'ul'
       return (
-        <ul key={key} className={styles.list}>
+        <Tag key={key} className={styles.list} start={list.ordered ? Number(list.start) || 1 : undefined}>
           {list.items.map((item, index) => (
             <li key={`${key}-${index}`} className={styles.item}>
               <span className={styles.bullet}>
@@ -127,7 +135,7 @@ function block(token: Token, key: string): ReactNode {
               </span>
             </li>
           ))}
-        </ul>
+        </Tag>
       )
     }
     case 'code':

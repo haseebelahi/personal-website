@@ -40,6 +40,8 @@ export interface ShellEnv {
   viewportWidth: number
   /** Below this, GUI apps refuse to open. */
   guiMinWidth: number
+  /** Epoch ms when the session started, for `neofetch` uptime. */
+  startedAt: number
 }
 
 export interface CommandContext {

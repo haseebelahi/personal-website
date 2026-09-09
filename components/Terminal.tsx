@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
+import { BOOT_SEQUENCE, DEEP_LINK_BANNER } from '@/lib/shell/boot'
 import { createRegistry } from '@/lib/shell/commands/index'
 import { completePaths } from '@/lib/shell/commands/fs'
-import type { OutputNode } from '@/lib/shell/output'
-import type { ShellEffects, ThemeName, WindowRequest } from '@/lib/shell/registry'
+import type { OutputNode, Span } from '@/lib/shell/output'
+import type { ShellEffects, ThemeName } from '@/lib/shell/registry'
 import { runLine } from '@/lib/shell/run'
 import type { VDir } from '@/lib/vfs/types'
 
@@ -15,6 +16,12 @@ import styles from './Terminal.module.css'
 
 interface Entry {
   id: number
+  /**
+   * `command` echoes a prompt and the typed line above its output — including
+   * for a bare Enter, which a real shell answers with a fresh prompt. `log` is
+   * printed by the terminal itself and has no prompt.
+   */
+  kind: 'command' | 'log'
   cwd: string
   input: string
   output: OutputNode[]
@@ -46,12 +53,16 @@ export function Terminal({ root }: { root: VDir }) {
   const [cwd, setCwd] = useState('/')
   const [theme, setThemeState] = useState<ThemeName>('dark')
   const [busy, setBusy] = useState(false)
+  const [booting, setBooting] = useState(true)
   const [historyIndex, setHistoryIndex] = useState<number | null>(null)
 
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const nextId = useRef(0)
   const oldpwd = useRef('/')
+  /** Set on first read rather than during render, which must stay pure. */
+  const startedAt = useRef<number | null>(null)
+  const skipBoot = useRef(false)
   /** Input as it was before the visitor started walking history. */
   const draft = useRef('')
   const history = useRef<string[]>([])
@@ -94,7 +105,7 @@ export function Terminal({ root }: { root: VDir }) {
       setTheme(next) {
         setThemeState(next)
       },
-      openWindow(_request: WindowRequest) {
+      openWindow() {
         // Implemented in M3, when the window manager lands.
       },
       typeIntoPrompt(text) {
@@ -109,23 +120,30 @@ export function Terminal({ root }: { root: VDir }) {
     [cwd, focusInput],
   )
 
-  const submit = useCallback(
-    async (input: string) => {
+  const runCommand = useCallback(
+    async (input: string, { record }: { record: boolean }) => {
       const trimmed = input.trim()
       const id = nextId.current++
 
       // The echoed command line is added before the command runs, so a slow
       // command still shows what is happening.
-      setEntries((previous) => [...previous, { id, cwd, input: trimmed, output: [] }])
-      setValue('')
-      setCaret(0)
-      setHistoryIndex(null)
-      draft.current = ''
+      setEntries((previous) => [
+        ...previous,
+        { id, kind: 'command', cwd, input: trimmed, output: [] },
+      ])
+      if (record) {
+        setValue('')
+        setCaret(0)
+        setHistoryIndex(null)
+        draft.current = ''
+      }
 
       if (trimmed === '') return
 
       // Consecutive duplicates are noise in history, as in a real shell.
-      if (history.current[history.current.length - 1] !== trimmed) {
+      // Commands the boot sequence ran are not recorded: the visitor did not
+      // type them, so `↑` should not surface them.
+      if (record && history.current[history.current.length - 1] !== trimmed) {
         history.current = [...history.current, trimmed]
       }
 
@@ -141,6 +159,7 @@ export function Terminal({ root }: { root: VDir }) {
             history: history.current,
             viewportWidth: window.innerWidth,
             guiMinWidth: 1024,
+            startedAt: (startedAt.current ??= Date.now()),
           },
           effects,
           registry,
@@ -150,17 +169,30 @@ export function Terminal({ root }: { root: VDir }) {
         )
       } finally {
         setBusy(false)
-        focusInput()
       }
     },
-    [cwd, effects, focusInput, registry, root, theme],
+    [cwd, effects, registry, root, theme],
   )
+
+  const submit = useCallback(
+    (input: string) => {
+      void runCommand(input, { record: true }).then(focusInput)
+    },
+    [focusInput, runCommand],
+  )
+
+  // The boot effect must run exactly once, but `runCommand` changes identity
+  // whenever cwd or theme does. A ref keeps the effect's dependencies empty.
+  const runCommandRef = useRef(runCommand)
+  useEffect(() => {
+    runCommandRef.current = runCommand
+  }, [runCommand])
 
   const actions = useMemo(
     () => ({
       run(command: string) {
         if (busy) return
-        void submit(command)
+        submit(command)
       },
       type(text: string) {
         effects.typeIntoPrompt(text)
@@ -168,6 +200,73 @@ export function Terminal({ root }: { root: VDir }) {
     }),
     [busy, effects, submit],
   )
+
+
+  /**
+   * Boot. Runs once on mount: prints a short log, then runs `ls` and
+   * `cat about.md` through the real shell so the output is genuine. Any
+   * keypress or click collapses the remaining delays to zero.
+   *
+   * A `?c=` deep link replaces the sequence with a one-line banner and that
+   * command, so a shared link lands on the thing it is meant to show.
+   */
+  useEffect(() => {
+    const skip = () => {
+      skipBoot.current = true
+    }
+    window.addEventListener('keydown', skip)
+    window.addEventListener('pointerdown', skip)
+
+    let cancelled = false
+    const wait = (ms: number) =>
+      new Promise<void>((resolve) => setTimeout(resolve, skipBoot.current ? 0 : ms))
+
+    const pushLog = (spans: Span[]) => {
+      setEntries((previous) => [
+        ...previous,
+        {
+          id: nextId.current++,
+          kind: 'log',
+          cwd: '/',
+          input: '',
+          output: [{ kind: 'lines', lines: [spans] }],
+        },
+      ])
+    }
+
+    const boot = async () => {
+      // React invokes effects twice in development: the first pass is
+      // cancelled by its cleanup, and this pass starts from a clean scrollback
+      // rather than being suppressed by a "has booted" guard, which would
+      // cancel the run that matters.
+      setEntries([])
+      const deepLink = new URLSearchParams(window.location.search).get('c')
+
+      if (deepLink) {
+        pushLog(DEEP_LINK_BANNER)
+        await runCommandRef.current(deepLink, { record: false })
+      } else {
+        for (const step of BOOT_SEQUENCE) {
+          await wait(step.delay)
+          if (cancelled) return
+          if (step.type === 'log') pushLog(step.spans)
+          else await runCommandRef.current(step.input, { record: false })
+        }
+      }
+
+      if (cancelled) return
+      setBooting(false)
+      focusInput()
+    }
+
+    void boot()
+
+    return () => {
+      cancelled = true
+      window.removeEventListener('keydown', skip)
+      window.removeEventListener('pointerdown', skip)
+    }
+  }, [focusInput])
 
   /** Tab completion: command names in the first position, paths after. */
   const complete = useCallback(() => {
@@ -219,6 +318,7 @@ export function Terminal({ root }: { root: VDir }) {
       ...previous,
       {
         id: nextId.current++,
+        kind: 'command',
         cwd,
         input: value,
         output: [
@@ -276,7 +376,7 @@ export function Terminal({ root }: { root: VDir }) {
 
       if (event.key === 'Enter' && !event.shiftKey) {
         event.preventDefault()
-        if (!busy) void submit(value)
+        if (!busy) submit(value)
         return
       }
 
@@ -306,7 +406,7 @@ export function Terminal({ root }: { root: VDir }) {
           event.preventDefault()
           setEntries((previous) => [
             ...previous,
-            { id: nextId.current++, cwd, input: `${value}^C`, output: [] },
+            { id: nextId.current++, kind: 'command', cwd, input: `${value}^C`, output: [] },
           ])
           setValue('')
           setCaret(0)
@@ -382,7 +482,9 @@ export function Terminal({ root }: { root: VDir }) {
           <span className={styles.lights} aria-hidden>
             <i /> <i /> <i />
           </span>
-          <span className={styles.title}>haseeb — zsh — {displayCwd(cwd)}</span>
+          <span className={styles.title}>
+            {booting ? 'booting — press any key to skip' : `haseeb — zsh — ${displayCwd(cwd)}`}
+          </span>
           <button type="button" className={styles.themeButton} onClick={cycleTheme}>
             {theme}
           </button>
@@ -399,10 +501,12 @@ export function Terminal({ root }: { root: VDir }) {
           <div className={styles.stream}>
             {entries.map((entry) => (
               <div key={entry.id} className={styles.entry}>
-                <div className={styles.echo}>
-                  <Prompt cwd={entry.cwd} />
-                  <span className={styles.echoInput}>{entry.input}</span>
-                </div>
+                {entry.kind === 'command' ? (
+                  <div className={styles.echo}>
+                    <Prompt cwd={entry.cwd} />
+                    <span className={styles.echoInput}>{entry.input}</span>
+                  </div>
+                ) : null}
                 <OutputView nodes={entry.output} />
               </div>
             ))}

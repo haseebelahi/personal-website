@@ -2,6 +2,11 @@
 title: About
 description: Engineer in Singapore. Backend, developer tooling, and the occasional terminal emulator.
 order: 1
+# Read by `neofetch` and `whoami` — the identity block lives here, not in code.
+role: Software Engineer
+location: Singapore
+stack: [TypeScript, Ruby, Rust]
+since: 2018
 ---
 
 # Haseeb Elahi

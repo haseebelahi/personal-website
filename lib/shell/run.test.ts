@@ -80,6 +80,7 @@ function harness(): Harness {
     history: [],
     viewportWidth: 1280,
     guiMinWidth: 1024,
+    startedAt: Date.now(),
   }
 
   return {

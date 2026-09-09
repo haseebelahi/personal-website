@@ -5,7 +5,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import matter from 'gray-matter'
 
+import { isDir } from './vfs/types'
 import type { FileMeta, VDir, VFile, VNode } from './vfs/types'
+import { lookup } from './vfs/resolve'
 
 const CONTENT_ROOT = path.join(process.cwd(), 'content')
 
@@ -115,11 +117,13 @@ let cached: VDir | null = null
 /**
  * Builds the virtual filesystem from `content/`.
  *
- * Memoised per server process: the tree is derived from files on disk, which
- * cannot change within a single build or a warm serverless instance.
+ * Memoised in production, where the tree cannot change within a build or a
+ * warm serverless instance. Not memoised in development: editing a markdown
+ * file does not invalidate this module, so a cache here would serve stale
+ * content until the dev server restarted.
  */
 export function getFilesystem(): VDir {
-  if (cached) return cached
+  if (cached && process.env.NODE_ENV === 'production') return cached
 
   if (!fs.existsSync(CONTENT_ROOT)) {
     throw new Error(`content/ not found at ${CONTENT_ROOT}`)
@@ -137,4 +141,37 @@ export function getFilesystem(): VDir {
   }
   cached.size = cached.children.length
   return cached
+}
+
+// --- Slug lookup for the SSR mirror ---------------------------------------
+
+/**
+ * Resolves a route slug to a content node.
+ *
+ * Files and directories both get pages: `/projects/codegraph` renders the
+ * file, `/projects` renders an index of its children.
+ */
+export function findBySlug(slug: string[]): VNode | null {
+  if (slug.length === 0) return null
+  const joined = slug.join('/')
+  const root = getFilesystem()
+  return lookup(root, `/${joined}.md`) ?? lookup(root, `/${joined}`)
+}
+
+/** Every slug that should be statically rendered, hidden entries excluded. */
+export function allContentSlugs(): string[][] {
+  const slugs: string[][] = []
+  const walk = (dir: VDir) => {
+    for (const child of dir.children) {
+      if (child.name.startsWith('.')) continue
+      if (isDir(child)) {
+        slugs.push(child.path.slice(1).split('/'))
+        walk(child)
+      } else {
+        slugs.push(child.slug.split('/'))
+      }
+    }
+  }
+  walk(getFilesystem())
+  return slugs
 }
