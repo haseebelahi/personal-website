@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { ChatQuestion, ChatReply } from './ai/ChatTurn'
 import type { ChatWireMessage, StreamEvent, ToolTrace } from './ai/types'
+import { trackChatStart, trackCommand } from '@/lib/analytics'
 import { BOOT_SEQUENCE, DEEP_LINK_BANNER } from '@/lib/shell/boot'
 import { AGENTS } from '@/lib/shell/commands/ai'
 import { createRegistry } from '@/lib/shell/commands/index'
@@ -151,6 +152,7 @@ export function Terminal({ root }: { root: VDir }) {
       startChat(next, question) {
         chatHistory.current = []
         setAgent(next)
+        trackChatStart(next)
         if (question) void sendChatRef.current?.(question, next)
       },
     }),
@@ -182,6 +184,10 @@ export function Terminal({ root }: { root: VDir }) {
       // type them, so `↑` should not surface them.
       if (record && history.current[history.current.length - 1] !== trimmed) {
         history.current = [...history.current, trimmed]
+      }
+      if (record) {
+        const name = trimmed.split(/[\s|;&]+/)[0]
+        trackCommand(trimmed, Boolean(registry.get(name)))
       }
 
       setBusy(true)
