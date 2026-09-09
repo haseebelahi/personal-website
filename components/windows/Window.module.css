@@ -1,0 +1,95 @@
+.frame {
+  position: fixed;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg-overlay);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-window);
+  animation: appear 140ms ease-out;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.995);
+  }
+}
+
+.titlebar {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  height: 36px;
+  padding: 0 12px;
+  background: var(--bg-raised);
+  border-bottom: 1px solid var(--border);
+  cursor: grab;
+  user-select: none;
+}
+
+.titlebar[data-dragging] {
+  cursor: grabbing;
+}
+
+/* The close button is a real button, so it is keyboard reachable — the other
+   two lights are decoration and say so. */
+.close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+
+.closeDot {
+  width: 6px;
+  height: 1.5px;
+  background: rgba(0, 0, 0, 0.55);
+  border-radius: 1px;
+  opacity: 0;
+}
+
+.close:hover .closeDot {
+  opacity: 1;
+}
+
+.dots {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+.dots i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+
+.title {
+  flex: 1;
+  overflow: hidden;
+  margin-right: 52px; /* balances the lights, so the title reads centred */
+  color: var(--fg-dim);
+  font-size: var(--fs-sm);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subtitle {
+  color: var(--fg-faint);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}

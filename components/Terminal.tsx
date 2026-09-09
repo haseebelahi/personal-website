@@ -6,12 +6,15 @@ import { BOOT_SEQUENCE, DEEP_LINK_BANNER } from '@/lib/shell/boot'
 import { createRegistry } from '@/lib/shell/commands/index'
 import { completePaths } from '@/lib/shell/commands/fs'
 import type { OutputNode, Span } from '@/lib/shell/output'
-import type { ShellEffects, ThemeName } from '@/lib/shell/registry'
+import type { ShellEffects, ThemeName, WindowRequest } from '@/lib/shell/registry'
 import { runLine } from '@/lib/shell/run'
-import type { VDir } from '@/lib/vfs/types'
+import { lookup } from '@/lib/vfs/resolve'
+import { isFile, type VDir, type VFile } from '@/lib/vfs/types'
 
 import { TerminalActionsContext } from './output/actions'
 import { OutputView } from './output/OutputView'
+import { CodeWindow } from './windows/CodeWindow'
+import { NanoPane } from './windows/NanoPane'
 import styles from './Terminal.module.css'
 
 interface Entry {
@@ -55,6 +58,8 @@ export function Terminal({ root }: { root: VDir }) {
   const [busy, setBusy] = useState(false)
   const [booting, setBooting] = useState(true)
   const [historyIndex, setHistoryIndex] = useState<number | null>(null)
+  /** One GUI app at a time — see SPEC.md A1. */
+  const [app, setApp] = useState<WindowRequest | null>(null)
 
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -105,8 +110,8 @@ export function Terminal({ root }: { root: VDir }) {
       setTheme(next) {
         setThemeState(next)
       },
-      openWindow() {
-        // Implemented in M3, when the window manager lands.
+      openWindow(request) {
+        setApp(request)
       },
       typeIntoPrompt(text) {
         setValue(text)
@@ -471,6 +476,23 @@ export function Terminal({ root }: { root: VDir }) {
     [focusInput],
   )
 
+  const openFile = useMemo<VFile | null>(() => {
+    if (!app) return null
+    const node = lookup(root, app.path)
+    return node && isFile(node) ? node : null
+  }, [app, root])
+
+  const openFileDir = useMemo<VDir | null>(() => {
+    if (!openFile) return null
+    const parent = lookup(root, openFile.path.split('/').slice(0, -1).join('/') || '/')
+    return parent && parent.kind === 'dir' ? parent : null
+  }, [openFile, root])
+
+  const closeApp = useCallback(() => {
+    setApp(null)
+    focusInput()
+  }, [focusInput])
+
   const cycleTheme = useCallback(() => {
     setThemeState((current) => THEMES[(THEMES.indexOf(current) + 1) % THEMES.length])
   }, [])
@@ -490,14 +512,15 @@ export function Terminal({ root }: { root: VDir }) {
           </button>
         </div>
 
-        <div
-          ref={scrollRef}
-          className={styles.scroll}
+        <div className={styles.viewport}>
+          <div
+            ref={scrollRef}
+            className={styles.scroll}
           onMouseUp={onMouseUp}
-          role="log"
-          aria-live="polite"
-          aria-label="Terminal output"
-        >
+            role="log"
+            aria-live="polite"
+            aria-label="Terminal output"
+          >
           <div className={styles.stream}>
             {entries.map((entry) => (
               <div key={entry.id} className={styles.entry}>
@@ -544,8 +567,23 @@ export function Terminal({ root }: { root: VDir }) {
               </div>
             </div>
           </div>
+          </div>
+
+          {openFile && app?.app === 'nano' ? (
+            <NanoPane file={openFile} onClose={closeApp} />
+          ) : null}
         </div>
       </div>
+
+      {openFile && app?.app === 'code' ? (
+        <CodeWindow
+          file={openFile}
+          siblings={openFileDir}
+          theme={theme}
+          onClose={closeApp}
+          onOpenFile={(path) => setApp({ app: 'code', path })}
+        />
+      ) : null}
     </TerminalActionsContext.Provider>
   )
 }

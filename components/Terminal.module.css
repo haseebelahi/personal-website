@@ -1,4 +1,6 @@
 .frame {
+  /* Positioning context for the nano pane, which takes over this area. */
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100dvh;
@@ -68,6 +70,15 @@
 }
 
 /* --- Scrollback ---------------------------------------------------------- */
+
+.viewport {
+  /* Positioning context for the nano pane, which fills the terminal body but
+     must not cover the window chrome above it. */
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
 
 .scroll {
   flex: 1;

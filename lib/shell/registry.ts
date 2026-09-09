@@ -12,9 +12,10 @@ import type { CommandResult } from './output.ts'
 
 export type ThemeName = 'dark' | 'light' | 'retro'
 
-/** A GUI window the terminal should open (see M3). */
+/** A GUI app the terminal should open. */
 export interface WindowRequest {
-  app: 'code'
+  /** `code` floats in a draggable window; `nano` takes over the terminal. */
+  app: 'code' | 'nano'
   /** Absolute VFS path of the file to open. */
   path: string
 }

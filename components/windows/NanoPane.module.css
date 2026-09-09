@@ -1,0 +1,78 @@
+.pane {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+/* nano inverts its title and shortcut bars; so do we. */
+.header {
+  display: flex;
+  flex: none;
+  gap: 2ch;
+  align-items: center;
+  padding: 2px 1ch;
+  color: var(--bg);
+  background: var(--fg-dim);
+}
+
+.version {
+  flex: none;
+  font-weight: 700;
+}
+
+.file {
+  flex: 1;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.modified {
+  flex: none;
+  font-weight: 700;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  padding: 0.5em 1ch;
+  overflow-y: auto;
+  color: var(--fg);
+  font: inherit;
+  line-height: var(--line);
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+  caret-color: var(--accent);
+  white-space: pre-wrap;
+}
+
+.status {
+  flex: none;
+  min-height: calc(var(--fs-base) * var(--line));
+  padding: 0 1ch;
+  color: var(--accent);
+  text-align: center;
+}
+
+.shortcuts {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 0 3ch;
+  padding: 4px 1ch;
+  color: var(--fg-dim);
+  border-top: 1px solid var(--border);
+}
+
+.key {
+  padding: 0 0.3ch;
+  color: var(--bg);
+  font-weight: 400;
+  background: var(--fg-dim);
+}

@@ -4,6 +4,7 @@
 
 import { CommandRegistry } from '../registry.ts'
 import type { Command } from '../registry.ts'
+import { code, nano } from './apps.ts'
 import { cat, cd, ls, pwd, tree } from './fs.ts'
 import { clear, help, history, open, whoami } from './meta.ts'
 import { neofetch } from './system.ts'
@@ -16,6 +17,9 @@ export const COMMANDS: Command[] = [
   pwd,
   cat,
   tree,
+  // Apps
+  code,
+  nano,
   // Text
   grep,
   head,

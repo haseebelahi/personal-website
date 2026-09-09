@@ -26,12 +26,12 @@ Working through `SPEC.md` §4 milestone by milestone. `[x]` = done and verified.
 - [x] 2.4 `?c=` deep-link command execution
 - [x] 2.5 Verify: view-source has real content, deep links work
 
-## M3 — Windows
-- [ ] 3.1 Window shell (drag, close, title bar, focus)
-- [ ] 3.2 `code` → lazy-loaded Monaco
-- [ ] 3.3 `nano` → in-terminal pane with ^X/^O footer
-- [ ] 3.4 Mobile: in-fiction "display too small" error
-- [ ] 3.5 Verify: drag, close, Monaco loads only on demand
+## M3 — Windows ✅
+- [x] 3.1 Window shell (drag, close, title bar, focus)
+- [x] 3.2 `code` → lazy-loaded Monaco
+- [x] 3.3 `nano` → in-terminal pane with ^X/^O footer
+- [x] 3.4 Mobile: in-fiction "display too small" error
+- [x] 3.5 Verify: drag, close, Monaco loads only on demand
 
 ## M4 — AI
 - [ ] 4.1 `/api/chat` streaming route (Anthropic SDK, Haiku 4.5)
