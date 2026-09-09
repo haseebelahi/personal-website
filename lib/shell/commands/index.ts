@@ -1,0 +1,34 @@
+/**
+ * The command table. Everything the shell can run is registered here.
+ */
+
+import { CommandRegistry } from '../registry.ts'
+import type { Command } from '../registry.ts'
+import { cat, cd, ls, pwd, tree } from './fs.ts'
+import { clear, help, history, open, whoami } from './meta.ts'
+import { echo, grep, head, tail, wc } from './text.ts'
+
+export const COMMANDS: Command[] = [
+  // Filesystem
+  ls,
+  cd,
+  pwd,
+  cat,
+  tree,
+  // Text
+  grep,
+  head,
+  tail,
+  wc,
+  echo,
+  // Shell
+  help,
+  clear,
+  history,
+  whoami,
+  open,
+]
+
+export function createRegistry(extra: Command[] = []): CommandRegistry {
+  return new CommandRegistry([...COMMANDS, ...extra])
+}
