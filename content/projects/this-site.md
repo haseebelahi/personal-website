@@ -1,8 +1,9 @@
 ---
 title: this-site
 description: The site you are looking at — a personal website that presents as a shell.
-order: 2
+order: 3
 tags: [Next.js, React, TypeScript]
+repo: https://github.com/haseebelahi/personal-website-haseeb
 status: active
 ---
 
@@ -26,10 +27,13 @@ evidence than a page that lists "React, TypeScript".
 - **No xterm.js.** The terminal is a custom React renderer, so command output
   can contain real components — clickable files, a Monaco window.
 - **The content is the filesystem.** `content/` is a real directory of
-  markdown; its tree literally becomes the VFS, the SSR pages, and the
-  system prompt for `claude`.
+  markdown; its tree literally becomes the VFS, the plain web pages behind every
+  file, and the system prompt for `claude`. Editing a markdown file updates all
+  three.
 - **The model has tools.** `claude` can call `open_editor` and actually open a
-  file in front of you. Tool results are actions the terminal already knows
-  how to run, so the model can't do anything the client couldn't.
+  file in front of you. Tool results are actions the terminal already knows how
+  to run, so the model can't do anything the client couldn't.
+- **Monaco is self-hosted and lazy.** The initial page is ~206KB gzipped; the
+  editor's 654KB only arrives if you run `code`.
 
-Run `cat projects/codegraph.md` for the other one.
+Try `rm -rf /`.

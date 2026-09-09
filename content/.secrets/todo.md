@@ -8,7 +8,7 @@ hidden: true
 
 You found the hidden directory. Have a biscuit. 🍪
 
-- [ ] learn enough Rust to stop calling myself "competent, not expert"
-- [ ] finish the half-written blog post about database indexes
-- [ ] reply to that email from three weeks ago
-- [x] build an unnecessarily elaborate personal website
+- [ ] publish something again — the last post is from 2021 and it shows
+- [ ] finish one of the four side projects currently at 80%
+- [ ] update my CV before someone asks for it, not after
+- [x] rebuild this website (again)

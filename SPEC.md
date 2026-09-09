@@ -19,9 +19,9 @@ A personal website that presents as a shell. Visitors run commands (`ls`, `cat`,
 | 8 | **AI persona** | Claude, briefed on Haseeb. Third person. | Honest framing, can say "ask him", can't put false words in your mouth, and the `claude` command name lands. |
 | 9 | **AI powers** | **Tool use** — the model can drive the terminal | The genuinely novel part. `read_file`, `list_dir`, `open_editor`, `print`. |
 | 10 | **SEO** | SSR page per content file (`/projects/codegraph`) + shareable command URLs (`/?c=cat+about.md`) | Crawlable, previewable, no-JS fallback, and links that boot into a demo. |
-| 11 | **Stack** | Next.js App Router on Vercel. Vercel KV for rate limits. | Lowest friction for SSR + a secret-holding streaming route. |
+| 11 | **Stack** | Next.js App Router on Vercel. Upstash-compatible Redis for rate limits when configured, in-memory otherwise. | Lowest friction for SSR + a secret-holding streaming route. |
 | 12 | **Theme** | Modern dark, Claude-Code-flavored: `#0d0d0e` bg, `#e8e6e3` fg, `#d97757` accent, JetBrains Mono | Reads as 2026, not nostalgia. Quietly signals the toolchain. |
-| 13 | **AI model** | Claude Haiku 4.5 (`claude-haiku-4-5-20251001`) | Fast and cheap; plenty for résumé Q&A + 2 tools. Latency matters more than depth. |
+| 13 | **AI model** | OpenRouter, `openrouter/auto` (env-overridable) | One key, any model. Auto has no fixed per-token price, so the hard credit limit on the key is the real spend cap. |
 | 14 | **Mobile** | Shell + tap-to-run chips work. `code`/`nano` print an in-fiction "display too small" error. | Bulk of the value, fraction of the work. The error is charming, not broken. |
 | 15 | **Extras** | `resume` (view + PDF), `neofetch`, `theme`, easter eggs (`sudo`, `rm -rf /`, `exit`, `vim`) | Highest delight-per-line in the project. |
 
@@ -82,11 +82,11 @@ Realistically ~2–3 weeks of evenings. M1 alone is a shippable site.
 
 | # | Item |
 |---|---|
-| O1 | **Content.** Real text for `about.md`, `experience/*`, `projects/*`, `contact.md`. Can't be invented. |
+| ~~O1~~ | ~~**Content.**~~ Done — written from the CV, LinkedIn export and GitHub. See RESEARCH.md for sources and open questions. |
 | O2 | **Anthropic API key** + spend alert configured. |
 | O3 | **Vercel account** + domain choice. |
 | O4 | **Cloudflare Turnstile** site + secret keys (free). |
 | O5 | **Résumé PDF** for the `resume` command. |
 | O6 | **Photo or logo** to convert to ASCII for `neofetch`. |
-| O7 | **`codex` behavior.** Alias to the same Haiku backend with different window chrome (recommended), or drop it? |
+| ~~O7~~ | ~~**`codex` behavior.**~~ Settled: same backend and model, different chrome only. |
 | O8 | **AI red lines.** What should it refuse — salary expectations, personal life, opinions on employers? Needs an explicit list for the system prompt. |

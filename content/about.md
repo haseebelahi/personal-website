@@ -1,34 +1,54 @@
 ---
 title: About
-description: Engineer in Singapore. Backend, developer tooling, and the occasional terminal emulator.
+description: Staff engineer building the agent infrastructure an EdTech platform ships on.
 order: 1
-# Read by `neofetch` and `whoami` — the identity block lives here, not in code.
-role: Software Engineer
-location: Singapore
-stack: [TypeScript, Ruby, Rust]
-since: 2018
+role: Staff Engineer
+location: Lahore, Pakistan
+stack: [TypeScript, Ruby, Python, Rails, Angular]
+since: 2017
 ---
 
 # Haseeb Elahi
 
-> **PLACEHOLDER** — replace this file with real copy (SPEC.md, item O1).
+Staff engineer, ~10 years in. Currently at **Manifest Global**, working across
+its brands — Cialfo, BridgeU, Kaaiser and Explore — on EdTech products used by
+thousands of schools, counsellors and students.
 
-Engineer based in **Singapore**. I work mostly on backend systems and developer
-tooling — the kind of work where the win is that nobody notices anything.
+My job is to set technical direction, raise the bar on architecture and tooling,
+and influence how we build.
 
-Currently at [Cialfo](https://cialfo.co), where I build things that help
-students get into universities.
+## What I'm doing now
 
-## What I actually do
+Most of my focus is **making engineering AI-native**: building the
+infrastructure, agents and practices that let a team ship faster with AI, and
+putting AI automation into the product where it removes real manual work.
 
-- Backend services in **Ruby** and **TypeScript**
-- Developer tooling — CLIs, static analysis, anything that removes a papercut
-- Enough infrastructure to be dangerous
+In practice that has meant a parallel-agent orchestration platform with every
+developer onboarded onto it, a shared skills library so coding agents follow
+consistent codebase-aware playbooks, document-processing agents used across
+several teams, and a propose-not-execute support agent that investigates code
+and data and hands a human a remediation package to approve.
+
+I also own the boring half that makes any of it work — a typed, tenant-scoped
+data-access layer, service-to-service auth with short-lived signed JWTs, and
+framework-level multi-tenancy enforcement.
+
+## Before that
+
+Seven years of platform and product engineering: a multi-tenant Rails and
+Angular EdTech platform at Cialfo, a behavioural-science startup out of Austin,
+and a hospital management and patient EHR product before that. Turning
+complicated requirements into systems that survive contact with real users.
+
+I care about the business outcome of what I build. I think engineers should
+understand the business as well as anyone else in the company.
 
 ## Elsewhere
 
 - GitHub — <https://github.com/haseebelahi>
-- Email — `hello@haseeb.sh`
+- LinkedIn — <https://www.linkedin.com/in/haseebelaahi/>
+- Writing — <https://dev.to/haseebelaahi>
+- Email — `haseebelaahi@gmail.com`
 
-Type `ls projects` to see what I've built, or `claude` to ask questions about
-any of it.
+`ls experience` for the long version, `ls projects` for things I built for
+myself, or `claude` to just ask.

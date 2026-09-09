@@ -1,28 +1,54 @@
 ---
 title: Cialfo
-role: Software Engineer
-period: 2021 — present
-description: Building backend systems for a platform that helps students apply to universities.
-order: 1
-tags: [Ruby, TypeScript, PostgreSQL]
+role: Engineering Team Lead → Engineering Tech Lead (IC)
+period: Mar 2022 — Apr 2024
+description: Led one of six product engineering teams, then went back to IC to build.
+order: 2
+tags: [Ruby on Rails, Angular, PostgreSQL, AWS]
 ---
 
-# Cialfo — Software Engineer
+# Cialfo — Engineering Team Lead, then Tech Lead (IC)
 
-**2021 — present · Singapore**
+**Mar 2022 — Apr 2024 · Singapore, then Pakistan**
 
-> **PLACEHOLDER** — replace with real accomplishments (O1). Keep the shape:
-> a line of context, then bullets that name the outcome rather than the task.
+Cialfo is a platform schools and students use to manage university
+applications. I joined after already working on it for nine months as a
+consultant, which meant I skipped the usual ramp-up.
 
-Cialfo is a platform used by schools and students to manage university
-applications. I work on the systems behind it.
+## As Engineering Team Lead
 
-## Selected work
+Led one of six product engineering teams. Removing roadblocks, running sprints,
+code review, and acting as the engineering point of contact for the customer
+experience team — the last one matters more than it sounds, because it is how
+you find out what is actually broken.
 
-- **TODO** — the thing you built, and what changed because it existed
-- **TODO** — a performance or reliability number you're proud of
-- **TODO** — something you led rather than shipped
+Shipped with the team: student dashboard experiences, security updates to
+signup and login following an audit, a student resume builder, a preference-fit
+questionnaire, and mobile-number login.
 
-## Stack
+- **More than 80% of APIs built had an average duration under 500ms.**
+- Set up an operations-excellence pipeline to drive down Rollbar errors and
+  fix slow APIs.
 
-Ruby on Rails, TypeScript, PostgreSQL, Sidekiq, AWS.
+I also started the company's **first dedicated platform team**, and through it:
+
+- Delivered a **data-residency compliance** architecture change and the new
+  service it required.
+- Put a **database proxy** in front of Postgres to scale read queries across
+  read replicas — **no application code changes**.
+- **Cut page load time by 35%** as a quarterly goal.
+
+## As Tech Lead (IC)
+
+Stepped back from management for seventeen months to build. Less standing in
+meetings, more solving problems.
+
+- A phased **UX overhaul** — new and legacy navigation running side by side so
+  customers could opt in before everyone moved. Shipping a redesign without a
+  flag day.
+- Built the internal workflow for **claiming and collecting student
+  commissions** — directly attached to revenue, and a lot of integration work
+  between external and internal systems.
+- Fixed a **dynamic React form** that fell apart as field count grew. First time
+  I'd worked in React: cut DOM nodes, limited re-renders, added virtualization
+  and lazy rendering.
