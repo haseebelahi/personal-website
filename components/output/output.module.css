@@ -1,0 +1,164 @@
+.output {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+}
+
+.line {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* --- Tones: the only place output colours are chosen ---------------------- */
+
+.tone-dim {
+  color: var(--fg-dim);
+}
+.tone-faint {
+  color: var(--fg-faint);
+}
+.tone-accent {
+  color: var(--accent);
+}
+.tone-ok {
+  color: var(--ok);
+}
+.tone-warn {
+  color: var(--warn);
+}
+.tone-error {
+  color: var(--error);
+}
+.tone-dir {
+  color: var(--dir);
+}
+.tone-link {
+  color: var(--link);
+}
+.tone-tag {
+  color: var(--tag-fg);
+}
+.tone-default {
+  color: var(--fg);
+}
+
+.bold {
+  font-weight: 700;
+}
+
+.link {
+  color: var(--link);
+}
+
+/* A clickable piece of output. Looks like text until you approach it —
+   discoverable without shouting. */
+.runnable {
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  border-bottom: 1px solid transparent;
+  border-radius: 2px;
+}
+
+.runnable:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent-line);
+}
+
+/* --- ls ------------------------------------------------------------------ */
+
+.shortListing {
+  display: grid;
+  gap: 0 2ch;
+}
+
+.entry {
+  padding: 0;
+  overflow: hidden;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-bottom: 1px solid transparent;
+}
+
+.entry:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent-line);
+}
+
+.entryDir {
+  color: var(--dir);
+  font-weight: 500;
+}
+
+.longListing {
+  display: flex;
+  flex-direction: column;
+}
+
+.longRow {
+  display: grid;
+  grid-template-columns: auto auto auto minmax(14ch, auto) 1fr;
+  gap: 0 2ch;
+  align-items: baseline;
+}
+
+.mode,
+.size,
+.date {
+  color: var(--fg-faint);
+  white-space: nowrap;
+}
+
+.size {
+  text-align: right;
+}
+
+.description {
+  overflow: hidden;
+  color: var(--fg-dim);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.emptyDir {
+  color: var(--fg-faint);
+}
+
+/* --- Notices and art ---------------------------------------------------- */
+
+.notice {
+  display: flex;
+  flex-direction: column;
+}
+
+.hint {
+  color: var(--fg-faint);
+}
+
+.art {
+  overflow-x: auto;
+  font: inherit;
+  line-height: 1.25;
+  white-space: pre;
+}
+
+@media (max-width: 700px) {
+  /* Descriptions are the first thing to go on a narrow screen. */
+  .longRow {
+    grid-template-columns: auto auto 1fr;
+  }
+
+  .mode,
+  .description {
+    display: none;
+  }
+}

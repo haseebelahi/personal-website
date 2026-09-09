@@ -1,0 +1,124 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75em;
+  max-width: 78ch;
+  padding: 0.25em 0;
+}
+
+/* Headings keep their `#` markers — this is a terminal, and the markers are
+   how you know you are looking at markdown. */
+.h1,
+.h2,
+.h3 {
+  display: flex;
+  gap: 0.75ch;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.h1 {
+  color: var(--accent);
+  font-size: 1.15em;
+}
+
+.h2 {
+  color: var(--fg);
+  font-size: 1em;
+}
+
+.h3 {
+  color: var(--fg-dim);
+  font-size: 1em;
+}
+
+.hashes {
+  color: var(--fg-faint);
+  font-weight: 400;
+  user-select: none;
+}
+
+.paragraph {
+  color: var(--fg-dim);
+  text-wrap: pretty;
+}
+
+.strong {
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.em {
+  color: var(--fg);
+  font-style: italic;
+}
+
+.codespan {
+  padding: 0.1em 0.4ch;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 3px;
+  font-size: 0.94em;
+}
+
+.link {
+  color: var(--link);
+}
+
+.linkMark {
+  margin-left: 0.3ch;
+  font-size: 0.85em;
+  opacity: 0.6;
+}
+
+.quote {
+  padding-left: 1.5ch;
+  border-left: 2px solid var(--accent-line);
+  color: var(--fg-faint);
+}
+
+.quote .paragraph {
+  color: var(--fg-faint);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  gap: 1ch;
+  color: var(--fg-dim);
+}
+
+.bullet {
+  flex: none;
+  min-width: 3ch;
+  color: var(--fg-faint);
+  user-select: none;
+}
+
+.done {
+  color: var(--fg-faint);
+  text-decoration: line-through;
+}
+
+.code {
+  padding: 0.75em 1ch;
+  overflow-x: auto;
+  color: var(--fg);
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 0.94em;
+  line-height: 1.5;
+}
+
+.hr {
+  height: 1px;
+  margin: 0.5em 0;
+  background: var(--border);
+}

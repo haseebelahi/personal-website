@@ -1,0 +1,220 @@
+.frame {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  max-width: var(--term-max);
+  margin: 0 auto;
+  background: var(--bg);
+}
+
+/* --- Title bar ----------------------------------------------------------- */
+
+.titlebar {
+  display: flex;
+  flex: none;
+  gap: 2ch;
+  align-items: center;
+  padding: 0 calc(var(--step) * 3);
+  height: 34px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-raised);
+}
+
+.lights {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+
+.lights i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+
+.lights i:first-child {
+  background: #ff5f57;
+}
+.lights i:nth-child(2) {
+  background: #febc2e;
+}
+.lights i:last-child {
+  background: #28c840;
+}
+
+.title {
+  flex: 1;
+  overflow: hidden;
+  color: var(--fg-faint);
+  font-size: var(--fs-sm);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.themeButton {
+  flex: none;
+  padding: 2px 8px;
+  color: var(--fg-faint);
+  font-size: var(--fs-sm);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.themeButton:hover {
+  color: var(--accent);
+  border-color: var(--accent-line);
+}
+
+/* --- Scrollback ---------------------------------------------------------- */
+
+.scroll {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* The whole area is a click target for focusing the prompt. */
+  cursor: text;
+}
+
+.stream {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9em;
+  min-height: 100%;
+  padding: calc(var(--step) * 5) calc(var(--step) * 4) calc(var(--step) * 16);
+}
+
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+}
+
+.echo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1ch;
+}
+
+.echoInput {
+  color: var(--fg);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* --- Prompt -------------------------------------------------------------- */
+
+.prompt {
+  flex: none;
+  user-select: none;
+}
+
+.user {
+  color: var(--accent);
+}
+
+.at,
+.sigil {
+  color: var(--fg-faint);
+}
+
+.host {
+  color: var(--fg-dim);
+}
+
+.path {
+  margin-left: 1ch;
+  color: var(--dir);
+}
+
+.sigil {
+  margin-left: 1ch;
+  color: var(--accent);
+}
+
+/* --- Input --------------------------------------------------------------- */
+
+.inputRow {
+  display: flex;
+  gap: 1ch;
+  align-items: flex-start;
+}
+
+.inputWrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Sizes the row and carries the caret. Text is transparent because the real
+   text is painted by the textarea above it — that keeps native selection,
+   spellcheck-off, and mobile keyboards working normally. */
+.mirror {
+  color: transparent;
+  white-space: pre-wrap;
+  word-break: break-word;
+  pointer-events: none;
+  /* Guarantees a line box when empty. */
+  min-height: calc(var(--fs-base) * var(--line));
+}
+
+.caret {
+  display: inline-block;
+  width: 1ch;
+  height: 1.15em;
+  margin-bottom: -0.22em;
+  background: var(--accent);
+  animation: blink 1.1s steps(1, end) infinite;
+}
+
+/* While a command runs the caret stops blinking and dims — a quiet
+   "working on it" that costs no layout. */
+.caretBusy {
+  background: var(--fg-faint);
+  animation: none;
+}
+
+@keyframes blink {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  50.01%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  color: var(--fg);
+  font: inherit;
+  line-height: inherit;
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+  /* Our own caret is drawn by .caret. */
+  caret-color: transparent;
+}
+
+/* The textarea is invisible chrome; never draw a focus ring on it. */
+.input:focus-visible {
+  outline: none;
+}
+
+@media (max-width: 700px) {
+  .stream {
+    padding: calc(var(--step) * 3) calc(var(--step) * 3) calc(var(--step) * 12);
+  }
+
+  .titlebar {
+    height: 30px;
+  }
+}

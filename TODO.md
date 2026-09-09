@@ -9,15 +9,15 @@ Working through `SPEC.md` §4 milestone by milestone. `[x]` = done and verified.
 - [x] 0.4 Build-time content loader → virtual filesystem (`fs.json`)
 - [x] 0.5 Verify: dev server boots, tokens applied, fs tree correct
 
-## M1 — Terminal core
-- [ ] 1.1 Command-line parser (quotes, flags, pipes, `&&`)
-- [ ] 1.2 VFS module (resolve paths, cwd, glob)
-- [ ] 1.3 Command registry + dispatch
-- [ ] 1.4 Rich output renderer (text / chips / links / tables)
-- [ ] 1.5 Terminal shell UI (scrollback, hidden input, prompt, caret)
-- [ ] 1.6 History (↑/↓) + tab-completion + control keys (^C ^L ^A ^E ^U ^W)
-- [ ] 1.7 Core commands: ls cd pwd cat tree clear help history whoami open
-- [ ] 1.8 Verify: run every command, pipes, completion, no console errors
+## M1 — Terminal core ✅
+- [x] 1.1 Command-line parser (quotes, flags, pipes, `&&`)
+- [x] 1.2 VFS module (resolve paths, cwd, glob)
+- [x] 1.3 Command registry + dispatch
+- [x] 1.4 Rich output renderer (text / chips / links / tables)
+- [x] 1.5 Terminal shell UI (scrollback, hidden input, prompt, caret)
+- [x] 1.6 History (↑/↓) + tab-completion + control keys (^C ^L ^A ^E ^U ^W)
+- [x] 1.7 Core commands: ls cd pwd cat tree clear help history whoami open
+- [x] 1.8 Verify: run every command, pipes, completion, no console errors
 
 ## M2 — First impression
 - [ ] 2.1 Boot sequence (typed, skippable)
