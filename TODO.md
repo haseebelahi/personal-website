@@ -1,0 +1,53 @@
+# Build TODO
+
+Working through `SPEC.md` §4 milestone by milestone. `[x]` = done and verified.
+
+## M0 — Scaffold ✅
+- [x] 0.1 Next.js App Router + TypeScript project, git init
+- [x] 0.2 Theme tokens (CSS custom properties) + JetBrains Mono
+- [x] 0.3 `content/` markdown tree with placeholder copy
+- [x] 0.4 Build-time content loader → virtual filesystem (`fs.json`)
+- [x] 0.5 Verify: dev server boots, tokens applied, fs tree correct
+
+## M1 — Terminal core
+- [ ] 1.1 Command-line parser (quotes, flags, pipes, `&&`)
+- [ ] 1.2 VFS module (resolve paths, cwd, glob)
+- [ ] 1.3 Command registry + dispatch
+- [ ] 1.4 Rich output renderer (text / chips / links / tables)
+- [ ] 1.5 Terminal shell UI (scrollback, hidden input, prompt, caret)
+- [ ] 1.6 History (↑/↓) + tab-completion + control keys (^C ^L ^A ^E ^U ^W)
+- [ ] 1.7 Core commands: ls cd pwd cat tree clear help history whoami open
+- [ ] 1.8 Verify: run every command, pipes, completion, no console errors
+
+## M2 — First impression
+- [ ] 2.1 Boot sequence (typed, skippable)
+- [ ] 2.2 `neofetch` with ASCII art
+- [ ] 2.3 SSR content pages `/[...slug]` + meta/OG tags
+- [ ] 2.4 `?c=` deep-link command execution
+- [ ] 2.5 Verify: view-source has real content, deep links work
+
+## M3 — Windows
+- [ ] 3.1 Window shell (drag, close, title bar, focus)
+- [ ] 3.2 `code` → lazy-loaded Monaco
+- [ ] 3.3 `nano` → in-terminal pane with ^X/^O footer
+- [ ] 3.4 Mobile: in-fiction "display too small" error
+- [ ] 3.5 Verify: drag, close, Monaco loads only on demand
+
+## M4 — AI
+- [ ] 4.1 `/api/chat` streaming route (Anthropic SDK, Haiku 4.5)
+- [ ] 4.2 Tool loop: read_file, list_dir, open_editor, print
+- [ ] 4.3 System prompt built from `content/` at build time
+- [ ] 4.4 Turnstile gate + Vercel KV per-IP rate limit
+- [ ] 4.5 `claude` / `codex` chat UI inside terminal
+- [ ] 4.6 Verify: streams, calls tools, rate limit trips
+
+## M5 — Extras
+- [ ] 5.1 `resume` (terminal view + PDF download)
+- [ ] 5.2 `theme` command + alternate palettes
+- [ ] 5.3 Easter eggs: sudo, rm -rf /, exit, vim
+- [ ] 5.4 Mobile command chips
+
+## M6 — Polish
+- [ ] 6.1 Keyboard a11y + screen-reader live region
+- [ ] 6.2 Bundle budget check
+- [ ] 6.3 Analytics + command events

@@ -1,49 +1,219 @@
+/* ---------------------------------------------------------------------------
+   Design tokens.
+   Every colour in the app comes from a custom property defined here so the
+   `theme` command can repaint the site by flipping one attribute on <html>.
+   Never hardcode a colour in a component.
+   --------------------------------------------------------------------------- */
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #0d0d0e;
+  --bg-raised: #16161a;
+  --bg-overlay: #1c1c21;
+  --bg-inset: #08080a;
+
+  --border: #2a2a31;
+  --border-strong: #3d3d47;
+
+  --fg: #e8e6e3;
+  --fg-dim: #a09d97;
+  --fg-faint: #6b6862;
+
+  --accent: #d97757;
+  --accent-soft: rgba(217, 119, 87, 0.14);
+  --accent-line: rgba(217, 119, 87, 0.4);
+
+  --dir: #7aa2f7;
+  --link: #7aa2f7;
+  --ok: #8fbf7f;
+  --warn: #e0af68;
+  --error: #e06c75;
+  --tag-fg: #c8a4d4;
+  --tag-bg: rgba(200, 164, 212, 0.12);
+
+  --selection: rgba(217, 119, 87, 0.28);
+  --shadow-window: 0 24px 64px -12px rgba(0, 0, 0, 0.7);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #faf9f7;
+  --bg-raised: #ffffff;
+  --bg-overlay: #ffffff;
+  --bg-inset: #f0eeea;
+
+  --border: #e0ddd6;
+  --border-strong: #c9c5bc;
+
+  --fg: #1f1e1c;
+  --fg-dim: #5c5952;
+  --fg-faint: #8b877e;
+
+  --accent: #c2410c;
+  --accent-soft: rgba(194, 65, 12, 0.09);
+  --accent-line: rgba(194, 65, 12, 0.35);
+
+  --dir: #1d4ed8;
+  --link: #1d4ed8;
+  --ok: #3f7d31;
+  --warn: #a16207;
+  --error: #b91c1c;
+  --tag-fg: #7c3aed;
+  --tag-bg: rgba(124, 58, 237, 0.1);
+
+  --selection: rgba(194, 65, 12, 0.2);
+  --shadow-window: 0 24px 64px -18px rgba(0, 0, 0, 0.25);
+}
+
+[data-theme='retro'] {
+  color-scheme: dark;
+
+  --bg: #000700;
+  --bg-raised: #001a00;
+  --bg-overlay: #001400;
+  --bg-inset: #000400;
+
+  --border: #0f4f0f;
+  --border-strong: #1c7a1c;
+
+  --fg: #33ff66;
+  --fg-dim: #23b348;
+  --fg-faint: #157a2e;
+
+  --accent: #b6ff00;
+  --accent-soft: rgba(182, 255, 0, 0.12);
+  --accent-line: rgba(182, 255, 0, 0.4);
+
+  --dir: #66ffcc;
+  --link: #66ffcc;
+  --ok: #33ff66;
+  --warn: #ccff33;
+  --error: #ff5f56;
+  --tag-fg: #99ff99;
+  --tag-bg: rgba(51, 255, 102, 0.1);
+
+  --selection: rgba(51, 255, 102, 0.3);
+  --shadow-window: 0 0 40px rgba(51, 255, 102, 0.15);
+}
+
+/* --- Scale --------------------------------------------------------------- */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --step: 4px;
+  --line: 1.65;
+  --fs-base: 14px;
+  --fs-sm: 12.5px;
+  --radius: 6px;
+  --radius-lg: 10px;
+  --term-max: 1100px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* --- Reset -------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
-html {
-  height: 100%;
+* {
+  margin: 0;
+  padding: 0;
 }
 
 html,
 body {
-  max-width: 100vw;
-  overflow-x: hidden;
+  height: 100%;
+}
+
+html {
+  background: var(--bg);
+  /* Terminal owns scrolling; the document itself never scrolls. */
+  overflow: hidden;
 }
 
 body {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
+  font-size: var(--fs-base);
+  line-height: var(--line);
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-variant-ligatures: none;
 }
 
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
+::selection {
+  background: var(--selection);
 }
 
 a {
-  color: inherit;
+  color: var(--link);
   text-decoration: none;
+  border-bottom: 1px solid transparent;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
+a:hover {
+  border-bottom-color: currentColor;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Scrollbars: present but quiet. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border: 3px solid var(--bg);
+  border-radius: 6px;
+}
+
+/* --- Helpers ------------------------------------------------------------ */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
