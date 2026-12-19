@@ -12,7 +12,8 @@ import { AGENTS } from '@/lib/shell/commands/ai'
 import { createRegistry } from '@/lib/shell/commands/index'
 import { completePaths } from '@/lib/shell/commands/fs'
 import type { OutputNode, Span } from '@/lib/shell/output'
-import type { AgentName, ShellEffects, ThemeName, WindowRequest } from '@/lib/shell/registry'
+import type { AgentName, ShellEffects, WindowRequest } from '@/lib/shell/registry'
+import { THEMES, useTheme, writeTheme } from '@/lib/theme'
 import { runLine } from '@/lib/shell/run'
 import { writeMode } from '@/lib/mode'
 import { lookup } from '@/lib/vfs/resolve'
@@ -64,8 +65,6 @@ function commonPrefix(values: string[]): string {
   return prefix
 }
 
-const THEMES: ThemeName[] = ['dark', 'light', 'retro']
-
 /** Shown only on narrow screens, where typing commands is unrealistic. */
 const MOBILE_CHIPS = ['ls', 'resume', 'claude', 'ls projects', 'help']
 
@@ -74,12 +73,14 @@ export function Terminal({ root }: { root: VDir }) {
   const [value, setValue] = useState('')
   const [caret, setCaret] = useState(0)
   const [cwd, setCwd] = useState('/')
-  const [theme, setThemeState] = useState<ThemeName>('dark')
+  const theme = useTheme()
   const [busy, setBusy] = useState(false)
   const [booting, setBooting] = useState(true)
   const [historyIndex, setHistoryIndex] = useState<number | null>(null)
   /** One GUI app at a time — see SPEC.md A1. */
   const [app, setApp] = useState<WindowRequest | null>(null)
+  /** Mirrors `app` synchronously so focus logic can see an app opening. */
+  const appRef = useRef<WindowRequest | null>(null)
   /** Non-null while the prompt belongs to an assistant instead of the shell. */
   const [agent, setAgent] = useState<AgentName | null>(null)
 
@@ -93,6 +94,8 @@ export function Terminal({ root }: { root: VDir }) {
   const skipBoot = useRef(false)
   /** Input as it was before the visitor started walking history. */
   const draft = useRef('')
+  /** Value whose ambiguous completion was just printed, to avoid repeating it. */
+  const lastListed = useRef<string | null>(null)
   const history = useRef<string[]>([])
   /** Conversation sent to the model; separate from shell history. */
   const chatHistory = useRef<ChatWireMessage[]>([])
@@ -106,8 +109,15 @@ export function Terminal({ root }: { root: VDir }) {
 
   const registry = useMemo(() => createRegistry(), [])
 
+  /** Never steal focus from a pane or window that is using it. */
   const focusInput = useCallback(() => {
+    if (appRef.current) return
     inputRef.current?.focus()
+  }, [])
+
+  const setAppState = useCallback((next: WindowRequest | null) => {
+    appRef.current = next
+    setApp(next)
   }, [])
 
   const syncCaret = useCallback(() => {
@@ -121,15 +131,6 @@ export function Terminal({ root }: { root: VDir }) {
     if (element) element.scrollTop = element.scrollHeight
   }, [entries, busy])
 
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    try {
-      localStorage.setItem('haseeb:theme', theme)
-    } catch {
-      // Private browsing; the theme simply will not persist.
-    }
-  }, [theme])
-
   const effects = useMemo<ShellEffects>(
     () => ({
       setCwd(path) {
@@ -140,10 +141,10 @@ export function Terminal({ root }: { root: VDir }) {
         setEntries([])
       },
       setTheme(next) {
-        setThemeState(next)
+        writeTheme(next)
       },
       openWindow(request) {
-        setApp(request)
+        setAppState(request)
       },
       typeIntoPrompt(text) {
         setValue(text)
@@ -164,7 +165,7 @@ export function Terminal({ root }: { root: VDir }) {
         if (question) void sendChatRef.current?.(question, next)
       },
     }),
-    [cwd, focusInput, router],
+    [cwd, focusInput, router, setAppState],
   )
 
   const runCommand = useCallback(
@@ -183,6 +184,7 @@ export function Terminal({ root }: { root: VDir }) {
         setCaret(0)
         setHistoryIndex(null)
         draft.current = ''
+        lastListed.current = null
       }
 
       if (trimmed === '') return
@@ -326,7 +328,7 @@ export function Terminal({ root }: { root: VDir }) {
               case 'action':
                 // The model can only ask for things the terminal already does.
                 if (event.action.kind === 'open_editor') {
-                  setApp({ app: 'code', path: event.action.path })
+                  setAppState({ app: 'code', path: event.action.path })
                 }
                 break
               case 'error':
@@ -348,7 +350,7 @@ export function Terminal({ root }: { root: VDir }) {
         focusInput()
       }
     },
-    [focusInput],
+    [focusInput, setAppState],
   )
 
   useEffect(() => {
@@ -500,6 +502,7 @@ export function Terminal({ root }: { root: VDir }) {
 
     if (candidates.length === 1) {
       const single = candidates[0]
+      lastListed.current = null
       // Directories invite another segment; everything else gets a space.
       const suffix = single.endsWith('/') ? '' : ' '
       const next = before.slice(0, wordStart) + single + suffix + after
@@ -514,6 +517,7 @@ export function Terminal({ root }: { root: VDir }) {
 
     const prefix = commonPrefix(candidates)
     if (prefix.length > word.length) {
+      lastListed.current = null
       const next = before.slice(0, wordStart) + prefix + after
       setValue(next)
       const position = wordStart + prefix.length
@@ -524,7 +528,10 @@ export function Terminal({ root }: { root: VDir }) {
       return
     }
 
-    // Ambiguous and no progress to make: show the options, as bash does.
+    // Ambiguous and no progress to make: show the options, as bash does —
+    // but only once until the visitor changes what they have typed.
+    if (lastListed.current === value) return
+    lastListed.current = value
     setEntries((previous) => [
       ...previous,
       {
@@ -559,6 +566,7 @@ export function Terminal({ root }: { root: VDir }) {
         draft.current = value
         const index = entries.length - 1
         setHistoryIndex(index)
+        lastListed.current = null
         setValue(entries[index])
         setCaret(entries[index].length)
         return
@@ -569,11 +577,13 @@ export function Terminal({ root }: { root: VDir }) {
       if (next >= entries.length) {
         // Walked past the newest entry: back to whatever was being typed.
         setHistoryIndex(null)
+        lastListed.current = null
         setValue(draft.current)
         setCaret(draft.current.length)
         return
       }
       setHistoryIndex(next)
+      lastListed.current = null
       setValue(entries[next])
       setCaret(entries[next].length)
     },
@@ -707,13 +717,13 @@ export function Terminal({ root }: { root: VDir }) {
   }, [openFile, root])
 
   const closeApp = useCallback(() => {
-    setApp(null)
+    setAppState(null)
     focusInput()
-  }, [focusInput])
+  }, [focusInput, setAppState])
 
   const cycleTheme = useCallback(() => {
-    setThemeState((current) => THEMES[(THEMES.indexOf(current) + 1) % THEMES.length])
-  }, [])
+    writeTheme(THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length])
+  }, [theme])
 
   return (
     <TerminalActionsContext.Provider value={actions}>
@@ -825,6 +835,7 @@ export function Terminal({ root }: { root: VDir }) {
                   autoComplete="off"
                   aria-label="Command input"
                   onChange={(event) => {
+                    lastListed.current = null
                     setValue(event.target.value)
                     setCaret(event.target.selectionStart ?? 0)
                     setHistoryIndex(null)
@@ -840,7 +851,7 @@ export function Terminal({ root }: { root: VDir }) {
           </div>
 
           {openFile && app?.app === 'nano' ? (
-            <NanoPane file={openFile} onClose={closeApp} />
+            <NanoPane key={openFile.path} file={openFile} onClose={closeApp} />
           ) : null}
         </div>
       </div>
@@ -851,7 +862,7 @@ export function Terminal({ root }: { root: VDir }) {
           siblings={openFileDir}
           theme={theme}
           onClose={closeApp}
-          onOpenFile={(path) => setApp({ app: 'code', path })}
+          onOpenFile={(path) => setAppState({ app: 'code', path })}
         />
       ) : null}
     </TerminalActionsContext.Provider>
