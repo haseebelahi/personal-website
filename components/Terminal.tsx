@@ -11,7 +11,7 @@ import { BOOT_DURATION, BOOT_SEQUENCE, DEEP_LINK_BANNER } from '@/lib/shell/boot
 import { deriveWelcome } from '@/lib/shell/welcome'
 import { AGENTS, AGENT_EXAMPLES } from '@/lib/shell/commands/ai'
 import { createRegistry } from '@/lib/shell/commands/index'
-import { completePaths } from '@/lib/shell/commands/fs'
+import { completeAt } from '@/lib/shell/complete'
 import { toText } from '@/lib/shell/output'
 import type { OutputNode, Span } from '@/lib/shell/output'
 import type { AgentName, ShellEffects, WindowRequest } from '@/lib/shell/registry'
@@ -189,8 +189,12 @@ export function Terminal({ root }: { root: VDir }) {
   const effects = useMemo<ShellEffects>(
     () => ({
       setCwd(path) {
-        oldpwd.current = cwd
-        setCwd(path)
+        // Track the previous directory from state, not the render closure, so
+        // two `cd`s on one line (or in quick succession) record the right one.
+        setCwd((previous) => {
+          oldpwd.current = previous
+          return path
+        })
       },
       clearScreen() {
         setEntries([])
@@ -237,7 +241,7 @@ export function Terminal({ root }: { root: VDir }) {
         if (question) void sendChatRef.current?.(question, next)
       },
     }),
-    [cwd, focusInput, router, setAppState],
+    [focusInput, router, setAppState],
   )
 
   const runCommand = useCallback(
@@ -659,13 +663,13 @@ export function Terminal({ root }: { root: VDir }) {
     const before = value.slice(0, position)
     const after = value.slice(position)
 
-    const wordStart = Math.max(before.lastIndexOf(' '), before.lastIndexOf('|')) + 1
-    const word = before.slice(wordStart)
-    const isFirstWord = before.slice(0, wordStart).trim() === ''
-
-    const candidates = isFirstWord
-      ? registry.names().filter((name) => name.startsWith(word) && name.length > 1)
-      : completePaths(root, cwd, word)
+    const { start: wordStart, word, candidates } = completeAt({
+      input: value,
+      position,
+      cwd,
+      root,
+      registry,
+    })
 
     if (candidates.length === 0) return
 

@@ -100,6 +100,8 @@ export interface CompletionContext {
   index: number
   cwd: string
   root: VDir
+  /** Every registered command, for completers that offer command names. */
+  registry: CommandRegistry
 }
 
 export class CommandRegistry {

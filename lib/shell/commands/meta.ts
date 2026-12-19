@@ -14,6 +14,10 @@ export const help: Command = {
   summary: 'list commands, or explain one',
   usage: 'help [command]',
   aliases: ['?'],
+  complete: (ctx) =>
+    ctx.index === 0
+      ? ctx.registry.names().filter((name) => name.length > 1)
+      : [],
   run(ctx) {
     const { positional } = parseFlags(ctx.argv)
 
