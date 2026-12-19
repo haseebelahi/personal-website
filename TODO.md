@@ -106,12 +106,15 @@ Mobile
 
 A11y & SEO
 - [ ] 9.15 Contrast ≥ 4.5:1, pinch-zoom allowed, `<main>` landmark, live region outside the input + announce completed replies, descriptive link text
-- [ ] 9.16 sitemap, robots, OG image, security headers, `poweredByHeader: false`
-- [ ] 9.17 `SITE_URL` → `https://haseebelahi.dev`; rename `haseeb.sh`; meta description says Lahore
+  - [x] contrast tokens (all themes ≥ 4.5:1), pinch-zoom, labelled links — merged from v1/b-seo-docs
+  - [ ] `<main>` landmark + live region → wave 2 (Terminal.tsx)
+  - [ ] Monaco theme faint colours → package A; `/home` role-link underline → package C
+- [x] 9.16 sitemap, robots, OG image, security headers (CSP report-only for now), `poweredByHeader: false`
+- [ ] 9.17 `SITE_URL` → `https://haseebelahi.dev`; rename `haseeb.sh`; meta description says Lahore — done except `/api/chat` headers (package A)
 
 ## M10 — Launch
-- [ ] 10.1 Résumé PDF at `public/haseeb-elahi-cv.pdf` (keeps the existing public URL working); `resume --pdf` points to it
-- [ ] 10.2 Real README, SPEC synced to the code, remove boilerplate/stray files, wire bundle budget into `check`
+- [x] 10.1 Résumé PDF at `public/haseeb-elahi-cv.pdf` (keeps the existing public URL working); `resume --pdf` points to it
+- [x] 10.2 Real README, SPEC synced to the code, remove boilerplate/stray files, wire bundle budget into `check`
 - [ ] 10.3 Haseeb: OpenRouter hard credit cap, Turnstile keys, Upstash via Vercel Marketplace
 - [ ] 10.4 GitHub `haseebelahi/personal-website` (holds the old Netlify site at 86c7fc3). Decided: preserve old site in its own branch, force-push this repo to `main`. Order:
   1. Push the old `main` (86c7fc3) to a `legacy-netlify-site` branch
