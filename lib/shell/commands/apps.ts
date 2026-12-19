@@ -63,7 +63,12 @@ export const code: Command = {
       return tooSmall(ctx, positional[0], ctx.env.guiMinWidth)
     }
 
-    ctx.effects.openWindow({ app: 'code', path: resolved.node.path, placement: 'dock-right' })
+    ctx.effects.openWindow({
+      app: 'code',
+      path: resolved.node.path,
+      placement: 'dock-right',
+      origin: 'shell',
+    })
     return ok({
       kind: 'lines',
       lines: [[span('opening ', 'faint'), span(resolved.node.path), span(' in code…', 'faint')]],

@@ -35,6 +35,52 @@
   cursor: grabbing;
 }
 
+/* Docked (split) mode: a flex item beside the terminal frame, same height,
+   no drag, no floating position. Width bounds mirror the layout contract in
+   Terminal.module.css. */
+/* The dialog container itself is focusable only so focus can land inside it;
+   the ring belongs on the controls within, not on the whole window. */
+.frame:focus {
+  outline: none;
+}
+
+.docked {
+  position: relative;
+  top: auto;
+  left: auto;
+  flex: 1 1 560px;
+  width: auto;
+  min-width: 560px;
+  max-width: 900px;
+  height: calc(100dvh - 32px);
+  animation: none;
+}
+
+.docked .titlebar {
+  cursor: default;
+}
+
+.explorerButton {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 22px;
+  color: var(--fg-dim);
+  font-size: 13px;
+  line-height: 1;
+  background: var(--bg-overlay);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.explorerButton:hover,
+.explorerButton:focus-visible,
+.explorerButton[aria-expanded='true'] {
+  color: var(--accent);
+  border-color: var(--accent-line);
+}
+
 /* The close button is a real button, so it is keyboard reachable — the other
    two lights are decoration and say so. */
 .close {

@@ -412,6 +412,7 @@ export function Terminal({ root }: { root: VDir }) {
                     app: 'code',
                     path: event.action.path,
                     placement: 'dock-right',
+                    origin: 'ai',
                   })
                 }
                 break
@@ -908,13 +909,8 @@ export function Terminal({ root }: { root: VDir }) {
     <TerminalActionsContext.Provider value={actions}>
       <div
         className={`${styles.desk} ${
-          app?.app === 'code' && app.placement === 'dock-right' ? styles.deskDocked : ''
+          app?.app === 'code' && app.placement === 'dock-right' ? styles.deskSplit : ''
         }`}
-        style={
-          app?.app === 'code' && app.placement === 'dock-right'
-            ? ({ '--dock-w': 'clamp(486px, 38vw, 620px)' } as React.CSSProperties)
-            : undefined
-        }
       >
       <div className={styles.frame}>
         <div className={styles.titlebar}>
@@ -1176,11 +1172,6 @@ export function Terminal({ root }: { root: VDir }) {
           )}
         </div>
       </div>
-      </div>
-
-      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
-        {announcement ? <span key={announcement.id}>{announcement.text}</span> : null}
-      </div>
 
       {openFile && app?.app === 'code' ? (
         <CodeWindow
@@ -1188,12 +1179,23 @@ export function Terminal({ root }: { root: VDir }) {
           siblings={openFileDir}
           theme={theme}
           placement={app.placement}
+          origin={app.origin ?? 'shell'}
           onClose={closeApp}
           onOpenFile={(path) =>
-            setAppState({ app: 'code', path, placement: app.placement })
+            setAppState({
+              app: 'code',
+              path,
+              placement: app.placement,
+              origin: app.origin,
+            })
           }
         />
       ) : null}
+      </div>
+
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {announcement ? <span key={announcement.id}>{announcement.text}</span> : null}
+      </div>
     </TerminalActionsContext.Provider>
   )
 }
