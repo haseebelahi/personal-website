@@ -30,7 +30,7 @@ function defineThemes() {
     inherit: true,
     rules: [
       { token: '', foreground: 'e8e6e3', background: '16161a' },
-      { token: 'comment', foreground: '6b6862', fontStyle: 'italic' },
+      { token: 'comment', foreground: '87847e', fontStyle: 'italic' },
       { token: 'keyword', foreground: 'd97757' },
       { token: 'string', foreground: '8fbf7f' },
       { token: 'number', foreground: 'e0af68' },
@@ -53,7 +53,7 @@ function defineThemes() {
     inherit: true,
     rules: [
       { token: '', foreground: '1f1e1c' },
-      { token: 'comment', foreground: '8b877e', fontStyle: 'italic' },
+      { token: 'comment', foreground: '706c63', fontStyle: 'italic' },
       { token: 'keyword', foreground: 'c2410c' },
       { token: 'string', foreground: '3f7d31' },
     ],

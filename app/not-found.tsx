@@ -23,6 +23,17 @@ export default function NotFound() {
         </Link>{' '}
         to see what is actually here.
       </p>
+      <p style={{ color: 'var(--fg-faint)' }}>
+        or go back to the{' '}
+        <Link href="/" style={{ color: 'var(--accent)' }}>
+          terminal
+        </Link>{' '}
+        or the{' '}
+        <Link href="/home" style={{ color: 'var(--accent)' }}>
+          plain site
+        </Link>
+        .
+      </p>
     </div>
   )
 }

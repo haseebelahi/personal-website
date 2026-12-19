@@ -37,14 +37,24 @@ function languageFor(file: VFile): string {
 }
 
 export function CodeWindow({ file, siblings, theme, onClose, onOpenFile }: CodeWindowProps) {
-  const [content, setContent] = useState(file.content)
-  const [cursor, setCursor] = useState({ line: 1, column: 1 })
+  // Edits belong to the file they were made in. Keying both by path means
+  // switching files in the Explorer shows the new file's content and dirty
+  // state even before any effect runs, without remounting the window itself
+  // (which would reset its dragged position).
+  const [edit, setEdit] = useState({ path: file.path, content: file.content })
+  const [cursor, setCursor] = useState({ path: file.path, line: 1, column: 1 })
+  const content = edit.path === file.path ? edit.content : file.content
+  const position = cursor.path === file.path ? cursor : { line: 1, column: 1 }
   const dirty = content !== file.content
 
-  const onChange = useCallback((next: string) => setContent(next), [])
+  const onChange = useCallback(
+    (next: string) => setEdit({ path: file.path, content: next }),
+    [file.path],
+  )
   const onCursorChange = useCallback(
-    (position: { line: number; column: number }) => setCursor(position),
-    [],
+    (next: { line: number; column: number }) =>
+      setCursor({ path: file.path, line: next.line, column: next.column }),
+    [file.path],
   )
 
   const tree = useMemo(
@@ -98,6 +108,7 @@ export function CodeWindow({ file, siblings, theme, onClose, onOpenFile }: CodeW
 
           <div className={styles.editorHost}>
             <MonacoEditor
+              key={file.path}
               value={file.content}
               language={languageFor(file)}
               theme={theme}
@@ -113,7 +124,7 @@ export function CodeWindow({ file, siblings, theme, onClose, onOpenFile }: CodeW
         <span className={styles.branch}>⎇ main</span>
         <span className={styles.statusSpacer} />
         <span>
-          Ln {cursor.line}, Col {cursor.column}
+          Ln {position.line}, Col {position.column}
         </span>
         <span>{lines} lines</span>
         <span>UTF-8</span>

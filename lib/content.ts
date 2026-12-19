@@ -153,6 +153,9 @@ export function getFilesystem(): VDir {
  */
 export function findBySlug(slug: string[]): VNode | null {
   if (slug.length === 0) return null
+  // `.md` is the terminal's filename, not a second URL for the same page.
+  // The page route redirects `/about.md` to `/about` instead.
+  if (slug[slug.length - 1].endsWith('.md')) return null
   const joined = slug.join('/')
   const root = getFilesystem()
   return lookup(root, `/${joined}.md`) ?? lookup(root, `/${joined}`)

@@ -35,6 +35,7 @@ export function ChatPanel({ onClose }: { onClose: () => void }) {
   const [value, setValue] = useState('')
   const [busy, setBusy] = useState(false)
   const history = useRef<ChatWireMessage[]>([])
+  const conversationToken = useRef<string | undefined>(undefined)
   const inFlight = useRef<AbortController | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
@@ -80,8 +81,9 @@ export function ChatPanel({ onClose }: { onClose: () => void }) {
       inFlight.current = controller
       setBusy(true)
 
-      const { text } = await streamChat({
+      const { text, conversationToken: nextToken } = await streamChat({
         messages: history.current,
+        conversationToken: conversationToken.current,
         surface: 'page',
         signal: controller.signal,
         onEvent(event) {
@@ -104,6 +106,7 @@ export function ChatPanel({ onClose }: { onClose: () => void }) {
         },
       })
 
+      if (nextToken) conversationToken.current = nextToken
       if (text) history.current = [...history.current, { role: 'assistant', content: text }]
       patch((turn) => ({ ...turn, streaming: false }))
       inFlight.current = null

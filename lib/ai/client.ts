@@ -8,6 +8,7 @@
  */
 
 import type { ClientAction } from './tools'
+import { getTurnstileToken } from './turnstile-client'
 
 export interface ChatWireMessage {
   role: 'user' | 'assistant'
@@ -25,6 +26,9 @@ export interface StreamChatOptions {
   messages: ChatWireMessage[]
   /** Which face of the site is asking; shapes the reply and the tool list. */
   surface?: 'terminal' | 'page'
+  /** Signed token from a previous verification; skips Turnstile on later turns. */
+  conversationToken?: string
+  /** Pre-fetched widget token; otherwise fetched lazily when the gate is on. */
   turnstileToken?: string
   signal?: AbortSignal
   onEvent: (event: ChatStreamEvent) => void
@@ -40,17 +44,30 @@ export interface StreamChatOptions {
 export async function streamChat({
   messages,
   surface = 'terminal',
+  conversationToken,
   turnstileToken,
   signal,
   onEvent,
-}: StreamChatOptions): Promise<{ text: string; aborted: boolean }> {
+}: StreamChatOptions): Promise<{
+  text: string
+  aborted: boolean
+  conversationToken?: string
+}> {
   let text = ''
+  let issuedConversationToken: string | undefined
 
   try {
+    // The first message of a gated conversation gets a widget token; later
+    // ones carry the signed conversation token and skip Turnstile entirely.
+    let widgetToken = turnstileToken
+    if (!widgetToken && !conversationToken) {
+      widgetToken = await getTurnstileToken()
+    }
+
     const response = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages, turnstileToken, surface }),
+      body: JSON.stringify({ messages, turnstileToken: widgetToken, conversationToken, surface }),
       signal,
     })
 
@@ -62,6 +79,8 @@ export async function streamChat({
       })
       return { text, aborted: false }
     }
+
+    issuedConversationToken = response.headers.get('X-Chat-Conversation') ?? undefined
 
     const reader = response.body.getReader()
     const decoder = new TextDecoder()
@@ -90,7 +109,7 @@ export async function streamChat({
     }
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') {
-      return { text, aborted: true }
+      return { text, aborted: true, conversationToken: issuedConversationToken }
     }
     onEvent({
       type: 'error',
@@ -98,5 +117,5 @@ export async function streamChat({
     })
   }
 
-  return { text, aborted: false }
+  return { text, aborted: false, conversationToken: issuedConversationToken }
 }
