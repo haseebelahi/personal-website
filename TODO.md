@@ -128,14 +128,16 @@ A11y & SEO
   4. Create the Vercel project from `main`, set env vars, verify on the `*.vercel.app` URL
   5. Point haseebelahi.dev DNS at Vercel; then retire the Netlify site
 - [x] 9.21 Plain site at `/`, terminal at `/terminal` (`/home` → `/`, `/?c=` → `/terminal?c=`); labelled "Open terminal" button; CSP report-only without `upgrade-insecure-requests`
-- [ ] 10.5 Post-deploy smoke: Lighthouse, chat, rate-limit trip, analytics events (vercel.app run done: all green except chat, which automation can't pass through Turnstile; needs one manual message)
+- [x] 10.5 Post-deploy smoke: Lighthouse, chat, rate-limit trip, analytics events (vercel.app run done: all green except chat, which automation can't pass through Turnstile; needs one manual message)
 
 ## Deferred to v1.1
 - ASCII portrait for `neofetch` (O6), photo
 - Light-theme terminal framing
-- Shell: `oldpwd` within one line, completion after `;`/`&&`, per-command `complete()` hooks
+- [x] Shell: `oldpwd` within one line, completion after `;`/`&&`, per-command `complete()` hooks
 - Tests for chat route and components
-- JSON-LD, CSS render-blocking and legacy polyfills
-- Distinct `codex` styling, Monaco unsaved-changes prompt
+- [x] JSON-LD (Person + WebSite on `/`, SoftwareSourceCode on projects)
+- CSS render-blocking / legacy polyfills: investigated, not worth it (`cssChunking` saved ~1.8 KB on `/` but cost `/terminal` the same; Next ships its 14 KiB polyfill module regardless of browserslist)
+- [x] Distinct `codex` styling, Monaco unsaved-changes prompt
+- [x] Own favicon (`>_`)
 - Chat cost: pin `OPENROUTER_MODEL` and enable prompt caching for the ~6-7k-token system prompt (decide after a week of real usage on the OpenRouter dashboard); answer caching not planned
 - Enforce the CSP (report-only showed zero violations at launch)
