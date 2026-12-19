@@ -130,16 +130,35 @@
 }
 
 @media (max-width: 700px) {
+  /* Phones: a fixed bottom sheet above the fold, clear of the header and of
+     the text the visitor is reading. Sits below the chat drawer (60). */
   .popover {
-    right: 0;
-    width: calc(100vw - 28px);
+    position: fixed;
+    top: auto;
+    right: 14px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    left: 14px;
+    z-index: 55;
+    width: auto;
     max-width: none;
     padding: 16px;
     gap: 10px;
   }
 
-  /* The icon-only switch is 32px wide, so its centre is 16px in. */
   .caret {
-    right: 10px;
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .popover {
+      animation: hint-up 180ms ease-out;
+    }
+
+    @keyframes hint-up {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+    }
   }
 }

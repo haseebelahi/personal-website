@@ -3,6 +3,7 @@
 import { track } from '@vercel/analytics'
 import { usePathname, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useId, useRef, useState, type RefObject } from 'react'
+import { createPortal } from 'react-dom'
 
 import { readMode } from '@/lib/mode'
 
@@ -15,11 +16,19 @@ import { TerminalDemo } from './TerminalTeaser'
  * also works as a shell. Shows once per visitor, ~1.5s after landing, and
  * never for someone who explicitly picked the plain mode from the terminal.
  *
+ * On phones it waits until the visitor has scrolled past the hero (or about a
+ * screen down on pages without one) so it never covers the first thing they
+ * read, and it appears as a bottom sheet (portalled to <body> so it is fixed
+ * to the viewport, not to the blurred header).
+ *
  * It deliberately does not take focus when it appears; it only returns focus
  * to the trigger if the visitor had already tabbed into it.
  */
 
 const SHOW_DELAY_MS = 1500
+/** Narrow-viewport pages without a marked hero: wait until roughly one screen down. */
+const MOBILE_SCROLL_OFFSET = 72
+const HEADER_HEIGHT = 56
 
 type DismissReason = 'close' | 'later' | 'esc' | 'outside'
 
@@ -32,6 +41,8 @@ export function TerminalHint({
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [mobile, setMobile] = useState(false)
+  const [timeReady, setTimeReady] = useState(false)
+  const [pastHero, setPastHero] = useState(false)
   const [shownOnPath, setShownOnPath] = useState(pathname)
   const popoverRef = useRef<HTMLDivElement>(null)
   const titleId = useId()
@@ -53,22 +64,62 @@ export function TerminalHint({
     return () => query.removeEventListener('change', apply)
   }, [])
 
-  // Show once, a beat after landing on any plain page.
+  // Never sooner than ~1.5s after landing. On wide screens this is the only
+  // trigger; on phones it just unlocks the scroll trigger below.
   useEffect(() => {
     if (pathname === '/') return
+    const timer = window.setTimeout(() => setTimeReady(true), SHOW_DELAY_MS)
+    return () => window.clearTimeout(timer)
+  }, [pathname])
+
+  // Phones only: wait until the hero has scrolled past the sticky header. On
+  // pages without a hero, roughly one viewport height of scrolling will do.
+  useEffect(() => {
+    if (!mobile || pathname === '/' || open) return
+
+    const hero = document.querySelector<HTMLElement>('[data-terminal-hint-hero]')
+    if (hero && typeof IntersectionObserver !== 'undefined') {
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          const rootTop = entry.rootBounds?.top ?? 0
+          setPastHero(!entry.isIntersecting && entry.boundingClientRect.bottom <= rootTop)
+        },
+        { rootMargin: `-${HEADER_HEIGHT}px 0px 0px 0px` },
+      )
+      observer.observe(hero)
+      return () => observer.disconnect()
+    }
+
+    const update = () =>
+      setPastHero(window.scrollY >= window.innerHeight - MOBILE_SCROLL_OFFSET)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [mobile, pathname, open])
+
+  // Show once when the viewport's trigger is satisfied.
+  useEffect(() => {
+    if (pathname === '/') return
+    if (!timeReady) return
+    if (mobile && !pastHero) return
     if (hasSeenTerminalHint()) return
     // An explicit 'page' choice came from the terminal — they already know.
     if (readMode() === 'page') return
 
+    // Deferred a tick so state updates are not synchronous inside the effect.
     const timer = window.setTimeout(() => {
       if (hasSeenTerminalHint() || readMode() === 'page') return
       // Marked seen as soon as it appears, so a reload does not repeat it.
       markTerminalHintSeen()
       setOpen(true)
-      track('terminal_hint_shown')
-    }, SHOW_DELAY_MS)
+      track('terminal_hint_shown', { trigger: mobile ? 'scroll' : 'timer' })
+    }, 0)
     return () => window.clearTimeout(timer)
-  }, [pathname])
+  }, [pathname, timeReady, mobile, pastHero])
 
   const dismiss = useCallback(
     (how: DismissReason, restoreFocus: boolean) => {
@@ -111,7 +162,7 @@ export function TerminalHint({
 
   if (!open) return null
 
-  return (
+  const popover = (
     <div
       ref={popoverRef}
       className={styles.popover}
@@ -148,4 +199,9 @@ export function TerminalHint({
       </div>
     </div>
   )
+
+  // On phones the card is a fixed bottom sheet; a portal keeps it out of the
+  // header's backdrop-filter containing block.
+  if (mobile) return createPortal(popover, document.body)
+  return popover
 }
