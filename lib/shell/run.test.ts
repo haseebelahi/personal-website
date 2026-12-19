@@ -239,6 +239,11 @@ test('help lists commands and explains one', async () => {
   const sh = harness()
   const all = await sh.run('help')
   assert.match(all.text, /list directory contents/)
+  assert.match(all.text, /Start here/)
+  assert.match(all.text, /Explore/)
+  assert.match(all.text, /Unix-y/)
+  assert.match(all.text, /Fun/)
+  assert.match(all.text, /easter eggs/)
 
   const one = await sh.run('help grep')
   assert.match(one.text, /usage: grep/)

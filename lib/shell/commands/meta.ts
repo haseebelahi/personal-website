@@ -37,25 +37,42 @@ export const help: Command = {
       return ok({ kind: 'lines', lines })
     }
 
-    const commands = ctx.registry.visible()
-    const width = Math.max(...commands.map((command) => command.name.length))
+    const width = Math.max(...ctx.registry.visible().map((command) => command.name.length))
+    const lines: Span[][] = []
 
-    return ok({
-      kind: 'lines',
-      lines: [
-        [span('Commands', 'accent')],
-        [],
-        ...commands.map((command): Span[] => [
+    const section = (title: string, names: string[], notes?: Record<string, string>) => {
+      const present = names.filter((name) => ctx.registry.get(name))
+      if (present.length === 0) return
+      if (lines.length > 0) lines.push([])
+      lines.push([{ text: title, tone: 'accent', bold: true }])
+      for (const name of present) {
+        const command = ctx.registry.get(name)!
+        lines.push([
           span('  '),
-          { text: command.name.padEnd(width + 2), run: command.name },
+          { text: name.padEnd(width + 2), run: name },
           span(command.summary, 'dim'),
-        ]),
-        [],
-        [span('  Pipes, ', 'faint'), span('&&', 'accent'), span(' and quoting work. ', 'faint')],
-        [span('  Tab completes, ', 'faint'), span('↑', 'accent'), span('/', 'faint'), span('↓', 'accent'), span(' walks history, ', 'faint'), span('^L', 'accent'), span(' clears.', 'faint')],
-        [span('  `help <command>` explains one in detail.', 'faint')],
-      ],
+          ...(notes?.[name] ? [span(`  ${notes[name]}`, 'faint')] : []),
+        ])
+      }
+    }
+
+    section('Start here', ['about', 'projects', 'experience', 'resume', 'contact', 'claude', 'codex'], {
+      codex: 'same as claude, different badge',
     })
+    section('Explore', ['ls', 'cd', 'cat', 'tree', 'open', 'code', 'nano'])
+    section('Unix-y', ['grep', 'head', 'tail', 'wc', 'echo', 'pwd', 'history', 'clear'])
+    section('Fun', ['neofetch', 'theme', 'gui', 'whoami'])
+
+    lines.push(
+      [],
+      [span('  there are a few easter eggs, too.', 'faint')],
+      [],
+      [span('  Pipes, ', 'faint'), span('&&', 'accent'), span(' and quoting work. ', 'faint')],
+      [span('  Tab completes, ', 'faint'), span('↑', 'accent'), span('/', 'faint'), span('↓', 'accent'), span(' walks history, ', 'faint'), span('^L', 'accent'), span(' clears.', 'faint')],
+      [span('  help <command> explains one in detail.', 'faint')],
+    )
+
+    return ok({ kind: 'lines', lines })
   },
 }
 
