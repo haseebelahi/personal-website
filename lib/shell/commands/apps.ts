@@ -51,8 +51,8 @@ export const code: Command = {
   summary: 'open a file in the editor',
   usage: 'code <path>',
   details:
-    'Opens a draggable editor window. Edits are real but never saved —\n' +
-    'reloading restores the file.',
+    'Opens the file in a Preview tab with a Source tab for the editor and\n' +
+    'a ☰ explorer. Edits are real but never saved — reloading restores the file.',
   aliases: ['vscode'],
   completesPaths: true,
   run(ctx) {
@@ -67,7 +67,6 @@ export const code: Command = {
       app: 'code',
       path: resolved.node.path,
       placement: 'dock-right',
-      origin: 'shell',
     })
     return ok({
       kind: 'lines',
