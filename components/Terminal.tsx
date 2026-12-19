@@ -12,6 +12,7 @@ import { deriveWelcome } from '@/lib/shell/welcome'
 import { AGENTS, AGENT_EXAMPLES } from '@/lib/shell/commands/ai'
 import { createRegistry } from '@/lib/shell/commands/index'
 import { completePaths } from '@/lib/shell/commands/fs'
+import { toText } from '@/lib/shell/output'
 import type { OutputNode, Span } from '@/lib/shell/output'
 import type { AgentName, ShellEffects, WindowRequest } from '@/lib/shell/registry'
 import { THEMES, useTheme, writeTheme } from '@/lib/theme'
@@ -98,6 +99,8 @@ export function Terminal({ root }: { root: VDir }) {
   const [deepLinked, setDeepLinked] = useState(false)
   /** Collapses the boot-log animation when the visitor interacts early. */
   const [bootSkipped, setBootSkipped] = useState(false)
+  /** Screen-reader announcement, kept outside the scrollback and input. */
+  const [announcement, setAnnouncement] = useState<{ id: number; text: string } | null>(null)
   const [historyIndex, setHistoryIndex] = useState<number | null>(null)
   /** One GUI app at a time — see SPEC.md A1. */
   const [app, setApp] = useState<WindowRequest | null>(null)
@@ -112,6 +115,7 @@ export function Terminal({ root }: { root: VDir }) {
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const nextId = useRef(0)
+  const announceId = useRef(0)
   const oldpwd = useRef('/')
   /** Set on first read rather than during render, which must stay pure. */
   const startedAt = useRef<number | null>(null)
@@ -134,6 +138,14 @@ export function Terminal({ root }: { root: VDir }) {
 
   const registry = useMemo(() => createRegistry(), [])
   const welcome = useMemo(() => deriveWelcome(root), [root])
+
+  /** One concise sentence for the live region; not per token. */
+  const announce = useCallback((text: string) => {
+    const clean = text.replace(/\s+/g, ' ').trim()
+    if (!clean) return
+    const clipped = clean.length > 320 ? `${clean.slice(0, 317)}…` : clean
+    setAnnouncement({ id: ++announceId.current, text: clipped })
+  }, [])
 
   /** Never steal focus from a pane or window that is using it. */
   const focusInput = useCallback(() => {
@@ -304,11 +316,15 @@ export function Terminal({ root }: { root: VDir }) {
               : entry,
           ),
         )
+        if (record) {
+          const spoken = toText(result.output)
+          if (spoken) announce(spoken)
+        }
       } finally {
         setBusy(false)
       }
     },
-    [cwd, effects, registry, root, theme],
+    [announce, cwd, effects, registry, root, theme],
   )
 
   const submit = useCallback(
@@ -371,6 +387,7 @@ export function Terminal({ root }: { root: VDir }) {
       const controller = new AbortController()
       inFlight.current = controller
       setBusy(true)
+      let streamError: string | undefined
 
       try {
         const { text: answer, conversationToken: nextToken } = await streamChat({
@@ -399,6 +416,7 @@ export function Terminal({ root }: { root: VDir }) {
                 }
                 break
               case 'error':
+                streamError = event.message
                 patch((entry) => ({ ...entry, error: event.message }))
                 break
               case 'done':
@@ -411,6 +429,10 @@ export function Terminal({ root }: { root: VDir }) {
         if (answer) {
           chatHistory.current = [...chatHistory.current, { role: 'assistant', content: answer }]
         }
+        if (!controller.signal.aborted) {
+          const spoken = streamError ? `Error: ${streamError}` : answer
+          if (spoken) announce(spoken)
+        }
       } finally {
         patch((entry) => ({ ...entry, streaming: false }))
         inFlight.current = null
@@ -418,7 +440,7 @@ export function Terminal({ root }: { root: VDir }) {
         focusInput()
       }
     },
-    [focusInput, setAppState],
+    [announce, focusInput, setAppState],
   )
 
   useEffect(() => {
@@ -921,14 +943,11 @@ export function Terminal({ root }: { root: VDir }) {
           web page — press Tab to reach the links, or visit /about.
         </p>
 
-        <div className={styles.viewport}>
+        <main className={styles.viewport} aria-label="Terminal">
           <div
             ref={scrollRef}
             className={styles.scroll}
-          onMouseUp={onMouseUp}
-            role="log"
-            aria-live="polite"
-            aria-label="Terminal output"
+            onMouseUp={onMouseUp}
           >
           <div className={styles.stream}>
             {!deepLinked ? (
@@ -1123,7 +1142,7 @@ export function Terminal({ root }: { root: VDir }) {
           {openFile && app?.app === 'nano' ? (
             <NanoPane key={openFile.path} file={openFile} onClose={closeApp} />
           ) : null}
-        </div>
+        </main>
 
         <div className={styles.hintbar}>
           {agent ? (
@@ -1157,6 +1176,10 @@ export function Terminal({ root }: { root: VDir }) {
           )}
         </div>
       </div>
+      </div>
+
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {announcement ? <span key={announcement.id}>{announcement.text}</span> : null}
       </div>
 
       {openFile && app?.app === 'code' ? (

@@ -99,6 +99,7 @@ export function Window({ title, subtitle, placement, onClose, children }: Window
   const [dragging, setDragging] = useState(false)
   /** Pointer offset within the title bar when the drag began. */
   const grab = useRef({ x: 0, y: 0 })
+  const frameRef = useRef<HTMLDivElement>(null)
   const previousPlacement = useRef(placement)
 
   useEffect(() => {
@@ -106,6 +107,12 @@ export function Window({ title, subtitle, placement, onClose, children }: Window
     previousPlacement.current = placement
     setGeometry(geometryFor(placement))
   }, [placement])
+
+  // Move focus into the dialog when it opens; Esc closes and the terminal
+  // restores focus to its prompt via onClose.
+  useEffect(() => {
+    frameRef.current?.focus()
+  }, [])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -162,8 +169,11 @@ export function Window({ title, subtitle, placement, onClose, children }: Window
 
   return (
     <div
+      ref={frameRef}
+      tabIndex={-1}
       className={styles.frame}
       role="dialog"
+      aria-modal="false"
       aria-label={title}
       style={{
         left: geometry.x,
