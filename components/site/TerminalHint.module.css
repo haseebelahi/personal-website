@@ -1,0 +1,145 @@
+/* One-time hint under the terminal switch. Same card language as the
+   TerminalTeaser below the fold: raised surface, hairline border, soft shadow. */
+
+.popover {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 360px;
+  max-width: calc(100vw - 28px);
+  padding: 18px;
+  color: var(--fg);
+  text-align: left;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-window);
+}
+
+/* Points at the centre of the ❯ terminal switch (the switch is ~101px wide,
+   so its centre sits ~45px in from the anchor's right edge). */
+.caret {
+  position: absolute;
+  top: -6px;
+  right: 45px;
+  width: 11px;
+  height: 11px;
+  background: var(--bg-raised);
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+  transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .popover {
+    animation: hint-in 160ms ease-out;
+  }
+
+  @keyframes hint-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+}
+
+.header {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.title {
+  color: var(--fg);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.close {
+  flex: none;
+  padding: 2px 6px;
+  margin: -4px -4px 0 0;
+  color: var(--fg-dim);
+  font-size: var(--fs-sm);
+  line-height: 1.3;
+  border-radius: var(--radius);
+}
+
+.close:hover {
+  color: var(--fg);
+  background: var(--bg-inset);
+}
+
+.body {
+  color: var(--fg-dim);
+  font-family: var(--sans);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.body code {
+  padding: 1px 4px;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.86em;
+  background: var(--accent-soft);
+  border-radius: 3px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.open {
+  display: inline-flex;
+  gap: 1ch;
+  align-items: center;
+  padding: 8px 14px;
+  color: var(--bg);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: filter 120ms ease;
+}
+
+.open:hover {
+  filter: brightness(1.08);
+}
+
+.later {
+  padding: 8px 10px;
+  color: var(--fg-dim);
+  font-size: var(--fs-sm);
+  border-radius: 999px;
+  transition: color 120ms ease;
+}
+
+.later:hover {
+  color: var(--fg);
+}
+
+@media (max-width: 700px) {
+  .popover {
+    right: 0;
+    width: calc(100vw - 28px);
+    max-width: none;
+    padding: 16px;
+    gap: 10px;
+  }
+
+  /* The icon-only switch is 32px wide, so its centre is 16px in. */
+  .caret {
+    right: 10px;
+  }
+}

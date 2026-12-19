@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
-import { writeMode } from '@/lib/mode'
+import { enterTerminal } from './terminal'
 
 /**
  * A link back into the terminal that also remembers the choice, so the next
@@ -24,7 +24,7 @@ export function TerminalLink({
       href={href}
       className={className}
       onClick={() => {
-        writeMode('terminal')
+        enterTerminal()
       }}
     >
       {children}

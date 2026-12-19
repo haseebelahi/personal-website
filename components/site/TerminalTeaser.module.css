@@ -101,6 +101,23 @@
   overflow-wrap: anywhere;
 }
 
+/* Tighter transcript for the header hint popover. */
+.demoCompact {
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.demoCompact .demoBar {
+  padding: 4px 10px;
+  font-size: 10px;
+}
+
+.demoCompact .demoBody {
+  gap: 5px;
+  min-height: 13em;
+  padding: 9px 10px;
+}
+
 .caret {
   display: inline-block;
   width: 0.55em;

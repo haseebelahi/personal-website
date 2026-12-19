@@ -3,16 +3,17 @@
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
-import { writeMode } from '@/lib/mode'
-
+import { enterTerminal } from './terminal'
 import styles from './TerminalTeaser.module.css'
 
 /**
- * The one place the plain site points at the terminal.
+ * The plain site's pointer to the terminal.
  *
  * A tiny looping type-on demo, pure CSS + a handful of timeouts — no video,
  * no canvas, no dependency. With `prefers-reduced-motion` it renders the
- * finished transcript statically instead of animating.
+ * finished transcript statically instead of animating. `TerminalDemo` is
+ * exported so the header hint popover can reuse the same transcript in a
+ * compact form.
  */
 
 const STEPS: { cmd: string; out: string }[] = [
@@ -32,8 +33,7 @@ interface DemoState {
 
 const START: DemoState = { step: 0, chars: 0, out: false }
 
-export function TerminalTeaser() {
-  const router = useRouter()
+export function TerminalDemo({ compact = false }: { compact?: boolean }) {
   const [reduced, setReduced] = useState(false)
   // Start on the finished transcript so SSR (and no-JS) shows the whole demo;
   // once hydrated it holds briefly, then loops from the top.
@@ -74,14 +74,46 @@ export function TerminalTeaser() {
     return () => window.clearTimeout(timer)
   }, [demo, reduced])
 
-  const openTerminal = () => {
-    // Same call the header switch makes, so `/` does not bounce back to /home.
-    writeMode('terminal')
-    router.push('/')
-  }
-
   // Reduced motion (and SSR / pre-hydration) shows the whole transcript.
   const shown = reduced ? STEPS.length : demo.step
+
+  return (
+    <div
+      className={compact ? `${styles.demo} ${styles.demoCompact}` : styles.demo}
+      aria-hidden="true"
+    >
+      <div className={styles.demoBar}>
+        <span>haseeb — zsh</span>
+      </div>
+      <div className={styles.demoBody}>
+        {STEPS.map((line, index) => {
+          if (index > shown) return null
+          const active = index === shown
+          const typed = active && !reduced ? line.cmd.slice(0, demo.chars) : line.cmd
+          const showOut = !active || reduced || demo.out
+          return (
+            <div key={line.cmd} className={styles.demoLine}>
+              <div className={styles.demoCmd}>
+                <span className={styles.prompt}>❯</span> {typed}
+                {active && !reduced && !demo.out ? <span className={styles.caret} /> : null}
+              </div>
+              {showOut ? <div className={styles.demoOut}>{line.out}</div> : null}
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+export function TerminalTeaser() {
+  const router = useRouter()
+
+  const openTerminal = () => {
+    // Same call the header switch makes, so `/` does not bounce back to /home.
+    enterTerminal()
+    router.push('/')
+  }
 
   return (
     <section className={styles.card} aria-labelledby="terminal-teaser-title">
@@ -98,28 +130,7 @@ export function TerminalTeaser() {
         </button>
       </div>
 
-      <div className={styles.demo} aria-hidden="true">
-        <div className={styles.demoBar}>
-          <span>haseeb — zsh</span>
-        </div>
-        <div className={styles.demoBody}>
-          {STEPS.map((line, index) => {
-            if (index > shown) return null
-            const active = index === shown
-            const typed = active && !reduced ? line.cmd.slice(0, demo.chars) : line.cmd
-            const showOut = !active || reduced || demo.out
-            return (
-              <div key={line.cmd} className={styles.demoLine}>
-                <div className={styles.demoCmd}>
-                  <span className={styles.prompt}>❯</span> {typed}
-                  {active && !reduced && !demo.out ? <span className={styles.caret} /> : null}
-                </div>
-                {showOut ? <div className={styles.demoOut}>{line.out}</div> : null}
-              </div>
-            )
-          })}
-        </div>
-      </div>
+      <TerminalDemo />
     </section>
   )
 }

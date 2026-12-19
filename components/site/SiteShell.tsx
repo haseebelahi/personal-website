@@ -5,9 +5,10 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { NavItem } from '@/lib/content'
-import { writeMode } from '@/lib/mode'
 
 import { ChatPanel } from './ChatPanel'
+import { enterTerminal, hasTriedTerminal, TRIED_EVENT } from './terminal'
+import { TerminalHint } from './TerminalHint'
 import styles from './SiteShell.module.css'
 
 /**
@@ -29,9 +30,13 @@ export function SiteShell({
   const pathname = usePathname()
   const router = useRouter()
   const navRef = useRef<HTMLElement>(null)
+  const terminalRef = useRef<HTMLButtonElement>(null)
   // Edge fades on the scrollable nav: a quiet cue that there is more to the
   // right (or left) when the header cannot fit every link.
   const [navFade, setNavFade] = useState({ left: false, right: false })
+  // Accent dot on the terminal switch until the visitor has opened the shell
+  // at least once. Starts "tried" so SSR renders no dot and there is no flash.
+  const [tried, setTried] = useState(true)
 
   const updateNavFade = useCallback(() => {
     const el = navRef.current
@@ -60,9 +65,20 @@ export function SiteShell({
     updateNavFade()
   }, [pathname, updateNavFade])
 
+  useEffect(() => {
+    const refresh = () => setTried(hasTriedTerminal())
+    refresh()
+    window.addEventListener(TRIED_EVENT, refresh)
+    window.addEventListener('storage', refresh)
+    return () => {
+      window.removeEventListener(TRIED_EVENT, refresh)
+      window.removeEventListener('storage', refresh)
+    }
+  }, [])
+
   const toTerminal = useCallback(() => {
     // Remember the choice, so the redirect on `/` stops sending them here.
-    writeMode('terminal')
+    enterTerminal()
     router.push('/')
   }, [router])
 
@@ -104,16 +120,21 @@ export function SiteShell({
               </span>
               Ask AI
             </button>
-            <button
-              type="button"
-              className={styles.terminalSwitch}
-              onClick={toTerminal}
-              title="This site is also a working shell"
-              aria-label="Open the terminal"
-            >
-              <span aria-hidden>❯</span>
-              <span className={styles.terminalLabel}>terminal</span>
-            </button>
+            <div className={styles.terminalAnchor}>
+              <button
+                ref={terminalRef}
+                type="button"
+                className={styles.terminalSwitch}
+                onClick={toTerminal}
+                title="This site is also a working shell"
+                aria-label="Open the terminal"
+              >
+                <span aria-hidden>❯</span>
+                <span className={styles.terminalLabel}>terminal</span>
+                {!tried ? <span className={styles.terminalDot} aria-hidden="true" /> : null}
+              </button>
+              <TerminalHint triggerRef={terminalRef} />
+            </div>
           </div>
         </div>
       </header>
