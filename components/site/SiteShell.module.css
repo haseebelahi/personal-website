@@ -36,10 +36,40 @@
 .nav {
   display: flex;
   flex: 1;
+  min-width: 0;
   gap: 2.5ch;
   align-items: center;
   overflow-x: auto;
   scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+/* Fade the clipped edge rather than cutting a word in half. */
+.nav[data-fade-right] {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+}
+
+.nav[data-fade-left] {
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to left, #000 calc(100% - 24px), transparent);
+}
+
+.nav[data-fade-left][data-fade-right] {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 24px,
+    #000 calc(100% - 24px),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 24px,
+    #000 calc(100% - 24px),
+    transparent
+  );
 }
 
 .nav::-webkit-scrollbar {
@@ -89,8 +119,11 @@
 
 /* Quiet but always present — the way out is never hidden, and never shouts. */
 .terminalSwitch {
+  display: inline-flex;
+  gap: 1ch;
+  align-items: center;
   padding: 6px 12px;
-  color: var(--fg-faint);
+  color: var(--fg-dim);
   font-size: var(--fs-sm);
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -116,13 +149,13 @@
   justify-content: space-between;
   padding: 24px clamp(16px, 4vw, 40px) 40px;
   margin-top: 40px;
-  color: var(--fg-faint);
+  color: var(--fg-dim);
   font-size: var(--fs-sm);
   border-top: 1px solid var(--border);
 }
 
 .footerLink {
-  color: var(--fg-faint);
+  color: var(--fg-dim);
   font-size: inherit;
   text-decoration: underline;
   text-decoration-color: var(--border-strong);
@@ -135,16 +168,59 @@
 
 @media (max-width: 700px) {
   .header {
-    gap: 2ch;
+    gap: 1.5ch;
     padding: 0 14px;
   }
 
-  /* The nav scrolls horizontally rather than wrapping the header to two rows. */
+  /* The nav scrolls horizontally rather than wrapping the header to two rows;
+     the fade on its clipped edge is the affordance. */
   .nav {
     gap: 2ch;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .nav[data-fade-right] {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+  }
+
+  .nav[data-fade-left] {
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 20px), transparent);
+    mask-image: linear-gradient(to left, #000 calc(100% - 20px), transparent);
+  }
+
+  .nav[data-fade-left][data-fade-right] {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 20px,
+      #000 calc(100% - 20px),
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 20px,
+      #000 calc(100% - 20px),
+      transparent
+    );
+  }
+
+  .ask {
+    padding: 6px 12px;
+  }
+
+  /* Keep the way out visible; the glyph carries it, the label lives on for
+     screen readers via aria-label. */
+  .terminalLabel {
+    display: none;
   }
 
   .terminalSwitch {
-    display: none;
+    justify-content: center;
+    min-width: 32px;
+    padding: 6px 9px;
+    font-size: var(--fs-base);
   }
 }
