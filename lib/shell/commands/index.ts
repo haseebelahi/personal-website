@@ -14,8 +14,14 @@ import { resume } from './resume.ts'
 import { neofetch } from './system.ts'
 import { theme } from './theme.ts'
 import { echo, grep, head, tail, wc } from './text.ts'
+import { about, contact, experience, projects } from './words.ts'
 
 export const COMMANDS: Command[] = [
+  // Friendly word commands — the vocabulary a non-technical visitor guesses.
+  about,
+  projects,
+  experience,
+  contact,
   // Filesystem
   ls,
   cd,

@@ -35,19 +35,25 @@ export function writeMode(mode: SiteMode): void {
  * a `<script>` it renders on the client — a script inside a page component
  * only fires on the server-rendered pass, which is a subtle trap.
  *
- * Guards, in order: only on `/`, only on an explicit prior choice, and never
- * when a `?c=` deep link is present, because someone shared that link to show
- * something specific. A first-time visitor and a crawler both have no stored
- * preference, so both get the terminal.
+ * Guards, in order: only on `/`, never when a `?c=` deep link is present
+ * (someone shared that link to show something specific), then:
+ *  - an explicit `page` preference always redirects;
+ *  - an explicit `terminal` preference always stays;
+ *  - no preference at all on a narrow (phone) viewport redirects to the plain
+ *    site without storing anything, so rotating or opening on desktop later
+ *    still gets the terminal.
+ * Crawlers have no stored preference and a desktop viewport, so they get the
+ * server-rendered terminal with the welcome card.
  */
 export const MODE_REDIRECT_SCRIPT = `
 try {
-  if (
-    location.pathname === '/' &&
-    !location.search &&
-    localStorage.getItem('${MODE_KEY}') === 'page'
-  ) {
-    location.replace('/home');
+  if (location.pathname === '/' && !new URLSearchParams(location.search).has('c')) {
+    var mode = null;
+    try { mode = localStorage.getItem('${MODE_KEY}'); } catch (e) {}
+    var narrow = window.matchMedia && window.matchMedia('(max-width: 700px)').matches;
+    if (mode === 'page' || (mode !== 'terminal' && narrow)) {
+      location.replace('/home');
+    }
   }
 } catch (e) {}
 `

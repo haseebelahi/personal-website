@@ -27,16 +27,20 @@
 .tools {
   display: flex;
   flex-direction: column;
-  color: var(--fg-faint);
+  gap: 0.1em;
+  color: var(--fg-dim);
+  font-size: var(--fs-sm);
 }
 
 .tool {
   display: flex;
-  gap: 1ch;
+  gap: 0.9ch;
+  align-items: baseline;
 }
 
-.toolArrow {
-  color: var(--accent-line);
+.toolMark {
+  color: var(--accent);
+  font-size: 0.85em;
 }
 
 .body {

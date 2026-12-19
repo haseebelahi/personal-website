@@ -1,15 +1,31 @@
+/* The page around the terminal window. Slightly inset from the frame so the
+   frame reads as a raised window rather than a full-bleed page. */
+.desk {
+  --term-cols: 86;
+  --term-pad: 16px;
+  --term-width: calc(var(--term-cols) * 1ch + 2 * var(--term-pad) + 2px);
+  display: flex;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: 16px;
+  background: var(--bg-inset);
+}
+
 .frame {
   /* Positioning context for the nano pane, which takes over this area. */
   position: relative;
   display: flex;
   flex-direction: column;
-  /* Exactly the viewport: the terminal scrolls inside itself, and the document
-     is left with nothing to scroll. */
-  height: 100dvh;
+  /* Exactly the viewport minus the desk margin: the terminal scrolls inside
+     itself, and the document is left with nothing to scroll. */
+  width: var(--term-width);
+  max-width: 100%;
+  height: calc(100dvh - 32px);
   overflow: hidden;
-  max-width: var(--term-max);
-  margin: 0 auto;
   background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-window);
 }
 
 /* --- Title bar ----------------------------------------------------------- */
@@ -113,7 +129,7 @@
   flex-direction: column;
   gap: 0.9em;
   min-height: 100%;
-  padding: calc(var(--step) * 5) calc(var(--step) * 4) calc(var(--step) * 16);
+  padding: calc(var(--step) * 5) var(--term-pad) calc(var(--step) * 16);
 }
 
 .entry {
@@ -170,14 +186,33 @@
 
 /* --- Input --------------------------------------------------------------- */
 
-.chips {
-  display: none;
-}
-
 .inputRow {
   display: flex;
   gap: 1ch;
   align-items: flex-start;
+}
+
+/* In chat mode the prompt is unmistakably a different place: a bordered
+   composer box with its own label, versus the bare shell prompt. */
+.chatBox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+  padding: 0.5em 0.85em 0.6em;
+  background: var(--bg-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+}
+
+.chatLabel {
+  color: var(--fg-faint);
+  font-size: var(--fs-sm);
+  line-height: 1.3;
+  user-select: none;
+}
+
+.chatLabel .agent {
+  font-weight: 700;
 }
 
 .inputWrap {
@@ -248,26 +283,99 @@
   outline: none;
 }
 
+/* --- Persistent hint bar ------------------------------------------------- */
+
+.hintbar {
+  display: flex;
+  flex: none;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 34px;
+  padding: 4px 12px;
+  background: var(--bg-raised);
+  border-top: 1px solid var(--border);
+}
+
+.hintChips {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.hintChips::-webkit-scrollbar {
+  display: none;
+}
+
+.hintChip,
+.hintExit {
+  flex: none;
+  padding: 2px 9px;
+  color: var(--fg-dim);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  background: var(--bg-overlay);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  transition:
+    color 120ms ease,
+    border-color 120ms ease;
+}
+
+.hintChip:hover,
+.hintChip:focus-visible,
+.hintExit:hover,
+.hintExit:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent-line);
+}
+
+.hintStatus {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg-dim);
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hintAgent {
+  color: var(--accent);
+}
+
+.hintKeys {
+  flex: none;
+  color: var(--fg-faint);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .hintKeys {
+    display: none;
+  }
+}
+
 @media (max-width: 700px) {
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 0.6em;
+  .desk {
+    padding: 0;
+    background: var(--bg);
   }
 
-  .chip {
-    padding: 5px 11px;
-    color: var(--fg-dim);
-    font-size: var(--fs-sm);
-    background: var(--bg-raised);
-    border: 1px solid var(--border);
-    border-radius: 999px;
+  .frame {
+    --term-pad: 12px;
+    width: 100%;
+    height: 100dvh;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
   }
 
-  .chip:active {
-    color: var(--accent);
-    border-color: var(--accent-line);
+  .hintbar {
+    padding: 5px 10px;
   }
 
   .stream {
@@ -281,5 +389,195 @@
   /* On a phone the title is the first thing to go, not the escape hatch. */
   .title {
     display: none;
+  }
+}
+
+/* --- Boot log + welcome card -------------------------------------------- */
+
+.boot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+}
+
+.bootLine {
+  opacity: 0;
+  animation: bootIn 160ms ease-out forwards;
+}
+
+.bootInstant {
+  animation: none;
+  opacity: 1;
+}
+
+@keyframes bootIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bootLine {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+.welcome {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  padding: 1.1em 1.4em 1.2em;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.welcomeName {
+  color: var(--accent);
+  font-size: 1.5em;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.welcomeTitle {
+  color: var(--fg-dim);
+  font-size: var(--fs-sm);
+}
+
+.welcomeSummary {
+  max-width: 68ch;
+  color: var(--fg);
+  text-wrap: pretty;
+}
+
+.welcomeSteps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 0.35em;
+}
+
+.step {
+  padding: 4px 12px;
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  background: var(--bg-overlay);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  border-bottom-color: var(--border);
+  transition:
+    color 120ms ease,
+    border-color 120ms ease,
+    background 120ms ease;
+}
+
+.step:hover,
+.step:focus-visible {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+}
+
+.welcomeHint {
+  color: var(--fg-faint);
+  font-size: var(--fs-sm);
+}
+
+.hintCmd {
+  padding: 0 0.45ch;
+  color: var(--accent);
+  font-size: inherit;
+  background: var(--bg-overlay);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.hintCmd:hover,
+.hintCmd:focus-visible {
+  border-color: var(--accent-line);
+}
+
+/* --- Ask-claude prompt --------------------------------------------------- */
+
+.ask {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+}
+
+.askEcho {
+  display: flex;
+  gap: 1ch;
+  align-items: baseline;
+}
+
+.askSigil {
+  flex: none;
+  color: var(--accent);
+  font-weight: 700;
+  user-select: none;
+}
+
+.askText {
+  color: var(--fg);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.askLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 1.5ch;
+  align-items: center;
+  color: var(--fg-dim);
+}
+
+.askKeys {
+  color: var(--accent);
+}
+
+.askResolved {
+  color: var(--fg-faint);
+}
+
+.askButtons {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.askButton {
+  padding: 2px 10px;
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.askButton:hover,
+.askButton:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent-line);
+}
+
+/* When an editor is docked to the right on a wide screen, shift the terminal
+   into the leftover space so the conversation column and the window sit side
+   by side instead of on top of each other. */
+@media (min-width: 1280px) {
+  .deskDocked {
+    justify-content: flex-start;
+  }
+
+  .deskDocked .frame {
+    margin-left: max(
+      0px,
+      calc((100vw - 32px - var(--term-width) - var(--dock-w) - 24px) / 2)
+    );
   }
 }

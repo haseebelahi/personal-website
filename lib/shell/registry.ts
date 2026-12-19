@@ -24,6 +24,8 @@ export interface WindowRequest {
   app: 'code' | 'nano'
   /** Absolute VFS path of the file to open. */
   path: string
+  /** Where the window should sit so it does not cover the conversation. */
+  placement?: 'center' | 'dock-right'
 }
 
 export interface ShellEffects {

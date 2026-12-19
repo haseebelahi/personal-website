@@ -27,6 +27,7 @@ interface CodeWindowProps {
   file: VFile
   siblings: VDir | null
   theme: ThemeName
+  placement?: 'center' | 'dock-right'
   onClose: () => void
   onOpenFile: (path: string) => void
 }
@@ -36,7 +37,14 @@ function languageFor(file: VFile): string {
   return file.ext === 'md' ? 'markdown' : 'plaintext'
 }
 
-export function CodeWindow({ file, siblings, theme, onClose, onOpenFile }: CodeWindowProps) {
+export function CodeWindow({
+  file,
+  siblings,
+  theme,
+  placement,
+  onClose,
+  onOpenFile,
+}: CodeWindowProps) {
   // Edits belong to the file they were made in. Keying both by path means
   // switching files in the Explorer shows the new file's content and dirty
   // state even before any effect runs, without remounting the window itself
@@ -65,7 +73,12 @@ export function CodeWindow({ file, siblings, theme, onClose, onOpenFile }: CodeW
   const lines = content === '' ? 0 : content.split('\n').length
 
   return (
-    <Window title={file.name} subtitle={dirname(file.path)} onClose={onClose}>
+    <Window
+      title={file.name}
+      subtitle={dirname(file.path)}
+      placement={placement}
+      onClose={onClose}
+    >
       <div className={styles.layout}>
         <aside className={styles.sidebar}>
           <div className={styles.sidebarHeader}>Explorer</div>

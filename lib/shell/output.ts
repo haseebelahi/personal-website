@@ -61,6 +61,8 @@ export type OutputNode =
   | { kind: 'split'; left: string[]; right: Span[][]; leftTone?: Tone }
   /** A single call-out line, optionally with a follow-up hint. */
   | { kind: 'notice'; tone: Tone; text: string; hint?: string }
+  /** The bordered start screen shown when entering an assistant mode. */
+  | { kind: 'agent'; agent: 'claude' | 'codex'; blurb: string; examples: string[] }
 
 export interface CommandResult {
   output: OutputNode[]
@@ -142,6 +144,9 @@ export function toText(nodes: OutputNode[]): string {
       }
       case 'notice':
         chunks.push(node.hint ? `${node.text}\n${node.hint}` : node.text)
+        break
+      case 'agent':
+        chunks.push([node.agent, node.blurb, ...node.examples].join('\n'))
         break
     }
   }

@@ -16,6 +16,7 @@ import type {
   ShellEffects,
   ShellEnv,
 } from './registry.ts'
+import { suggest } from './suggest.ts'
 
 export interface RunOptions {
   input: string
@@ -33,62 +34,16 @@ export interface RunResult {
   cwd: string
 }
 
-/**
- * Optimal string alignment distance — Levenshtein plus adjacent transposition.
- *
- * Transposition has to count as one edit, not two: `sl` for `ls` and `cta` for
- * `cat` are the typos people actually make, and plain Levenshtein scores them
- * far enough away to lose to unrelated commands.
- */
-function distance(a: string, b: string): number {
-  if (Math.abs(a.length - b.length) > 3) return 99
-
-  const rows: number[][] = Array.from({ length: a.length + 1 }, () =>
-    new Array<number>(b.length + 1).fill(0),
-  )
-  for (let i = 0; i <= a.length; i++) rows[i][0] = i
-  for (let j = 0; j <= b.length; j++) rows[0][j] = j
-
-  for (let i = 1; i <= a.length; i++) {
-    for (let j = 1; j <= b.length; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1
-      rows[i][j] = Math.min(
-        rows[i - 1][j] + 1,
-        rows[i][j - 1] + 1,
-        rows[i - 1][j - 1] + cost,
-      )
-      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
-        rows[i][j] = Math.min(rows[i][j], rows[i - 2][j - 2] + 1)
-      }
-    }
-  }
-  return rows[a.length][b.length]
-}
-
-function suggest(name: string, registry: CommandRegistry): string | null {
-  let best: string | null = null
-  let bestScore = 3 // require a close match; a bad suggestion is worse than none
-  for (const candidate of registry.names()) {
-    // Single-character aliases sit within edit distance of everything.
-    if (candidate.length < 2) continue
-    const score = distance(name, candidate)
-    if (score < bestScore) {
-      bestScore = score
-      best = candidate
-    }
-  }
-  return best
-}
-
 function notFound(name: string, registry: CommandRegistry): OutputNode {
-  const hint = suggest(name, registry)
+  const hint = suggest(name, registry.names())
   return {
+    // Calm amber rather than red: a guess is not a crash.
     kind: 'notice',
-    tone: 'error',
+    tone: 'warn',
     text: `${name}: command not found`,
     hint: hint
-      ? `did you mean \`${hint}\`?  ·  \`help\` lists everything`
-      : 'run `help` to see what this shell knows',
+      ? `did you mean \`${hint}\`?  ·  try \`help\``
+      : 'try `help` to see what this shell knows',
   }
 }
 

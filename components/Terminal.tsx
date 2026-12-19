@@ -7,13 +7,16 @@ import { ChatQuestion, ChatReply } from './ai/ChatTurn'
 import type { ToolTrace } from './ai/types'
 import { streamChat, type ChatWireMessage } from '@/lib/ai/client'
 import { trackChatStart, trackCommand } from '@/lib/analytics'
-import { BOOT_SEQUENCE, DEEP_LINK_BANNER } from '@/lib/shell/boot'
-import { AGENTS } from '@/lib/shell/commands/ai'
+import { BOOT_DURATION, BOOT_SEQUENCE, DEEP_LINK_BANNER } from '@/lib/shell/boot'
+import { deriveWelcome } from '@/lib/shell/welcome'
+import { AGENTS, AGENT_EXAMPLES } from '@/lib/shell/commands/ai'
 import { createRegistry } from '@/lib/shell/commands/index'
 import { completePaths } from '@/lib/shell/commands/fs'
+import { toText } from '@/lib/shell/output'
 import type { OutputNode, Span } from '@/lib/shell/output'
 import type { AgentName, ShellEffects, WindowRequest } from '@/lib/shell/registry'
 import { THEMES, useTheme, writeTheme } from '@/lib/theme'
+import { looksLikeQuestion } from '@/lib/shell/question'
 import { runLine } from '@/lib/shell/run'
 import { writeMode } from '@/lib/mode'
 import { lookup } from '@/lib/vfs/resolve'
@@ -37,6 +40,7 @@ import styles from './Terminal.module.css'
 type Entry =
   | { id: number; kind: 'command'; cwd: string; input: string; output: OutputNode[] }
   | { id: number; kind: 'log'; output: OutputNode[] }
+  | { id: number; kind: 'ask'; text: string; resolved?: 'yes' | 'no' }
   | { id: number; kind: 'chat-user'; text: string }
   | {
       id: number
@@ -65,8 +69,24 @@ function commonPrefix(values: string[]): string {
   return prefix
 }
 
-/** Shown only on narrow screens, where typing commands is unrealistic. */
-const MOBILE_CHIPS = ['ls', 'resume', 'claude', 'ls projects', 'help']
+/** Landing next steps. Each is a command with a plain-page fallback link. */
+const WELCOME_STEPS: { label: string; command: string; href?: string }[] = [
+  { label: 'about', command: 'about', href: '/about' },
+  { label: 'projects', command: 'projects', href: '/projects' },
+  { label: 'experience', command: 'experience', href: '/experience' },
+  { label: 'resume', command: 'resume', href: '/haseeb-elahi-cv.pdf' },
+  { label: '✦ ask claude', command: 'claude', href: '/home' },
+  { label: 'help', command: 'help' },
+]
+
+/** Persistent shell-mode hint bar chips. */
+const HINT_CHIPS: { label: string; command: string }[] = [
+  { label: 'about', command: 'about' },
+  { label: 'projects', command: 'projects' },
+  { label: 'resume', command: 'resume' },
+  { label: '✦ ask claude', command: 'claude' },
+  { label: 'help', command: 'help' },
+]
 
 export function Terminal({ root }: { root: VDir }) {
   const [entries, setEntries] = useState<Entry[]>([])
@@ -75,7 +95,12 @@ export function Terminal({ root }: { root: VDir }) {
   const [cwd, setCwd] = useState('/')
   const theme = useTheme()
   const [busy, setBusy] = useState(false)
-  const [booting, setBooting] = useState(true)
+  /** True once a `?c=` deep link has taken over the landing screen. */
+  const [deepLinked, setDeepLinked] = useState(false)
+  /** Collapses the boot-log animation when the visitor interacts early. */
+  const [bootSkipped, setBootSkipped] = useState(false)
+  /** Screen-reader announcement, kept outside the scrollback and input. */
+  const [announcement, setAnnouncement] = useState<{ id: number; text: string } | null>(null)
   const [historyIndex, setHistoryIndex] = useState<number | null>(null)
   /** One GUI app at a time — see SPEC.md A1. */
   const [app, setApp] = useState<WindowRequest | null>(null)
@@ -83,15 +108,17 @@ export function Terminal({ root }: { root: VDir }) {
   const appRef = useRef<WindowRequest | null>(null)
   /** Non-null while the prompt belongs to an assistant instead of the shell. */
   const [agent, setAgent] = useState<AgentName | null>(null)
+  /** A sentence the visitor typed that looks like a question for Claude. */
+  const [pendingAsk, setPendingAsk] = useState<{ id: number; text: string } | null>(null)
 
   const router = useRouter()
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const nextId = useRef(0)
+  const announceId = useRef(0)
   const oldpwd = useRef('/')
   /** Set on first read rather than during render, which must stay pure. */
   const startedAt = useRef<number | null>(null)
-  const skipBoot = useRef(false)
   /** Input as it was before the visitor started walking history. */
   const draft = useRef('')
   /** Value whose ambiguous completion was just printed, to avoid repeating it. */
@@ -106,8 +133,19 @@ export function Terminal({ root }: { root: VDir }) {
   const sendChatRef = useRef<((question: string, agent: AgentName) => Promise<void>) | null>(null)
   /** Clicked output routes through here, so it matches what typing would do. */
   const submitLineRef = useRef<((text: string) => void) | null>(null)
+  /** Entry whose top should stay pinned to the top of the viewport (`?c=`). */
+  const pinEntry = useRef<number | null>(null)
 
   const registry = useMemo(() => createRegistry(), [])
+  const welcome = useMemo(() => deriveWelcome(root), [root])
+
+  /** One concise sentence for the live region; not per token. */
+  const announce = useCallback((text: string) => {
+    const clean = text.replace(/\s+/g, ' ').trim()
+    if (!clean) return
+    const clipped = clean.length > 320 ? `${clean.slice(0, 317)}…` : clean
+    setAnnouncement({ id: ++announceId.current, text: clipped })
+  }, [])
 
   /** Never steal focus from a pane or window that is using it. */
   const focusInput = useCallback(() => {
@@ -126,9 +164,26 @@ export function Terminal({ root }: { root: VDir }) {
   }, [])
 
   // Keep the newest output in view. `entries` and `busy` both change height.
+  // A deep-linked command pins its echoed line to the top instead, so a
+  // shared link lands on the start of its output rather than several screens
+  // further down.
   useEffect(() => {
     const element = scrollRef.current
-    if (element) element.scrollTop = element.scrollHeight
+    if (!element) return
+    if (pinEntry.current !== null) {
+      const target = element.querySelector<HTMLElement>(
+        `[data-entry-id="${pinEntry.current}"]`,
+      )
+      if (target) {
+        const top =
+          target.getBoundingClientRect().top -
+          element.getBoundingClientRect().top +
+          element.scrollTop
+        element.scrollTop = Math.max(0, top - 16)
+        return
+      }
+    }
+    element.scrollTop = element.scrollHeight
   }, [entries, busy])
 
   const effects = useMemo<ShellEffects>(
@@ -163,6 +218,21 @@ export function Terminal({ root }: { root: VDir }) {
         conversationToken.current = undefined
         setAgent(next)
         trackChatStart(next)
+        setEntries((previous) => [
+          ...previous,
+          {
+            id: nextId.current++,
+            kind: 'log' as const,
+            output: [
+              {
+                kind: 'agent' as const,
+                agent: next,
+                blurb: AGENTS[next].blurb,
+                examples: AGENT_EXAMPLES[next],
+              },
+            ],
+          },
+        ])
         if (question) void sendChatRef.current?.(question, next)
       },
     }),
@@ -170,9 +240,13 @@ export function Terminal({ root }: { root: VDir }) {
   )
 
   const runCommand = useCallback(
-    async (input: string, { record }: { record: boolean }) => {
+    async (
+      input: string,
+      { record, alignStart = false }: { record: boolean; alignStart?: boolean },
+    ) => {
       const trimmed = input.trim()
       const id = nextId.current++
+      pinEntry.current = alignStart ? id : null
 
       // The echoed command line is added before the command runs, so a slow
       // command still shows what is happening.
@@ -242,11 +316,15 @@ export function Terminal({ root }: { root: VDir }) {
               : entry,
           ),
         )
+        if (record) {
+          const spoken = toText(result.output)
+          if (spoken) announce(spoken)
+        }
       } finally {
         setBusy(false)
       }
     },
-    [cwd, effects, registry, root, theme],
+    [announce, cwd, effects, registry, root, theme],
   )
 
   const submit = useCallback(
@@ -309,6 +387,7 @@ export function Terminal({ root }: { root: VDir }) {
       const controller = new AbortController()
       inFlight.current = controller
       setBusy(true)
+      let streamError: string | undefined
 
       try {
         const { text: answer, conversationToken: nextToken } = await streamChat({
@@ -329,10 +408,15 @@ export function Terminal({ root }: { root: VDir }) {
               case 'action':
                 // The model can only ask for things the terminal already does.
                 if (event.action.kind === 'open_editor') {
-                  setAppState({ app: 'code', path: event.action.path })
+                  setAppState({
+                    app: 'code',
+                    path: event.action.path,
+                    placement: 'dock-right',
+                  })
                 }
                 break
               case 'error':
+                streamError = event.message
                 patch((entry) => ({ ...entry, error: event.message }))
                 break
               case 'done':
@@ -345,6 +429,10 @@ export function Terminal({ root }: { root: VDir }) {
         if (answer) {
           chatHistory.current = [...chatHistory.current, { role: 'assistant', content: answer }]
         }
+        if (!controller.signal.aborted) {
+          const spoken = streamError ? `Error: ${streamError}` : answer
+          if (spoken) announce(spoken)
+        }
       } finally {
         patch((entry) => ({ ...entry, streaming: false }))
         inFlight.current = null
@@ -352,7 +440,7 @@ export function Terminal({ root }: { root: VDir }) {
         focusInput()
       }
     },
-    [focusInput, setAppState],
+    [announce, focusInput, setAppState],
   )
 
   useEffect(() => {
@@ -367,6 +455,66 @@ export function Terminal({ root }: { root: VDir }) {
     setAgent(null)
   }, [])
 
+  /** Leaves chat mode and prints the shell's "back to zsh" note. */
+  const exitChat = useCallback(() => {
+    leaveChat()
+    setValue('')
+    setCaret(0)
+    setEntries((previous) => [
+      ...previous,
+      {
+        id: nextId.current++,
+        kind: 'log' as const,
+        output: [{ kind: 'lines', lines: [[{ text: '← back to zsh', tone: 'faint' }]] }],
+      },
+    ])
+  }, [leaveChat])
+
+  const dismissAsk = useCallback(
+    (mark?: 'yes' | 'no') => {
+      if (pendingAsk) {
+        setEntries((previous) =>
+          previous.map((entry) =>
+            entry.id === pendingAsk.id && entry.kind === 'ask'
+              ? { ...entry, resolved: mark ?? 'no' }
+              : entry,
+          ),
+        )
+      }
+      setPendingAsk(null)
+      setValue('')
+      setCaret(0)
+    },
+    [pendingAsk],
+  )
+
+  const resolveAsk = useCallback(
+    (accept: boolean) => {
+      if (!pendingAsk) return
+      const { text } = pendingAsk
+      dismissAsk(accept ? 'yes' : 'no')
+      if (accept) {
+        focusInput()
+        effects.startChat('claude', text)
+      }
+    },
+    [dismissAsk, effects, focusInput, pendingAsk],
+  )
+
+  // Esc leaves chat mode from anywhere on the page (e.g. after clicking an
+  // example question), unless a window is open and handling Esc itself.
+  useEffect(() => {
+    if (!agent) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return
+      if (appRef.current) return
+      event.preventDefault()
+      exitChat()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [agent, exitChat])
+
   const EXIT_WORDS = ['exit', 'quit', ':q']
 
   /**
@@ -378,6 +526,40 @@ export function Terminal({ root }: { root: VDir }) {
     (text: string) => {
       if (busy) return
       if (!agent) {
+        if (pendingAsk) {
+          const answer = text.trim().toLowerCase()
+          if (answer === '' || answer === 'y' || answer === 'yes') {
+            resolveAsk(true)
+            return
+          }
+          if (answer === 'n' || answer === 'no') {
+            resolveAsk(false)
+            return
+          }
+          // They typed something else: treat it as a fresh command.
+          dismissAsk(undefined)
+        }
+        if (
+          looksLikeQuestion(text, (name) => Boolean(registry.get(name)))
+        ) {
+          const id = nextId.current++
+          const question = text.trim()
+          trackCommand(question, false)
+          setEntries((previous) => [
+            ...previous,
+            { id, kind: 'ask' as const, text: question },
+          ])
+          setPendingAsk({ id, text: question })
+          if (history.current[history.current.length - 1] !== question) {
+            history.current = [...history.current, question]
+          }
+          setValue('')
+          setCaret(0)
+          setHistoryIndex(null)
+          draft.current = ''
+          lastListed.current = null
+          return
+        }
         submit(text)
         return
       }
@@ -390,9 +572,7 @@ export function Terminal({ root }: { root: VDir }) {
           ...previous,
           { id: nextId.current++, kind: 'chat-user' as const, text: question },
         ])
-        setValue('')
-        setCaret(0)
-        leaveChat()
+        exitChat()
         return
       }
 
@@ -400,7 +580,7 @@ export function Terminal({ root }: { root: VDir }) {
     },
     // EXIT_WORDS is a module-level constant in spirit; it is stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [agent, busy, leaveChat, sendChat, submit],
+    [agent, busy, dismissAsk, exitChat, pendingAsk, registry, resolveAsk, sendChat, submit],
   )
 
   useEffect(() => {
@@ -421,24 +601,17 @@ export function Terminal({ root }: { root: VDir }) {
 
 
   /**
-   * Boot. Runs once on mount: prints a short log, then runs `ls` and
-   * `cat about.md` through the real shell so the output is genuine. Any
-   * keypress or click collapses the remaining delays to zero.
-   *
-   * A `?c=` deep link replaces the sequence with a one-line banner and that
-   * command, so a shared link lands on the thing it is meant to show.
+   * Boot. The boot log and welcome card are server-rendered; the log lines
+   * animate in via CSS. On mount we wire the skip gesture and focus the
+   * prompt. A `?c=` deep link replaces the landing screen with a one-line
+   * banner and that command, so a shared link lands on what it shows.
    */
   useEffect(() => {
-    const skip = () => {
-      skipBoot.current = true
-    }
+    const skip = () => setBootSkipped(true)
     window.addEventListener('keydown', skip)
     window.addEventListener('pointerdown', skip)
 
     let cancelled = false
-    const wait = (ms: number) =>
-      new Promise<void>((resolve) => setTimeout(resolve, skipBoot.current ? 0 : ms))
-
     const pushLog = (spans: Span[]) => {
       setEntries((previous) => [
         ...previous,
@@ -451,27 +624,19 @@ export function Terminal({ root }: { root: VDir }) {
     }
 
     const boot = async () => {
-      // React invokes effects twice in development: the first pass is
-      // cancelled by its cleanup, and this pass starts from a clean scrollback
-      // rather than being suppressed by a "has booted" guard, which would
-      // cancel the run that matters.
-      setEntries([])
       const deepLink = new URLSearchParams(window.location.search).get('c')
 
       if (deepLink) {
+        setDeepLinked(true)
+        setEntries([])
         pushLog(DEEP_LINK_BANNER)
-        await runCommandRef.current(deepLink, { record: false })
+        await runCommandRef.current(deepLink, { record: false, alignStart: true })
       } else {
-        for (const step of BOOT_SEQUENCE) {
-          await wait(step.delay)
-          if (cancelled) return
-          if (step.type === 'log') pushLog(step.spans)
-          else await runCommandRef.current(step.input, { record: false })
-        }
+        // Give the staggered fade-in time to finish before announcing focus.
+        await new Promise<void>((resolve) => setTimeout(resolve, BOOT_DURATION))
       }
 
       if (cancelled) return
-      setBooting(false)
       focusInput()
     }
 
@@ -604,6 +769,19 @@ export function Terminal({ root }: { root: VDir }) {
         return
       }
 
+      if (event.key === 'Escape') {
+        if (agent) {
+          event.preventDefault()
+          exitChat()
+          return
+        }
+        if (pendingAsk) {
+          event.preventDefault()
+          resolveAsk(false)
+          return
+        }
+      }
+
       if (event.key === 'Tab') {
         // Tab is how keyboard-only visitors move between controls, so it can
         // only be stolen when there is actually something to complete.
@@ -634,9 +812,7 @@ export function Terminal({ root }: { root: VDir }) {
           event.preventDefault()
           if (agent) {
             // In a chat, ^C abandons the conversation, as it would a program.
-            leaveChat()
-            setValue('')
-            setCaret(0)
+            exitChat()
             return
           }
           // Otherwise abandon the line, leaving it visible with a `^C` marker.
@@ -693,7 +869,7 @@ export function Terminal({ root }: { root: VDir }) {
           break
       }
     },
-    [agent, complete, cwd, leaveChat, submitLine, value, walkHistory],
+    [agent, complete, cwd, exitChat, pendingAsk, resolveAsk, submitLine, value, walkHistory],
   )
 
   // Clicking anywhere in the terminal focuses the prompt, unless the visitor
@@ -730,17 +906,23 @@ export function Terminal({ root }: { root: VDir }) {
 
   return (
     <TerminalActionsContext.Provider value={actions}>
+      <div
+        className={`${styles.desk} ${
+          app?.app === 'code' && app.placement === 'dock-right' ? styles.deskDocked : ''
+        }`}
+        style={
+          app?.app === 'code' && app.placement === 'dock-right'
+            ? ({ '--dock-w': 'clamp(486px, 38vw, 620px)' } as React.CSSProperties)
+            : undefined
+        }
+      >
       <div className={styles.frame}>
         <div className={styles.titlebar}>
           <span className={styles.lights} aria-hidden>
             <i /> <i /> <i />
           </span>
           <span className={styles.title}>
-            {booting
-              ? 'booting — press any key to skip'
-              : agent
-                ? `haseeb — ${agent}`
-                : `haseeb — zsh — ${displayCwd(cwd)}`}
+            {agent ? `haseeb — ${agent}` : `haseeb — zsh — ${displayCwd(cwd)}`}
           </span>
           <button
             type="button"
@@ -761,19 +943,93 @@ export function Terminal({ root }: { root: VDir }) {
           web page — press Tab to reach the links, or visit /about.
         </p>
 
-        <div className={styles.viewport}>
+        <main className={styles.viewport} aria-label="Terminal">
           <div
             ref={scrollRef}
             className={styles.scroll}
-          onMouseUp={onMouseUp}
-            role="log"
-            aria-live="polite"
-            aria-label="Terminal output"
+            onMouseUp={onMouseUp}
           >
           <div className={styles.stream}>
+            {!deepLinked ? (
+              <div className={styles.boot} aria-hidden="true">
+                {BOOT_SEQUENCE.map((step, index) => (
+                  <div
+                    key={index}
+                    className={`${styles.bootLine} ${bootSkipped ? styles.bootInstant : ''}`}
+                    style={{ animationDelay: `${step.delay}ms` }}
+                  >
+                    <OutputView nodes={[{ kind: 'lines', lines: [step.spans] }]} />
+                  </div>
+                ))}
+              </div>
+            ) : null}
+
+            {!deepLinked ? (
+              <section className={styles.welcome} aria-label="Welcome">
+                <h1 className={styles.welcomeName}>{welcome.name}</h1>
+                <p className={styles.welcomeTitle}>{welcome.title}</p>
+                <p className={styles.welcomeSummary}>{welcome.summary}</p>
+                <div className={styles.welcomeSteps}>
+                  {WELCOME_STEPS.map((step) =>
+                    step.href ? (
+                      <a
+                        key={step.command}
+                        href={step.href}
+                        className={styles.step}
+                        onClick={(event) => {
+                          if (
+                            event.metaKey ||
+                            event.ctrlKey ||
+                            event.shiftKey ||
+                            event.altKey ||
+                            event.button !== 0
+                          ) {
+                            return
+                          }
+                          event.preventDefault()
+                          submitLine(step.command)
+                        }}
+                      >
+                        {step.label}
+                      </a>
+                    ) : (
+                      <button
+                        key={step.command}
+                        type="button"
+                        className={styles.step}
+                        onClick={() => submitLine(step.command)}
+                      >
+                        {step.label}
+                      </button>
+                    ),
+                  )}
+                </div>
+                <p className={styles.welcomeHint}>
+                  or just type — try{' '}
+                  <button
+                    type="button"
+                    className={styles.hintCmd}
+                    onClick={() => submitLine('ls')}
+                  >
+                    ls
+                  </button>
+                  ,{' '}
+                  <button
+                    type="button"
+                    className={styles.hintCmd}
+                    onClick={() => submitLine('neofetch')}
+                  >
+                    neofetch
+                  </button>
+                  , or ask a question
+                </p>
+              </section>
+            ) : null}
+
             {entries.map((entry) => (
               <div
                 key={entry.id}
+                data-entry-id={entry.id}
                 className={styles.entry}
                 aria-busy={entry.kind === 'chat-reply' && entry.streaming ? true : undefined}
               >
@@ -787,6 +1043,15 @@ export function Terminal({ root }: { root: VDir }) {
                   </>
                 ) : null}
                 {entry.kind === 'log' ? <OutputView nodes={entry.output} /> : null}
+                {entry.kind === 'ask' ? (
+                  <AskPrompt
+                    text={entry.text}
+                    active={pendingAsk?.id === entry.id}
+                    resolved={entry.resolved}
+                    onYes={() => resolveAsk(true)}
+                    onNo={() => resolveAsk(false)}
+                  />
+                ) : null}
                 {entry.kind === 'chat-user' ? <ChatQuestion text={entry.text} /> : null}
                 {entry.kind === 'chat-reply' ? (
                   <ChatReply
@@ -800,63 +1065,121 @@ export function Terminal({ root }: { root: VDir }) {
               </div>
             ))}
 
-            {/* Tap targets for visitors with no physical keyboard. Hidden on
-                wider viewports, where typing is the point. */}
-            {!agent ? (
-              <div className={styles.chips}>
-                {MOBILE_CHIPS.map((command) => (
-                  <button
-                    key={command}
-                    type="button"
-                    className={styles.chip}
-                    onClick={() => submitLine(command)}
-                  >
-                    {command}
-                  </button>
-                ))}
-              </div>
-            ) : null}
-
-            <div className={styles.inputRow}>
-              {agent ? <ChatPrompt agent={agent} /> : <Prompt cwd={cwd} />}
-              <div className={styles.inputWrap}>
-                {/* Mirrors the input to position a block caret exactly, even
-                    across wrapped lines, without measuring anything. */}
-                <div className={styles.mirror} aria-hidden>
-                  {value.slice(0, caret)}
-                  <span className={`${styles.caret} ${busy ? styles.caretBusy : ''}`} />
-                  {value.slice(caret)}
+            {agent ? (
+              <div className={styles.chatBox}>
+                <div className={styles.chatLabel}>
+                  <span className={styles.agent}>
+                    {AGENTS[agent].sigil} {agent}
+                  </span>
                 </div>
-                <textarea
-                  ref={inputRef}
-                  className={styles.input}
-                  value={value}
-                  rows={1}
-                  spellCheck={false}
-                  autoCapitalize="off"
-                  autoCorrect="off"
-                  autoComplete="off"
-                  aria-label="Command input"
-                  onChange={(event) => {
-                    lastListed.current = null
-                    setValue(event.target.value)
-                    setCaret(event.target.selectionStart ?? 0)
-                    setHistoryIndex(null)
-                  }}
-                  onKeyDown={onKeyDown}
-                  onKeyUp={syncCaret}
-                  onClick={syncCaret}
-                  onSelect={syncCaret}
-                />
+                <div className={styles.inputWrap}>
+                  {/* Mirrors the input to position a block caret exactly, even
+                      across wrapped lines, without measuring anything. */}
+                  <div className={styles.mirror} aria-hidden>
+                    {value.slice(0, caret)}
+                    <span className={`${styles.caret} ${busy ? styles.caretBusy : ''}`} />
+                    {value.slice(caret)}
+                  </div>
+                  <textarea
+                    ref={inputRef}
+                    className={styles.input}
+                    value={value}
+                    rows={1}
+                    spellCheck={false}
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    autoComplete="off"
+                    aria-label={`Ask ${agent} a question`}
+                    onChange={(event) => {
+                      lastListed.current = null
+                      setValue(event.target.value)
+                      setCaret(event.target.selectionStart ?? 0)
+                      setHistoryIndex(null)
+                    }}
+                    onKeyDown={onKeyDown}
+                    onKeyUp={syncCaret}
+                    onClick={syncCaret}
+                    onSelect={syncCaret}
+                  />
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className={styles.inputRow}>
+                <Prompt cwd={cwd} />
+                <div className={styles.inputWrap}>
+                  <div className={styles.mirror} aria-hidden>
+                    {value.slice(0, caret)}
+                    <span className={`${styles.caret} ${busy ? styles.caretBusy : ''}`} />
+                    {value.slice(caret)}
+                  </div>
+                  <textarea
+                    ref={inputRef}
+                    className={styles.input}
+                    value={value}
+                    rows={1}
+                    spellCheck={false}
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    autoComplete="off"
+                    aria-label="Command input"
+                    onChange={(event) => {
+                      lastListed.current = null
+                      setValue(event.target.value)
+                      setCaret(event.target.selectionStart ?? 0)
+                      setHistoryIndex(null)
+                    }}
+                    onKeyDown={onKeyDown}
+                    onKeyUp={syncCaret}
+                    onClick={syncCaret}
+                    onSelect={syncCaret}
+                  />
+                </div>
+              </div>
+            )}
           </div>
           </div>
 
           {openFile && app?.app === 'nano' ? (
             <NanoPane key={openFile.path} file={openFile} onClose={closeApp} />
           ) : null}
+        </main>
+
+        <div className={styles.hintbar}>
+          {agent ? (
+            <>
+              <span className={styles.hintStatus}>
+                <span className={styles.hintAgent}>
+                  {AGENTS[agent].sigil} {agent}
+                </span>{' '}
+                — ask about Haseeb · esc / exit to leave
+              </span>
+              <button type="button" className={styles.hintExit} onClick={exitChat}>
+                exit
+              </button>
+            </>
+          ) : (
+            <>
+              <span className={styles.hintChips}>
+                {HINT_CHIPS.map((chip) => (
+                  <button
+                    key={chip.command}
+                    type="button"
+                    className={styles.hintChip}
+                    onClick={() => submitLine(chip.command)}
+                  >
+                    {chip.label}
+                  </button>
+                ))}
+              </span>
+              <span className={styles.hintKeys}>Tab completes · ↑↓ history</span>
+            </>
+          )}
         </div>
+      </div>
+      </div>
+
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {announcement ? <span key={announcement.id}>{announcement.text}</span> : null}
       </div>
 
       {openFile && app?.app === 'code' ? (
@@ -864,20 +1187,61 @@ export function Terminal({ root }: { root: VDir }) {
           file={openFile}
           siblings={openFileDir}
           theme={theme}
+          placement={app.placement}
           onClose={closeApp}
-          onOpenFile={(path) => setAppState({ app: 'code', path })}
+          onOpenFile={(path) =>
+            setAppState({ app: 'code', path, placement: app.placement })
+          }
         />
       ) : null}
     </TerminalActionsContext.Provider>
   )
 }
 
-function ChatPrompt({ agent }: { agent: AgentName }) {
+function AskPrompt({
+  text,
+  active,
+  resolved,
+  onYes,
+  onNo,
+}: {
+  text: string
+  active: boolean
+  resolved?: 'yes' | 'no'
+  onYes: () => void
+  onNo: () => void
+}) {
   return (
-    <span className={styles.prompt} aria-hidden>
-      <span className={styles.agent}>{AGENTS[agent].label.toLowerCase()}</span>
-      <span className={styles.sigil}>&gt;</span>
-    </span>
+    <div className={styles.ask}>
+      <div className={styles.askEcho}>
+        <span className={styles.askSigil} aria-hidden>
+          ?
+        </span>
+        <span className={styles.askText}>{text}</span>
+      </div>
+      <div className={styles.askLine}>
+        <span className={styles.askMessage}>
+          that looks like a question for claude — ask it?{' '}
+          {active ? (
+            <span className={styles.askKeys}>[Y/n]</span>
+          ) : (
+            <span className={styles.askResolved}>
+              {resolved === 'yes' ? '→ asked claude' : '— dismissed'}
+            </span>
+          )}
+        </span>
+        {active ? (
+          <span className={styles.askButtons}>
+            <button type="button" className={styles.askButton} onClick={onYes}>
+              Y · ask claude
+            </button>
+            <button type="button" className={styles.askButton} onClick={onNo}>
+              n · keep typing
+            </button>
+          </span>
+        ) : null}
+      </div>
+    </div>
   )
 }
 
