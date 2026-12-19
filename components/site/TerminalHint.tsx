@@ -13,8 +13,9 @@ import { TerminalDemo } from './TerminalTeaser'
 
 /**
  * One-time, non-modal hint under the header's terminal switch: the plain site
- * also works as a shell. Shows once per visitor, ~1.5s after landing, and
- * never for someone who explicitly picked the plain mode from the terminal.
+ * also works as a shell at `/terminal`. Shows once per visitor on any plain
+ * page, ~1.5s after landing, and never for someone who explicitly picked the
+ * plain mode from the terminal.
  *
  * On phones it waits until the visitor has scrolled past the hero (or about a
  * screen down on pages without one) so it never covers the first thing they
@@ -67,7 +68,6 @@ export function TerminalHint({
   // Never sooner than ~1.5s after landing. On wide screens this is the only
   // trigger; on phones it just unlocks the scroll trigger below.
   useEffect(() => {
-    if (pathname === '/') return
     const timer = window.setTimeout(() => setTimeReady(true), SHOW_DELAY_MS)
     return () => window.clearTimeout(timer)
   }, [pathname])
@@ -75,7 +75,7 @@ export function TerminalHint({
   // Phones only: wait until the hero has scrolled past the sticky header. On
   // pages without a hero, roughly one viewport height of scrolling will do.
   useEffect(() => {
-    if (!mobile || pathname === '/' || open) return
+    if (!mobile || open) return
 
     const hero = document.querySelector<HTMLElement>('[data-terminal-hint-hero]')
     if (hero && typeof IntersectionObserver !== 'undefined') {
@@ -103,7 +103,6 @@ export function TerminalHint({
 
   // Show once when the viewport's trigger is satisfied.
   useEffect(() => {
-    if (pathname === '/') return
     if (!timeReady) return
     if (mobile && !pastHero) return
     if (hasSeenTerminalHint()) return
@@ -157,7 +156,7 @@ export function TerminalHint({
     track('terminal_hint_open')
     enterTerminal()
     setOpen(false)
-    router.push('/')
+    router.push('/terminal')
   }
 
   if (!open) return null

@@ -39,9 +39,8 @@ export function markTerminalHintSeen(): void {
  *
  * A stored mode also counts: arriving on the plain site from the terminal (the
  * `gui` command or "view as page") leaves `haseeb:mode=page` without the tried
- * flag, and those visitors have plainly already seen the shell. Visitors
- * auto-redirected by the mobile default have no stored mode, so they still
- * get the nudge.
+ * flag, and those visitors have plainly already seen the shell. First-time
+ * visitors have no stored mode, so they still get the nudge.
  */
 export function hasTriedTerminal(): boolean {
   return read(TRIED_KEY) !== null || readMode() !== null
@@ -57,8 +56,9 @@ export function markTerminalTried(): void {
 }
 
 /**
- * Remembers the terminal choice and marks it as tried. Callers navigate to `/`
- * themselves (the teaser/popover use `router.push`, links already point at `/`).
+ * Remembers the terminal choice and marks it as tried. Callers navigate to
+ * `/terminal` themselves (the teaser/popover use `router.push`, links already
+ * point at `/terminal`).
  */
 export function enterTerminal(): void {
   writeMode('terminal')

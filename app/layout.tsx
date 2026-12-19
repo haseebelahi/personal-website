@@ -1,6 +1,5 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { MODE_REDIRECT_SCRIPT } from '@/lib/mode'
 import { Inter, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 
@@ -23,13 +22,14 @@ export const metadata: Metadata = {
     template: '%s — haseeb',
   },
   description:
-    'Personal site of Haseeb Elahi, senior staff engineer in Lahore, Pakistan. Runs as a shell: type a command.',
+    'Personal site of Haseeb Elahi, senior staff engineer in Lahore, Pakistan. Projects, experience and writing — plus a terminal at /terminal.',
   metadataBase: new URL(process.env.SITE_URL ?? 'https://haseebelahi.dev'),
   openGraph: {
     type: 'website',
     siteName: 'haseebelahi.dev',
     title: 'haseeb — engineer',
-    description: 'A personal site you explore with a shell. Try `ls`.',
+    description:
+      'Personal site of Haseeb Elahi, senior staff engineer in Lahore, Pakistan — plus a terminal at /terminal.',
   },
   twitter: { card: 'summary_large_image', images: ['/opengraph-image'] },
 }
@@ -73,7 +73,6 @@ export default function RootLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
-        <script dangerouslySetInnerHTML={{ __html: MODE_REDIRECT_SCRIPT }} />
       </head>
       <body>
         {children}

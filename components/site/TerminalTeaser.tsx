@@ -110,9 +110,9 @@ export function TerminalTeaser() {
   const router = useRouter()
 
   const openTerminal = () => {
-    // Same call the header switch makes, so `/` does not bounce back to /home.
+    // Same call the header switch makes: remember the choice, mark it tried.
     enterTerminal()
-    router.push('/')
+    router.push('/terminal')
   }
 
   return (

@@ -75,7 +75,7 @@ const WELCOME_STEPS: { label: string; command: string; href?: string }[] = [
   { label: 'projects', command: 'projects', href: '/projects' },
   { label: 'experience', command: 'experience', href: '/experience' },
   { label: 'resume', command: 'resume', href: '/haseeb-elahi-cv.pdf' },
-  { label: '✦ ask claude', command: 'claude', href: '/home' },
+  { label: '✦ ask claude', command: 'claude', href: '/' },
   { label: 'help', command: 'help' },
 ]
 
@@ -210,8 +210,9 @@ export function Terminal({ root }: { root: VDir }) {
         window.open(url, '_blank', 'noopener,noreferrer')
       },
       leaveTerminal() {
+        // Remember the plain-site choice; the plain site lives at `/`.
         writeMode('page')
-        router.push('/home')
+        router.push('/')
       },
       startChat(next, question) {
         chatHistory.current = []

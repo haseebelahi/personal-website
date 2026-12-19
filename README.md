@@ -1,10 +1,11 @@
 # haseebelahi.dev
 
-Personal website of Haseeb Elahi. It presents as a custom React terminal — type
-`ls`, `cat about.md`, `code`, `resume`, `claude` — with a plain "GUI" site at
-`/home` and server-rendered content pages at `/about`, `/projects`, etc. The
-same `content/*.md` files feed the terminal, the pages, the AI assistant's
-briefing and the sitemap.
+Personal website of Haseeb Elahi. The plain site lives at `/`, with
+server-rendered content pages at `/about`, `/projects`, etc. The same content
+also powers a custom React terminal at `/terminal` — type `ls`, `cat about.md`,
+`code`, `resume`, `claude` — with shareable command deep links
+(`/terminal?c=projects`). The same `content/*.md` files feed the terminal, the
+pages, the AI assistant's briefing and the sitemap.
 
 ## Stack
 
@@ -54,8 +55,9 @@ or database is involved.
 ## Project layout
 
 ```
-app/                 routes: terminal (/), /home, /[...slug], /api/chat,
-                     sitemap, robots, opengraph-image, layout, globals.css
+app/                 routes: plain site (/), terminal (/terminal), /[...slug],
+                     /api/chat, sitemap, robots, opengraph-image, layout,
+                     globals.css
 components/          Terminal, output renderers, windows (Monaco, nano),
                      site chrome (SiteShell, ChatPanel, shared chat client)
 lib/                 content loader + VFS, shell parser/commands, AI prompt/
