@@ -1,15 +1,31 @@
+/* The page around the terminal window. Slightly inset from the frame so the
+   frame reads as a raised window rather than a full-bleed page. */
+.desk {
+  --term-cols: 86;
+  --term-pad: 16px;
+  --term-width: calc(var(--term-cols) * 1ch + 2 * var(--term-pad) + 2px);
+  display: flex;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: 16px;
+  background: var(--bg-inset);
+}
+
 .frame {
   /* Positioning context for the nano pane, which takes over this area. */
   position: relative;
   display: flex;
   flex-direction: column;
-  /* Exactly the viewport: the terminal scrolls inside itself, and the document
-     is left with nothing to scroll. */
-  height: 100dvh;
+  /* Exactly the viewport minus the desk margin: the terminal scrolls inside
+     itself, and the document is left with nothing to scroll. */
+  width: var(--term-width);
+  max-width: 100%;
+  height: calc(100dvh - 32px);
   overflow: hidden;
-  max-width: var(--term-max);
-  margin: 0 auto;
   background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-window);
 }
 
 /* --- Title bar ----------------------------------------------------------- */
@@ -113,7 +129,7 @@
   flex-direction: column;
   gap: 0.9em;
   min-height: 100%;
-  padding: calc(var(--step) * 5) calc(var(--step) * 4) calc(var(--step) * 16);
+  padding: calc(var(--step) * 5) var(--term-pad) calc(var(--step) * 16);
 }
 
 .entry {
@@ -344,6 +360,20 @@
 }
 
 @media (max-width: 700px) {
+  .desk {
+    padding: 0;
+    background: var(--bg);
+  }
+
+  .frame {
+    --term-pad: 12px;
+    width: 100%;
+    height: 100dvh;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
   .hintbar {
     padding: 5px 10px;
   }

@@ -857,6 +857,7 @@ export function Terminal({ root }: { root: VDir }) {
 
   return (
     <TerminalActionsContext.Provider value={actions}>
+      <div className={styles.desk}>
       <div className={styles.frame}>
         <div className={styles.titlebar}>
           <span className={styles.lights} aria-hidden>
@@ -1118,6 +1119,7 @@ export function Terminal({ root }: { root: VDir }) {
             </>
           )}
         </div>
+      </div>
       </div>
 
       {openFile && app?.app === 'code' ? (
