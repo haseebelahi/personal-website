@@ -21,6 +21,7 @@ export const resume: Command = {
   usage: 'resume [--pdf]',
   aliases: ['cv'],
   details: '`resume --pdf` downloads it. Without a flag it prints here.',
+  complete: (ctx) => (ctx.index === 0 ? ['--pdf'] : []),
   run(ctx) {
     const parsed = parseFlags(ctx.argv)
 

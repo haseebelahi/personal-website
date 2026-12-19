@@ -67,7 +67,12 @@ export async function runLine(options: RunOptions): Promise<RunResult> {
   const effects: ShellEffects = {
     ...options.effects,
     setCwd(path: string) {
-      cwd = path
+      if (path !== cwd) {
+        // `cd -` later on the same line must see the directory we just left,
+        // not the one from before the line started.
+        env = { ...env, oldpwd: cwd }
+        cwd = path
+      }
       options.effects.setCwd(path)
     },
     setTheme(theme) {

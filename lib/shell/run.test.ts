@@ -130,6 +130,18 @@ test('cd - returns to the previous directory', async () => {
   assert.equal(sh.cwd, '/')
 })
 
+test('cd - works within a single command line', async () => {
+  const sh = harness()
+  const { text, cwd } = await sh.run('cd projects && cd - && pwd')
+  assert.equal(cwd, '/')
+  assert.equal(text.split('\n').at(-1), '/')
+
+  // And the directory swapped into OLDPWD is remembered afterwards.
+  const next = await sh.run('cd - && pwd')
+  assert.equal(next.text.split('\n').at(-1), '/projects')
+  assert.equal(sh.cwd, '/projects')
+})
+
 test('cd into a file is an error', async () => {
   const sh = harness()
   const { text, code } = await sh.run('cd about.md')
