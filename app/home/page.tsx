@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { SiteShell } from '@/components/site/SiteShell'
+import { TerminalTeaser } from '@/components/site/TerminalTeaser'
 import { getFilesystem, getIdentity, getNavigation } from '@/lib/content'
 import { lookup } from '@/lib/vfs/resolve'
 import { isDir, isFile, type VFile } from '@/lib/vfs/types'
@@ -20,6 +21,14 @@ export const metadata: Metadata = {
   title: 'Haseeb Elahi — Senior Staff Engineer',
   alternates: { canonical: '/home' },
 }
+
+/**
+ * Drafted from `content/about.md` ("What I'm doing now") so the hero says what
+ * he does rather than repeating the job title above it. Lives here because
+ * `content/` is owned by the content pipeline; move to frontmatter if wanted.
+ */
+const TAGLINE =
+  'Most of my focus is making engineering AI-native — building the agents, tooling and platform that let a team ship faster with AI.'
 
 function filesIn(path: string): VFile[] {
   const node = lookup(getFilesystem(), path)
@@ -55,14 +64,22 @@ export default function Home() {
               <span className={styles.location}> · {text(identity.location)}</span>
             ) : null}
           </p>
-          <p className={styles.pitch}>{text(identity.description)}</p>
+          <p className={styles.pitch}>{TAGLINE}</p>
 
           <div className={styles.heroActions}>
             <Link href="/about" className={styles.primary}>
-              Read the long version
+              About me
             </Link>
-            <Link href="/?c=neofetch" className={styles.secondary}>
-              ❯ or use the terminal
+            <a
+              href="/haseeb-elahi-cv.pdf"
+              className={styles.secondary}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Résumé
+            </a>
+            <Link href="/contact" className={styles.secondary}>
+              Get in touch
             </Link>
           </div>
 
@@ -123,6 +140,8 @@ export default function Home() {
             ))}
           </ol>
         </section>
+
+        <TerminalTeaser />
       </div>
     </SiteShell>
   )

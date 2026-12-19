@@ -20,7 +20,7 @@
   bottom: 0;
   display: flex;
   flex-direction: column;
-  width: min(440px, 100vw);
+  width: min(480px, 100vw);
   background: var(--bg-raised);
   border-left: 1px solid var(--border);
   box-shadow: var(--shadow-window);
@@ -82,7 +82,10 @@
   flex-direction: column;
   gap: 1rem;
   color: var(--fg-dim);
-  line-height: 1.65;
+  font-family: var(--sans);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  text-wrap: pretty;
 }
 
 .suggestions {
@@ -93,12 +96,16 @@
 }
 
 .suggestion {
-  padding: 7px 12px;
+  padding: 7px 13px;
   color: var(--fg-dim);
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  line-height: 1.4;
   text-align: left;
   background: var(--bg-inset);
   border: 1px solid var(--border);
   border-radius: 999px;
+  transition: color 120ms ease, border-color 120ms ease;
 }
 
 .suggestion:hover {
@@ -111,22 +118,60 @@
   max-width: 85%;
   padding: 8px 12px;
   color: var(--fg);
+  font-family: var(--sans);
+  font-size: 0.9375rem;
+  line-height: 1.5;
   background: var(--accent-soft);
   border: 1px solid var(--accent-line);
   border-radius: var(--radius-lg);
   white-space: pre-wrap;
 }
 
+/* Answers are prose: sans body, comfortable measure; headings and code stay
+   in the mono face so it still reads as the same site. */
 .answer {
   color: var(--fg);
-  line-height: 1.7;
+  font-family: var(--sans);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+
+.answer > div {
+  gap: 0.85em;
+  max-width: 100%;
+}
+
+.answer > div h1,
+.answer > div h2,
+.answer > div h3,
+.answer > div code {
+  font-family: var(--mono);
+}
+
+.answer > div p,
+.answer > div li {
+  text-wrap: pretty;
+}
+
+.answer > div li {
+  gap: 0.45em;
+}
+
+.answer > div li > :first-child {
+  min-width: 0.9em;
+}
+
+.answer > div p,
+.answer > div li,
+.answer > div a {
+  overflow-wrap: anywhere;
 }
 
 .tools {
   display: flex;
   flex-direction: column;
   margin-bottom: 0.4rem;
-  color: var(--fg-faint);
+  color: var(--fg-dim);
   font-size: var(--fs-sm);
 }
 
@@ -186,7 +231,9 @@
   max-height: 120px;
   padding: 9px 12px;
   color: var(--fg);
-  font: inherit;
+  font-family: var(--sans);
+  font-size: 0.9375rem;
+  line-height: 1.45;
   background: var(--bg-inset);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -217,5 +264,10 @@
   .panel {
     width: 100vw;
     border-left: none;
+  }
+
+  /* 16px keeps iOS from zooming the page when the composer is focused. */
+  .input {
+    font-size: 16px;
   }
 }
