@@ -29,14 +29,33 @@
 }
 
 .location {
-  color: var(--fg-faint);
+  color: var(--fg-dim);
 }
 
+/* The employer link sits inside a sentence, so it keeps an underline at rest
+   rather than relying on colour alone (Lighthouse link-in-text-block). */
+.role a {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.role a:hover {
+  text-decoration-color: currentColor;
+  border-bottom-color: transparent;
+}
+
+/* Prose is the one place the plain site leaves monospace: long sentences are
+   easier to read in a text face. Everything structural stays mono. */
 .pitch {
-  max-width: 62ch;
+  max-width: 32em;
+  margin-top: 2px;
   color: var(--fg-dim);
-  font-size: 1.05rem;
-  line-height: 1.75;
+  font-family: var(--sans);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  letter-spacing: -0.005em;
   text-wrap: pretty;
 }
 
@@ -48,11 +67,12 @@
 }
 
 .primary {
-  padding: 10px 20px;
+  padding: 10px 22px;
   color: var(--bg);
   font-weight: 700;
   background: var(--accent);
   border-radius: 999px;
+  transition: filter 120ms ease;
 }
 
 .primary:hover {
@@ -61,10 +81,11 @@
 }
 
 .secondary {
-  padding: 10px 18px;
+  padding: 10px 20px;
   color: var(--fg-dim);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: 999px;
+  transition: color 120ms ease, border-color 120ms ease;
 }
 
 .secondary:hover {
@@ -83,7 +104,7 @@
 
 .stack li {
   padding: 3px 10px;
-  color: var(--fg-faint);
+  color: var(--fg-dim);
   font-size: var(--fs-sm);
   border: 1px solid var(--border);
   border-radius: 4px;
@@ -102,7 +123,7 @@
   align-items: baseline;
   justify-content: space-between;
   padding-bottom: 10px;
-  color: var(--fg-faint);
+  color: var(--fg-dim);
   font-size: var(--fs-sm);
   font-weight: 400;
   letter-spacing: 0.14em;
@@ -111,7 +132,7 @@
 }
 
 .more {
-  color: var(--fg-faint);
+  color: var(--fg-dim);
   font-size: var(--fs-sm);
   letter-spacing: 0;
   text-transform: none;
@@ -124,10 +145,12 @@
 
 /* --- Project cards ------------------------------------------------------- */
 
+/* Three projects: the first is featured across the row, the other two sit
+   side by side — no orphan in a two-column grid. */
 .cards {
   display: grid;
   gap: 12px;
-  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .card {
@@ -146,6 +169,20 @@
   background: var(--bg-overlay);
 }
 
+.card:first-child {
+  grid-column: 1 / -1;
+  padding: 22px 24px;
+}
+
+.card:first-child .cardTitle {
+  font-size: 1.1rem;
+}
+
+.card:first-child .cardBody {
+  max-width: 54ch;
+  font-size: 1rem;
+}
+
 .cardTitle {
   color: var(--fg);
   font-weight: 700;
@@ -153,7 +190,10 @@
 
 .cardBody {
   color: var(--fg-dim);
-  line-height: 1.6;
+  font-family: var(--sans);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  text-wrap: pretty;
 }
 
 .tags {
@@ -189,7 +229,7 @@
 }
 
 .period {
-  color: var(--fg-faint);
+  color: var(--fg-dim);
   font-size: var(--fs-sm);
   padding-top: 2px;
 }
@@ -217,10 +257,32 @@
 
 .roleDescription {
   color: var(--fg-dim);
-  line-height: 1.6;
+  font-family: var(--sans);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+@media (max-width: 480px) {
+  .heroActions {
+    gap: 8px;
+  }
+
+  .primary,
+  .secondary {
+    padding: 9px 16px;
+  }
 }
 
 @media (max-width: 640px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+
+  .card:first-child {
+    padding: 18px;
+  }
+
   .timeline .role {
     grid-template-columns: 1fr;
     gap: 2px;
