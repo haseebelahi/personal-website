@@ -3,7 +3,7 @@ import { after } from 'next/server'
 import { buildSystemPrompt, type Surface } from '@/lib/ai/prompt'
 import { checkRateLimit, RATE_LIMIT, usingSharedStore } from '@/lib/ai/ratelimit'
 import { runTool, toolsFor, type ClientAction } from '@/lib/ai/tools'
-import { turnstileConfigured, verifyTurnstile } from '@/lib/ai/turnstile'
+import { turnstileConfigured, verifyChatGate } from '@/lib/ai/turnstile'
 import { validateChatMessages } from '@/lib/ai/validate'
 import { getFilesystem } from '@/lib/content'
 
@@ -91,7 +91,12 @@ export async function POST(request: Request) {
     return badRequest('claude: no model configured on this host (OPENROUTER_API_KEY unset)', 503)
   }
 
-  let payload: { messages?: unknown; turnstileToken?: unknown; surface?: unknown }
+  let payload: {
+    messages?: unknown
+    turnstileToken?: unknown
+    conversationToken?: unknown
+    surface?: unknown
+  }
   try {
     payload = await request.json()
   } catch {
@@ -108,11 +113,16 @@ export async function POST(request: Request) {
 
   const ip = clientIp(request)
 
-  const verified = await verifyTurnstile(
-    typeof payload.turnstileToken === 'string' ? payload.turnstileToken : undefined,
+  const gate = await verifyChatGate(
+    {
+      turnstileToken:
+        typeof payload.turnstileToken === 'string' ? payload.turnstileToken : undefined,
+      conversationToken:
+        typeof payload.conversationToken === 'string' ? payload.conversationToken : undefined,
+    },
     ip,
   )
-  if (!verified) return badRequest('verification failed — reload and try again', 403)
+  if (!gate.ok) return badRequest('verification failed — reload and try again', 403)
 
   const limit = await checkRateLimit(ip)
   if (!limit.allowed) {
@@ -291,6 +301,9 @@ export async function POST(request: Request) {
       'Content-Type': 'application/x-ndjson; charset=utf-8',
       'Cache-Control': 'no-store',
       'X-Accel-Buffering': 'no',
+      // Handed back once, after the widget token verified, so the rest of the
+      // conversation does not need to run Turnstile again.
+      ...(gate.conversationToken ? { 'X-Chat-Conversation': gate.conversationToken } : {}),
     },
   })
 }

@@ -100,8 +100,8 @@ export function Terminal({ root }: { root: VDir }) {
   /** Conversation sent to the model; separate from shell history. */
   const chatHistory = useRef<ChatWireMessage[]>([])
   const inFlight = useRef<AbortController | null>(null)
-  /** Set by the Turnstile widget when one is configured; else undefined. */
-  const turnstileToken = useRef<string | undefined>(undefined)
+  /** Signed Turnstile proof issued once per conversation; reset with history. */
+  const conversationToken = useRef<string | undefined>(undefined)
   /** Lets `startChat` ask a question before `sendChat` is declared below. */
   const sendChatRef = useRef<((question: string, agent: AgentName) => Promise<void>) | null>(null)
   /** Clicked output routes through here, so it matches what typing would do. */
@@ -160,6 +160,7 @@ export function Terminal({ root }: { root: VDir }) {
       },
       startChat(next, question) {
         chatHistory.current = []
+        conversationToken.current = undefined
         setAgent(next)
         trackChatStart(next)
         if (question) void sendChatRef.current?.(question, next)
@@ -310,9 +311,9 @@ export function Terminal({ root }: { root: VDir }) {
       setBusy(true)
 
       try {
-        const { text: answer } = await streamChat({
+        const { text: answer, conversationToken: nextToken } = await streamChat({
           messages: chatHistory.current,
-          turnstileToken: turnstileToken.current,
+          conversationToken: conversationToken.current,
           signal: controller.signal,
           onEvent(event) {
             switch (event.type) {
@@ -340,6 +341,7 @@ export function Terminal({ root }: { root: VDir }) {
           },
         })
 
+        if (nextToken) conversationToken.current = nextToken
         if (answer) {
           chatHistory.current = [...chatHistory.current, { role: 'assistant', content: answer }]
         }
@@ -361,6 +363,7 @@ export function Terminal({ root }: { root: VDir }) {
     inFlight.current?.abort()
     inFlight.current = null
     chatHistory.current = []
+    conversationToken.current = undefined
     setAgent(null)
   }, [])
 
