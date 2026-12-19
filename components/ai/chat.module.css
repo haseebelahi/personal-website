@@ -17,9 +17,37 @@
 }
 
 .reply {
+  --agent-accent: var(--accent);
+  --agent-soft: var(--accent-soft);
+  --agent-line: var(--accent-line);
   display: flex;
   flex-direction: column;
   gap: 0.35em;
+}
+
+/* `codex` wears the violet tag palette; `claude` keeps the site accent. */
+.reply.agentCodex {
+  --agent-accent: var(--tag-fg);
+  --agent-soft: var(--tag-bg);
+  --agent-line: var(--tag-fg);
+}
+
+.replyHeader {
+  display: flex;
+  align-items: center;
+}
+
+.assistantBadge {
+  display: inline-flex;
+  gap: 0.5ch;
+  align-items: baseline;
+  padding: 1px 9px;
+  color: var(--agent-accent);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  background: var(--agent-soft);
+  border: 1px solid var(--agent-line);
+  border-radius: 999px;
 }
 
 /* Tool calls are shown as they happen — the model driving the terminal is the
@@ -39,7 +67,7 @@
 }
 
 .toolMark {
-  color: var(--accent);
+  color: var(--agent-accent);
   font-size: 0.85em;
 }
 
@@ -52,7 +80,7 @@
 
 .sigil {
   flex: none;
-  color: var(--accent);
+  color: var(--agent-accent);
   user-select: none;
 }
 

@@ -1,7 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import type { ThemeName } from '@/lib/shell/registry'
 import { dirname } from '@/lib/vfs/resolve'
@@ -27,6 +27,8 @@ const MonacoEditor = dynamic(() => import('./MonacoEditor'), {
 })
 
 export type EditorMode = 'preview' | 'source'
+
+type ConfirmAction = { type: 'close' } | { type: 'open-file'; path: string }
 
 interface CodeWindowProps {
   file: VFile
@@ -59,6 +61,9 @@ export function CodeWindow({
   // the rendered Preview with the Explorer collapsed; Source is one click away.
   const [mode, setMode] = useState<EditorMode>('preview')
   const [explorerOpen, setExplorerOpen] = useState(false)
+  /** Pending action interrupted by unsaved edits. */
+  const [confirmAction, setConfirmAction] = useState<ConfirmAction | null>(null)
+  const keepEditingRef = useRef<HTMLButtonElement>(null)
 
   const content = edit.path === file.path ? edit.content : file.content
   const position = cursor.path === file.path ? cursor : { line: 1, column: 1 }
@@ -81,6 +86,52 @@ export function CodeWindow({
 
   const lines = content === '' ? 0 : content.split('\n').length
 
+  // Ask before throwing away edits. The safe choice ("Keep editing") gets
+  // focus, and Esc while the prompt is showing cancels it.
+  const requestClose = useCallback(() => {
+    if (confirmAction) {
+      setConfirmAction(null)
+      return
+    }
+    if (dirty) {
+      setConfirmAction({ type: 'close' })
+      return
+    }
+    onClose()
+  }, [confirmAction, dirty, onClose])
+
+  const requestOpenFile = useCallback(
+    (path: string) => {
+      if (path === file.path) return
+      if (dirty) {
+        setConfirmAction({ type: 'open-file', path })
+        return
+      }
+      onOpenFile(path)
+    },
+    [dirty, file.path, onOpenFile],
+  )
+
+  const keepEditing = useCallback(() => {
+    setConfirmAction(null)
+    requestAnimationFrame(() => {
+      document.getElementById(`editor-tab-${mode}`)?.focus()
+    })
+  }, [mode])
+
+  const discardEdits = useCallback(() => {
+    const action = confirmAction
+    setConfirmAction(null)
+    if (!action) return
+    if (action.type === 'close') onClose()
+    else onOpenFile(action.path)
+  }, [confirmAction, onClose, onOpenFile])
+
+  useEffect(() => {
+    if (!confirmAction) return
+    keepEditingRef.current?.focus()
+  }, [confirmAction])
+
   return (
     <Window
       title={file.name}
@@ -88,7 +139,7 @@ export function CodeWindow({
       placement={placement}
       explorerOpen={explorerOpen}
       onToggleExplorer={() => setExplorerOpen((open) => !open)}
-      onClose={onClose}
+      onClose={requestClose}
     >
       <div className={styles.layout}>
         {explorerOpen ? (
@@ -106,7 +157,7 @@ export function CodeWindow({
                       node.path === file.path ? styles.treeItemActive : ''
                     }`}
                     disabled={isDir(node)}
-                    onClick={() => onOpenFile(node.path)}
+                    onClick={() => requestOpenFile(node.path)}
                   >
                     <span className={styles.treeIcon} aria-hidden>
                       {isDir(node) ? '▸' : '·'}
@@ -176,7 +227,7 @@ export function CodeWindow({
             >
               <MonacoEditor
                 key={file.path}
-                value={file.content}
+                value={content}
                 language={languageFor(file)}
                 theme={theme}
                 onChange={onChange}
@@ -203,6 +254,38 @@ export function CodeWindow({
             than letting someone think they changed the site. */}
         <span className={styles.ephemeral}>{dirty ? 'edited (not saved)' : 'read-only-ish'}</span>
       </div>
+
+      {confirmAction ? (
+        <div className={styles.confirmBackdrop}>
+          <div
+            className={styles.confirmDialog}
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="editor-confirm-title"
+            aria-describedby="editor-confirm-text"
+          >
+            <h2 id="editor-confirm-title" className={styles.confirmTitle}>
+              Discard your edits?
+            </h2>
+            <p id="editor-confirm-text" className={styles.confirmText}>
+              Changes on this site aren&rsquo;t saved.
+            </p>
+            <div className={styles.confirmActions}>
+              <button
+                ref={keepEditingRef}
+                type="button"
+                className={styles.confirmKeep}
+                onClick={keepEditing}
+              >
+                Keep editing
+              </button>
+              <button type="button" className={styles.confirmDiscard} onClick={discardEdits}>
+                Discard
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </Window>
   )
 }

@@ -1066,10 +1066,17 @@ export function Terminal({ root }: { root: VDir }) {
             ))}
 
             {agent ? (
-              <div className={styles.chatBox}>
+              <div
+                className={`${styles.chatBox} ${
+                  agent === 'codex' ? styles.agentCodex : styles.agentClaude
+                }`}
+              >
                 <div className={styles.chatLabel}>
-                  <span className={styles.agent}>
-                    {AGENTS[agent].sigil} {agent}
+                  <span className={styles.agentBadge}>
+                    <span className={styles.agentGlyph} aria-hidden>
+                      {AGENTS[agent].sigil}
+                    </span>
+                    {AGENTS[agent].label}
                   </span>
                 </div>
                 <div className={styles.inputWrap}>
@@ -1144,7 +1151,11 @@ export function Terminal({ root }: { root: VDir }) {
           ) : null}
         </main>
 
-        <div className={styles.hintbar}>
+        <div
+          className={`${styles.hintbar} ${
+            agent ? (agent === 'codex' ? styles.agentCodex : styles.agentClaude) : ''
+          }`}
+        >
           {agent ? (
             <>
               <span className={styles.hintStatus}>

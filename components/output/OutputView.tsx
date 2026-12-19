@@ -67,12 +67,20 @@ function AgentWelcome({ node }: { node: Extract<OutputNode, { kind: 'agent' }> }
   const actions = useTerminalActions()
   const chrome = AGENTS[node.agent]
   return (
-    <div className={styles.agentBox} role="group" aria-label={`${chrome.label} mode`}>
+    <div
+      className={`${styles.agentBox} ${
+        node.agent === 'codex' ? styles.agentCodex : styles.agentClaude
+      }`}
+      role="group"
+      aria-label={`${chrome.label} mode`}
+    >
       <div className={styles.agentHeader}>
-        <span className={styles.agentSigil} aria-hidden>
-          {chrome.sigil}
+        <span className={styles.agentBadge}>
+          <span className={styles.agentSigil} aria-hidden>
+            {chrome.sigil}
+          </span>
+          <span className={styles.agentName}>{chrome.label}</span>
         </span>
-        <span className={styles.agentName}>{chrome.label}</span>
         <span className={styles.agentBlurb}> — {node.blurb}.</span>
       </div>
       <p className={styles.agentHint}>

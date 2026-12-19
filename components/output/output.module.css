@@ -190,6 +190,9 @@
 /* --- Assistant start screen --------------------------------------------- */
 
 .agentBox {
+  --agent-accent: var(--accent);
+  --agent-soft: var(--accent-soft);
+  --agent-line: var(--accent-line);
   display: flex;
   flex-direction: column;
   gap: 0.5em;
@@ -200,19 +203,43 @@
   border-radius: var(--radius-lg);
 }
 
+/* `codex` shares Claude's engine but wears its own chrome: a violet badge
+   from the existing tag palette. */
+.agentBox.agentCodex {
+  --agent-accent: var(--tag-fg);
+  --agent-soft: var(--tag-bg);
+  --agent-line: var(--tag-fg);
+  border-color: var(--agent-line);
+}
+
+.agentBox.agentClaude {
+  border-color: var(--agent-line);
+}
+
 .agentHeader {
   display: flex;
   flex-wrap: wrap;
   gap: 0 0.6ch;
+  align-items: center;
+}
+
+.agentBadge {
+  display: inline-flex;
+  gap: 0.5ch;
   align-items: baseline;
+  padding: 1px 9px;
+  color: var(--agent-accent);
+  background: var(--agent-soft);
+  border: 1px solid var(--agent-line);
+  border-radius: 999px;
 }
 
 .agentSigil {
-  color: var(--accent);
+  color: var(--agent-accent);
 }
 
 .agentName {
-  color: var(--accent);
+  color: var(--agent-accent);
   font-weight: 700;
 }
 
@@ -248,6 +275,6 @@
 
 .agentExample:hover,
 .agentExample:focus-visible {
-  color: var(--accent);
-  border-color: var(--accent-line);
+  color: var(--agent-accent);
+  border-color: var(--agent-line);
 }
