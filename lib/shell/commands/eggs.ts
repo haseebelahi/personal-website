@@ -5,6 +5,7 @@
  * in the project, and the things people actually screenshot.
  */
 
+import { flattenFiles } from '../../vfs/types.ts'
 import { ok, span, textLines } from '../output.ts'
 import type { Span } from '../output.ts'
 import type { Command } from '../registry.ts'
@@ -40,11 +41,13 @@ export const rm: Command = {
     const catastrophic = /^-[rRf]{1,2}\s+\/?$|^-[rRf]{2,}\s|(^|\s)\/$/.test(args) || args === '-rf /'
 
     if (catastrophic) {
+      // Derived from the real tree so the joke never names a file that is not
+      // actually here. Hidden easter eggs stay hidden, as they do in `ls`.
+      const files = flattenFiles(ctx.root).filter(
+        (file) => !file.path.split('/').some((segment) => segment.startsWith('.')),
+      )
       const lines: Span[][] = [
-        [span('removing /about.md', 'error')],
-        [span('removing /contact.md', 'error')],
-        [span('removing /projects/codegraph.md', 'error')],
-        [span('removing /experience/*', 'error')],
+        ...files.map((file): Span[] => [span(`removing ${file.path}`, 'error')]),
         [span('removing /', 'error')],
         [],
         [{ text: 'rm: everything is gone.', tone: 'error', bold: true }],

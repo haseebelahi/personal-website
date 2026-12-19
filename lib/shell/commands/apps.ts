@@ -29,14 +29,17 @@ function resolveTarget(ctx: CommandContext, target: string | undefined) {
   return { node }
 }
 
-function tooSmall(ctx: CommandContext, target: string) {
+/** Nano is a text pane, so it needs much less room than the editor window. */
+const NANO_MIN_WIDTH = 420
+
+function tooSmall(ctx: CommandContext, target: string, minimum: number) {
   return {
     output: [
       {
         kind: 'notice' as const,
         tone: 'error' as const,
         text: `${ctx.name}: display too small (${ctx.env.viewportWidth}px)`,
-        hint: `minimum ${ctx.env.guiMinWidth}px required — try \`cat ${target}\` instead`,
+        hint: `minimum ${minimum}px required — try \`cat ${target}\` instead`,
       },
     ],
     code: 1,
@@ -56,7 +59,9 @@ export const code: Command = {
     const { positional } = parseFlags(ctx.argv)
     const resolved = resolveTarget(ctx, positional[0])
     if (resolved.error) return resolved.error
-    if (ctx.env.viewportWidth < ctx.env.guiMinWidth) return tooSmall(ctx, positional[0])
+    if (ctx.env.viewportWidth < ctx.env.guiMinWidth) {
+      return tooSmall(ctx, positional[0], ctx.env.guiMinWidth)
+    }
 
     ctx.effects.openWindow({ app: 'code', path: resolved.node.path })
     return ok({
@@ -78,8 +83,9 @@ export const nano: Command = {
     const resolved = resolveTarget(ctx, positional[0])
     if (resolved.error) return resolved.error
 
-    // nano is text-only, so it needs far less room than the editor window.
-    if (ctx.env.viewportWidth < 420) return tooSmall(ctx, positional[0])
+    if (ctx.env.viewportWidth < NANO_MIN_WIDTH) {
+      return tooSmall(ctx, positional[0], NANO_MIN_WIDTH)
+    }
 
     ctx.effects.openWindow({ app: 'nano', path: resolved.node.path })
     return { output: [], code: 0 }

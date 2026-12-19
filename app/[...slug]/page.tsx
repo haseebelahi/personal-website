@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 
 import { Markdown } from '@/components/output/Markdown'
 import { SiteShell } from '@/components/site/SiteShell'
@@ -24,7 +24,16 @@ interface PageParams {
 export const dynamicParams = false
 
 export function generateStaticParams() {
-  return allContentSlugs().map((slug) => ({ slug }))
+  // Files also generate their legacy `.md` path so it can redirect to the
+  // canonical URL rather than fall through to a 404.
+  return allContentSlugs().flatMap((slug) => {
+    const node = findBySlug(slug)
+    const params = [{ slug }]
+    if (node && !isDir(node)) {
+      params.push({ slug: [...slug.slice(0, -1), `${slug[slug.length - 1]}.md`] })
+    }
+    return params
+  })
 }
 
 export async function generateMetadata({ params }: PageParams): Promise<Metadata> {
@@ -47,6 +56,13 @@ export async function generateMetadata({ params }: PageParams): Promise<Metadata
 
 export default async function ContentPage({ params }: PageParams) {
   const { slug } = await params
+  // `/about.md` is how the terminal names a file; the page lives at `/about`.
+  const last = slug[slug.length - 1]
+  if (last.endsWith('.md')) {
+    const stripped = [...slug.slice(0, -1), last.slice(0, -3)]
+    const target = findBySlug(stripped)
+    if (target && !isDir(target)) permanentRedirect(`/${stripped.join('/')}`)
+  }
   const node = findBySlug(slug)
   if (!node) notFound()
 
