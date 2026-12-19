@@ -7,7 +7,8 @@ import { ChatQuestion, ChatReply } from './ai/ChatTurn'
 import type { ToolTrace } from './ai/types'
 import { streamChat, type ChatWireMessage } from '@/lib/ai/client'
 import { trackChatStart, trackCommand } from '@/lib/analytics'
-import { BOOT_SEQUENCE, DEEP_LINK_BANNER } from '@/lib/shell/boot'
+import { BOOT_DURATION, BOOT_SEQUENCE, DEEP_LINK_BANNER } from '@/lib/shell/boot'
+import { deriveWelcome } from '@/lib/shell/welcome'
 import { AGENTS } from '@/lib/shell/commands/ai'
 import { createRegistry } from '@/lib/shell/commands/index'
 import { completePaths } from '@/lib/shell/commands/fs'
@@ -67,6 +68,16 @@ function commonPrefix(values: string[]): string {
   return prefix
 }
 
+/** Landing next steps. Each is a command with a plain-page fallback link. */
+const WELCOME_STEPS: { label: string; command: string; href?: string }[] = [
+  { label: 'about', command: 'about', href: '/about' },
+  { label: 'projects', command: 'projects', href: '/projects' },
+  { label: 'experience', command: 'experience', href: '/experience' },
+  { label: 'resume', command: 'resume', href: '/haseeb-elahi-cv.pdf' },
+  { label: '✦ ask claude', command: 'claude', href: '/home' },
+  { label: 'help', command: 'help' },
+]
+
 /** Shown only on narrow screens, where typing commands is unrealistic. */
 const MOBILE_CHIPS = ['ls', 'resume', 'claude', 'ls projects', 'help']
 
@@ -77,7 +88,10 @@ export function Terminal({ root }: { root: VDir }) {
   const [cwd, setCwd] = useState('/')
   const theme = useTheme()
   const [busy, setBusy] = useState(false)
-  const [booting, setBooting] = useState(true)
+  /** True once a `?c=` deep link has taken over the landing screen. */
+  const [deepLinked, setDeepLinked] = useState(false)
+  /** Collapses the boot-log animation when the visitor interacts early. */
+  const [bootSkipped, setBootSkipped] = useState(false)
   const [historyIndex, setHistoryIndex] = useState<number | null>(null)
   /** One GUI app at a time — see SPEC.md A1. */
   const [app, setApp] = useState<WindowRequest | null>(null)
@@ -95,7 +109,6 @@ export function Terminal({ root }: { root: VDir }) {
   const oldpwd = useRef('/')
   /** Set on first read rather than during render, which must stay pure. */
   const startedAt = useRef<number | null>(null)
-  const skipBoot = useRef(false)
   /** Input as it was before the visitor started walking history. */
   const draft = useRef('')
   /** Value whose ambiguous completion was just printed, to avoid repeating it. */
@@ -112,6 +125,7 @@ export function Terminal({ root }: { root: VDir }) {
   const submitLineRef = useRef<((text: string) => void) | null>(null)
 
   const registry = useMemo(() => createRegistry(), [])
+  const welcome = useMemo(() => deriveWelcome(root), [root])
 
   /** Never steal focus from a pane or window that is using it. */
   const focusInput = useCallback(() => {
@@ -490,24 +504,17 @@ export function Terminal({ root }: { root: VDir }) {
 
 
   /**
-   * Boot. Runs once on mount: prints a short log, then runs `ls` and
-   * `cat about.md` through the real shell so the output is genuine. Any
-   * keypress or click collapses the remaining delays to zero.
-   *
-   * A `?c=` deep link replaces the sequence with a one-line banner and that
-   * command, so a shared link lands on the thing it is meant to show.
+   * Boot. The boot log and welcome card are server-rendered; the log lines
+   * animate in via CSS. On mount we wire the skip gesture and focus the
+   * prompt. A `?c=` deep link replaces the landing screen with a one-line
+   * banner and that command, so a shared link lands on what it shows.
    */
   useEffect(() => {
-    const skip = () => {
-      skipBoot.current = true
-    }
+    const skip = () => setBootSkipped(true)
     window.addEventListener('keydown', skip)
     window.addEventListener('pointerdown', skip)
 
     let cancelled = false
-    const wait = (ms: number) =>
-      new Promise<void>((resolve) => setTimeout(resolve, skipBoot.current ? 0 : ms))
-
     const pushLog = (spans: Span[]) => {
       setEntries((previous) => [
         ...previous,
@@ -520,27 +527,19 @@ export function Terminal({ root }: { root: VDir }) {
     }
 
     const boot = async () => {
-      // React invokes effects twice in development: the first pass is
-      // cancelled by its cleanup, and this pass starts from a clean scrollback
-      // rather than being suppressed by a "has booted" guard, which would
-      // cancel the run that matters.
-      setEntries([])
       const deepLink = new URLSearchParams(window.location.search).get('c')
 
       if (deepLink) {
+        setDeepLinked(true)
+        setEntries([])
         pushLog(DEEP_LINK_BANNER)
         await runCommandRef.current(deepLink, { record: false })
       } else {
-        for (const step of BOOT_SEQUENCE) {
-          await wait(step.delay)
-          if (cancelled) return
-          if (step.type === 'log') pushLog(step.spans)
-          else await runCommandRef.current(step.input, { record: false })
-        }
+        // Give the staggered fade-in time to finish before announcing focus.
+        await new Promise<void>((resolve) => setTimeout(resolve, BOOT_DURATION))
       }
 
       if (cancelled) return
-      setBooting(false)
       focusInput()
     }
 
@@ -833,11 +832,7 @@ export function Terminal({ root }: { root: VDir }) {
             <i /> <i /> <i />
           </span>
           <span className={styles.title}>
-            {booting
-              ? 'booting — press any key to skip'
-              : agent
-                ? `haseeb — ${agent}`
-                : `haseeb — zsh — ${displayCwd(cwd)}`}
+            {agent ? `haseeb — ${agent}` : `haseeb — zsh — ${displayCwd(cwd)}`}
           </span>
           <button
             type="button"
@@ -868,6 +863,82 @@ export function Terminal({ root }: { root: VDir }) {
             aria-label="Terminal output"
           >
           <div className={styles.stream}>
+            {!deepLinked ? (
+              <div className={styles.boot} aria-hidden="true">
+                {BOOT_SEQUENCE.map((step, index) => (
+                  <div
+                    key={index}
+                    className={`${styles.bootLine} ${bootSkipped ? styles.bootInstant : ''}`}
+                    style={{ animationDelay: `${step.delay}ms` }}
+                  >
+                    <OutputView nodes={[{ kind: 'lines', lines: [step.spans] }]} />
+                  </div>
+                ))}
+              </div>
+            ) : null}
+
+            {!deepLinked ? (
+              <section className={styles.welcome} aria-label="Welcome">
+                <h1 className={styles.welcomeName}>{welcome.name}</h1>
+                <p className={styles.welcomeTitle}>{welcome.title}</p>
+                <p className={styles.welcomeSummary}>{welcome.summary}</p>
+                <div className={styles.welcomeSteps}>
+                  {WELCOME_STEPS.map((step) =>
+                    step.href ? (
+                      <a
+                        key={step.command}
+                        href={step.href}
+                        className={styles.step}
+                        onClick={(event) => {
+                          if (
+                            event.metaKey ||
+                            event.ctrlKey ||
+                            event.shiftKey ||
+                            event.altKey ||
+                            event.button !== 0
+                          ) {
+                            return
+                          }
+                          event.preventDefault()
+                          submitLine(step.command)
+                        }}
+                      >
+                        {step.label}
+                      </a>
+                    ) : (
+                      <button
+                        key={step.command}
+                        type="button"
+                        className={styles.step}
+                        onClick={() => submitLine(step.command)}
+                      >
+                        {step.label}
+                      </button>
+                    ),
+                  )}
+                </div>
+                <p className={styles.welcomeHint}>
+                  or just type — try{' '}
+                  <button
+                    type="button"
+                    className={styles.hintCmd}
+                    onClick={() => submitLine('ls')}
+                  >
+                    ls
+                  </button>
+                  ,{' '}
+                  <button
+                    type="button"
+                    className={styles.hintCmd}
+                    onClick={() => submitLine('neofetch')}
+                  >
+                    neofetch
+                  </button>
+                  , or ask a question
+                </p>
+              </section>
+            ) : null}
+
             {entries.map((entry) => (
               <div
                 key={entry.id}

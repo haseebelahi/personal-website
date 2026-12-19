@@ -284,6 +284,116 @@
   }
 }
 
+/* --- Boot log + welcome card -------------------------------------------- */
+
+.boot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+}
+
+.bootLine {
+  opacity: 0;
+  animation: bootIn 160ms ease-out forwards;
+}
+
+.bootInstant {
+  animation: none;
+  opacity: 1;
+}
+
+@keyframes bootIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bootLine {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+.welcome {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  padding: 1.1em 1.4em 1.2em;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.welcomeName {
+  color: var(--accent);
+  font-size: 1.5em;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.welcomeTitle {
+  color: var(--fg-dim);
+  font-size: var(--fs-sm);
+}
+
+.welcomeSummary {
+  max-width: 68ch;
+  color: var(--fg);
+  text-wrap: pretty;
+}
+
+.welcomeSteps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 0.35em;
+}
+
+.step {
+  padding: 4px 12px;
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  background: var(--bg-overlay);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  border-bottom-color: var(--border);
+  transition:
+    color 120ms ease,
+    border-color 120ms ease,
+    background 120ms ease;
+}
+
+.step:hover,
+.step:focus-visible {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+}
+
+.welcomeHint {
+  color: var(--fg-faint);
+  font-size: var(--fs-sm);
+}
+
+.hintCmd {
+  padding: 0 0.45ch;
+  color: var(--accent);
+  font-size: inherit;
+  background: var(--bg-overlay);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.hintCmd:hover,
+.hintCmd:focus-visible {
+  border-color: var(--accent-line);
+}
+
 /* --- Ask-claude prompt --------------------------------------------------- */
 
 .ask {

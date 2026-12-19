@@ -1,19 +1,16 @@
 /**
- * The boot sequence.
+ * The boot log.
  *
- * A visitor who lands on a blinking cursor and does not know `ls` leaves. So
- * the terminal demonstrates itself: a short boot log, then it runs `ls` and
- * `cat about.md` on its own, ending at a live prompt with a hint. Any keypress
- * skips straight to the end.
+ * Three short `[ ok ]` lines, fast and skippable. They are rendered
+ * server-side alongside the welcome card and fade in on the client, so there
+ * is no layout shift and a visitor without JavaScript sees a complete page.
+ * The card carries the identity and next steps; the shell no longer dumps
+ * `about.md` on landing.
  */
 
 import type { Span } from './output.ts'
 
-export type BootStep =
-  /** Printed directly, with `delay` ms before it appears. */
-  | { type: 'log'; delay: number; spans: Span[] }
-  /** Executed by the real shell, so the output is genuine. */
-  | { type: 'command'; delay: number; input: string }
+export type BootStep = { type: 'log'; delay: number; spans: Span[] }
 
 const ok = (): Span => ({ text: '  ok  ', tone: 'ok' })
 const bracket = (inner: Span): Span[] => [
@@ -35,31 +32,17 @@ export const BOOT_SEQUENCE: BootStep[] = [
   {
     type: 'log',
     delay: 180,
-    spans: [...bracket(ok()), { text: 'mounted /content (7 files)', tone: 'faint' }],
+    spans: [...bracket(ok()), { text: 'mounted /content', tone: 'faint' }],
   },
   {
     type: 'log',
     delay: 140,
     spans: [...bracket(ok()), { text: 'started haseeb-sh', tone: 'faint' }],
   },
-  { type: 'command', delay: 320, input: 'ls' },
-  { type: 'command', delay: 420, input: 'cat about.md' },
-  {
-    type: 'log',
-    delay: 260,
-    spans: [
-      { text: 'try: ', tone: 'faint' },
-      { text: 'help', tone: 'accent', run: 'help' },
-      { text: ' · ', tone: 'faint' },
-      { text: 'ls projects', tone: 'accent', run: 'ls projects' },
-      { text: ' · ', tone: 'faint' },
-      { text: 'neofetch', tone: 'accent', run: 'neofetch' },
-      { text: ' · ', tone: 'faint' },
-      { text: 'claude', tone: 'accent', run: 'claude' },
-      { text: '  — or just start typing.', tone: 'faint' },
-    ],
-  },
 ]
+
+/** Total time the boot log takes to appear. */
+export const BOOT_DURATION = BOOT_SEQUENCE.reduce((total, step) => total + step.delay, 0)
 
 /** Shown instead of the full boot when arriving via a `?c=` deep link. */
 export const DEEP_LINK_BANNER: Span[] = [
