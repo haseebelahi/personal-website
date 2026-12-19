@@ -61,7 +61,7 @@ export default async function Image() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
           <div style={{ display: 'flex', fontSize: 34, letterSpacing: '0.02em' }}>
             <span style={{ color: '#d97757' }}>haseeb@web</span>
-            <span style={{ color: '#a09d97' }}>&nbsp;~&nbsp;❯&nbsp;</span>
+            <span style={{ color: '#a09d97' }}>&nbsp;~&nbsp;$&nbsp;</span>
             <span style={{ color: '#e8e6e3' }}>whoami</span>
           </div>
           <div

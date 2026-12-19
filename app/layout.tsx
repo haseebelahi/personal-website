@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     title: 'haseeb — engineer',
     description: 'A personal site you explore with a shell. Try `ls`.',
   },
-  twitter: { card: 'summary_large_image' },
+  twitter: { card: 'summary_large_image', images: ['/opengraph-image'] },
 }
 
 export const viewport: Viewport = {

@@ -41,7 +41,13 @@ export async function generateMetadata({ params }: PageParams): Promise<Metadata
     title,
     description,
     alternates: { canonical },
-    openGraph: { title: `${title} — haseeb`, description, url: canonical, type: 'article' },
+    openGraph: {
+      title: `${title} — haseeb`,
+      description,
+      url: canonical,
+      type: 'article',
+      images: ['/opengraph-image'],
+    },
   }
 }
 
