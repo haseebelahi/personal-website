@@ -1,5 +1,6 @@
-/* The document view. Still monospace — the site has one voice — but with
-   document rhythm rather than terminal density. */
+/* The document view. Structure (chrome, headings, labels, code) stays
+   monospace — the site has one voice — while long-form prose uses the sans
+   face and document rhythm instead of terminal density. */
 
 .page {
   display: flex;
@@ -26,6 +27,10 @@
 .slash,
 .crumb {
   color: var(--fg-faint);
+}
+
+.crumb {
+  color: var(--fg-dim);
 }
 
 .crumb span[aria-current] {
@@ -56,12 +61,70 @@
   font-weight: 700;
 }
 
+/* Directory descriptions are prose, not labels. */
 .indexDescription {
+  max-width: 34em;
   margin-top: 0.2rem;
   color: var(--fg-dim);
+  font-family: var(--sans);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  text-wrap: pretty;
 }
 
-/* Documents want more air between paragraphs than terminal output does. */
+/* --- Markdown body -------------------------------------------------------
+   Overrides the shared Markdown renderer's monospace rhythm for prose only;
+   headings, markers, chips and code keep the mono face. */
+
 .page > div {
-  line-height: 1.75;
+  max-width: 100%;
+  gap: 1em;
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+.page > div h1,
+.page > div h2,
+.page > div h3 {
+  font-family: var(--mono);
+}
+
+.page > div h1 {
+  font-size: 1.15rem;
+}
+
+.page > div h2 {
+  margin-top: 0.5em;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+}
+
+.page > div h3 {
+  font-size: 0.9rem;
+}
+
+.page > div code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+}
+
+.page > div pre code {
+  font-size: inherit;
+}
+
+.page > div blockquote {
+  font-size: 1rem;
+}
+
+.page > div p,
+.page > div li {
+  text-wrap: pretty;
+}
+
+/* URLs and long identifiers wrap instead of widening the page on phones. */
+.page > div p,
+.page > div li,
+.page > div a {
+  overflow-wrap: anywhere;
 }

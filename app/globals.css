@@ -109,6 +109,14 @@
   --radius: 6px;
   --radius-lg: 10px;
   --term-max: 1100px;
+
+  /* Prose face for the plain site only; the terminal stays monospace. */
+  --sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  /* The terminal face, named so prose contexts can switch back to it. */
+  --mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
 }
 
 /* --- Reset -------------------------------------------------------------- */

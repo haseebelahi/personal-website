@@ -1,12 +1,19 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { MODE_REDIRECT_SCRIPT } from '@/lib/mode'
-import { JetBrains_Mono } from 'next/font/google'
+import { Inter, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 
 const mono = JetBrains_Mono({
   subsets: ['latin'],
   variable: '--font-mono',
+  display: 'swap',
+})
+
+// Prose face for the plain site: one variable file, latin subset only.
+const sans = Inter({
+  subsets: ['latin'],
+  variable: '--font-sans',
   display: 'swap',
 })
 
@@ -63,7 +70,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-theme="dark"
-      className={mono.variable}
+      className={`${mono.variable} ${sans.variable}`}
       suppressHydrationWarning
     >
       <head>
