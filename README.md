@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# haseebelahi.dev
 
-## Getting Started
+Personal website of Haseeb Elahi. It presents as a custom React terminal — type
+`ls`, `cat about.md`, `code`, `resume`, `claude` — with a plain "GUI" site at
+`/home` and server-rendered content pages at `/about`, `/projects`, etc. The
+same `content/*.md` files feed the terminal, the pages, the AI assistant's
+briefing and the sitemap.
 
-First, run the development server:
+## Stack
+
+- **Next.js 16** (App Router, React 19, TypeScript), deployed on **Vercel**
+- **Plain CSS** with custom-property theme tokens (dark / light / retro) and
+  JetBrains Mono via `next/font`
+- **marked** for markdown, **Monaco** (lazy-loaded) for the `code` window
+- **OpenRouter** for the `claude` assistant (`/api/chat`, NDJSON streaming)
+- **Upstash-compatible Redis** for rate limits (optional; in-memory fallback)
+- **Cloudflare Turnstile** for the chat gate (optional; skipped when unset)
+- **Vercel Analytics** (cookieless; no-op outside Vercel)
+
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
+npm run dev        # http://localhost:3000
+npm run build
+npm run start
+npm run lint       # eslint
+npm test           # node --test (lib/**/*.test.ts)
+npm run check      # tsc --noEmit + lint + tests + bundle budget (run build first)
+npm run budget     # bundle budget check against .next
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Environment
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Copy `.env.example` to `.env.local`; all variables are optional for local work.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Purpose |
+|---|---|
+| `OPENROUTER_API_KEY` | Required for `claude` / `codex`. Set a hard credit cap on the key. |
+| `OPENROUTER_MODEL` | Optional model override; defaults to `openrouter/auto`. |
+| `SITE_URL` | Public origin for metadata, OG, sitemap, robots; defaults to `https://haseebelahi.dev`. |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Turnstile site key (omit to disable the widget). |
+| `TURNSTILE_SECRET_KEY` | Turnstile secret key (omit to skip verification). |
+| `UPSTASH_REDIS_REST_URL` / `_TOKEN` | Shared rate-limit store (`KV_REST_API_URL` / `_TOKEN` also accepted). Without it, an in-memory counter is used. |
 
-## Learn More
+## Content workflow
 
-To learn more about Next.js, take a look at the following resources:
+Edit the markdown files under `content/` (frontmatter drives titles, ordering,
+the home page and `resume`). The directory tree **is** the terminal's virtual
+filesystem — adding `content/projects/foo.md` makes it appear in `ls`, at
+`/projects/foo`, in the sitemap, and in the assistant's context. No build step
+or database is involved.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project layout
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+app/                 routes: terminal (/), /home, /[...slug], /api/chat,
+                     sitemap, robots, opengraph-image, layout, globals.css
+components/          Terminal, output renderers, windows (Monaco, nano),
+                     site chrome (SiteShell, ChatPanel, shared chat client)
+lib/                 content loader + VFS, shell parser/commands, AI prompt/
+                     tools/rate-limit/turnstile, mode preference
+content/             markdown source of truth
+public/              résumé PDF (haseeb-elahi-cv.pdf), favicon
+scripts/             bundle budget check
+```
 
-## Deploy on Vercel
+## Deploy notes
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Deploy on Vercel (Node.js runtime for `/api/chat`). Set `SITE_URL` to
+  `https://haseebelahi.dev` in production.
+- Set `OPENROUTER_API_KEY` with a hard credit cap; optionally pin
+  `OPENROUTER_MODEL`.
+- Turnstile keys are optional but recommended in production; Upstash via the
+  Vercel Marketplace is recommended so rate limits are shared across instances.
+- Security headers (`next.config.ts`, incl. report-only CSP) and
+  `poweredByHeader: false` apply to all routes.
+- The résumé PDF lives at `public/haseeb-elahi-cv.pdf` so its public URL stays
+  stable; `resume --pdf` points there.
