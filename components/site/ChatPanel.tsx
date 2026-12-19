@@ -26,7 +26,7 @@ interface Turn {
 
 const SUGGESTIONS = [
   'What does he actually work on?',
-  'Is he any good at Rust?',
+  'What has he led?',
   'What is the most interesting thing he built?',
 ]
 
