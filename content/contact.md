@@ -7,10 +7,10 @@ order: 5
 # Contact
 
 - **Email** — `haseebelaahi@gmail.com`
-- **LinkedIn** — <https://www.linkedin.com/in/haseebelaahi/>
-- **GitHub** — <https://github.com/haseebelahi>
-- **dev.to** — <https://dev.to/haseebelaahi>
-- **Blog** — <https://blog.haseebelahi.dev/>
+- **LinkedIn** — [linkedin.com/in/haseebelaahi](https://www.linkedin.com/in/haseebelaahi/)
+- **GitHub** — [github.com/haseebelahi](https://github.com/haseebelahi)
+- **dev.to** — [dev.to/haseebelaahi](https://dev.to/haseebelaahi)
+- **Blog** — [blog.haseebelahi.dev](https://blog.haseebelahi.dev/)
 
 Email is the reliable one.
 

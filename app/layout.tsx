@@ -32,8 +32,6 @@ export const viewport: Viewport = {
   colorScheme: 'dark light',
   width: 'device-width',
   initialScale: 1,
-  // The terminal manages its own layout; zooming the shell breaks the grid.
-  maximumScale: 1,
 }
 
 /**
