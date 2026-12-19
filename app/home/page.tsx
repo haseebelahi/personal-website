@@ -50,7 +50,7 @@ export default function Home() {
   return (
     <SiteShell nav={nav}>
       <div className={styles.page}>
-        <section className={styles.hero}>
+        <section className={styles.hero} data-terminal-hint-hero>
           <h1 className={styles.name}>Haseeb Elahi</h1>
           <p className={styles.role}>
             {text(identity.role) ?? 'Engineer'}
