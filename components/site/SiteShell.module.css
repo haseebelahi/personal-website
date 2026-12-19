@@ -2,25 +2,38 @@
    the terminal is dense on purpose; a document should breathe. */
 
 .root {
+  --shell-gutter: clamp(16px, 4vw, 40px);
+
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
   background: var(--bg);
 }
 
+/* Background and border run full-bleed; the contents sit in a centred band so
+   logo/nav and the buttons stay together on wide screens. */
 .header {
   position: sticky;
   top: 0;
   z-index: 20;
   display: flex;
   flex: none;
-  gap: 3ch;
   align-items: center;
-  padding: 0 clamp(16px, 4vw, 40px);
   height: 56px;
   background: color-mix(in srgb, var(--bg) 88%, transparent);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border);
+}
+
+.headerInner {
+  display: flex;
+  gap: 3ch;
+  align-items: center;
+  width: 100%;
+  max-width: calc(75rem + 2 * var(--shell-gutter));
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 var(--shell-gutter);
 }
 
 .brand {
@@ -141,17 +154,24 @@
 }
 
 .footer {
-  display: flex;
   flex: none;
+  padding: 24px 0 40px;
+  margin-top: 40px;
+  border-top: 1px solid var(--border);
+}
+
+.footerInner {
+  display: flex;
   flex-wrap: wrap;
   gap: 2ch;
   align-items: center;
   justify-content: space-between;
-  padding: 24px clamp(16px, 4vw, 40px) 40px;
-  margin-top: 40px;
+  width: 100%;
+  max-width: calc(75rem + 2 * var(--shell-gutter));
+  margin: 0 auto;
+  padding: 0 var(--shell-gutter);
   color: var(--fg-dim);
   font-size: var(--fs-sm);
-  border-top: 1px solid var(--border);
 }
 
 .footerLink {
@@ -167,7 +187,7 @@
 }
 
 @media (max-width: 700px) {
-  .header {
+  .headerInner {
     gap: 1.5ch;
     padding: 0 14px;
   }

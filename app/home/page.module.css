@@ -1,10 +1,14 @@
 .page {
+  --gutter: clamp(16px, 4vw, 40px);
+
   display: flex;
   flex-direction: column;
   gap: clamp(48px, 8vw, 88px);
-  max-width: 78ch;
+  width: 100%;
+  /* ~960px of content on desktop; the gutters sit outside that measure. */
+  max-width: calc(60rem + 2 * var(--gutter));
   margin: 0 auto;
-  padding: clamp(40px, 8vw, 80px) clamp(16px, 4vw, 40px) 0;
+  padding: clamp(40px, 8vw, 80px) var(--gutter) 0;
 }
 
 /* --- Hero ---------------------------------------------------------------- */
@@ -49,7 +53,7 @@
 /* Prose is the one place the plain site leaves monospace: long sentences are
    easier to read in a text face. Everything structural stays mono. */
 .pitch {
-  max-width: 32em;
+  max-width: 38em;
   margin-top: 2px;
   color: var(--fg-dim);
   font-family: var(--sans);
@@ -145,19 +149,19 @@
 
 /* --- Project cards ------------------------------------------------------- */
 
-/* Three projects: the first is featured across the row, the other two sit
-   side by side — no orphan in a two-column grid. */
+/* Equal cards: three across on desktop, two on medium, one on phones. */
 .cards {
   display: grid;
-  gap: 12px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .card {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 18px;
+  height: 100%;
+  padding: 20px;
   background: var(--bg-raised);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -169,26 +173,13 @@
   background: var(--bg-overlay);
 }
 
-.card:first-child {
-  grid-column: 1 / -1;
-  padding: 22px 24px;
-}
-
-.card:first-child .cardTitle {
-  font-size: 1.1rem;
-}
-
-.card:first-child .cardBody {
-  max-width: 54ch;
-  font-size: 1rem;
-}
-
 .cardTitle {
   color: var(--fg);
   font-weight: 700;
 }
 
 .cardBody {
+  margin-bottom: 6px;
   color: var(--fg-dim);
   font-family: var(--sans);
   font-size: 0.9375rem;
@@ -223,8 +214,8 @@
 
 .timeline .role {
   display: grid;
-  gap: 4px 3ch;
-  grid-template-columns: 18ch 1fr;
+  gap: 4px 4ch;
+  grid-template-columns: 18ch minmax(0, 1fr);
   color: var(--accent);
 }
 
@@ -256,6 +247,7 @@
 }
 
 .roleDescription {
+  max-width: 60ch;
   color: var(--fg-dim);
   font-family: var(--sans);
   font-size: 0.9375rem;
@@ -274,12 +266,19 @@
   }
 }
 
+/* Below ~980px viewport (≈900px container) two cards per row. */
+@media (max-width: 980px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 640px) {
   .cards {
     grid-template-columns: 1fr;
   }
 
-  .card:first-child {
+  .card {
     padding: 18px;
   }
 
