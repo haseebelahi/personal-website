@@ -9,7 +9,7 @@ import { streamChat, type ChatWireMessage } from '@/lib/ai/client'
 import { trackChatStart, trackCommand } from '@/lib/analytics'
 import { BOOT_DURATION, BOOT_SEQUENCE, DEEP_LINK_BANNER } from '@/lib/shell/boot'
 import { deriveWelcome } from '@/lib/shell/welcome'
-import { AGENTS } from '@/lib/shell/commands/ai'
+import { AGENTS, AGENT_EXAMPLES } from '@/lib/shell/commands/ai'
 import { createRegistry } from '@/lib/shell/commands/index'
 import { completePaths } from '@/lib/shell/commands/fs'
 import type { OutputNode, Span } from '@/lib/shell/output'
@@ -187,6 +187,21 @@ export function Terminal({ root }: { root: VDir }) {
         conversationToken.current = undefined
         setAgent(next)
         trackChatStart(next)
+        setEntries((previous) => [
+          ...previous,
+          {
+            id: nextId.current++,
+            kind: 'log' as const,
+            output: [
+              {
+                kind: 'agent' as const,
+                agent: next,
+                blurb: AGENTS[next].blurb,
+                examples: AGENT_EXAMPLES[next],
+              },
+            ],
+          },
+        ])
         if (question) void sendChatRef.current?.(question, next)
       },
     }),
@@ -436,6 +451,20 @@ export function Terminal({ root }: { root: VDir }) {
     },
     [dismissAsk, effects, focusInput, pendingAsk],
   )
+
+  // Esc leaves chat mode from anywhere on the page (e.g. after clicking an
+  // example question), unless a window is open and handling Esc itself.
+  useEffect(() => {
+    if (!agent) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return
+      if (appRef.current) return
+      event.preventDefault()
+      exitChat()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [agent, exitChat])
 
   const EXIT_WORDS = ['exit', 'quit', ':q']
 
@@ -979,39 +1008,77 @@ export function Terminal({ root }: { root: VDir }) {
               </div>
             ))}
 
-            <div className={styles.inputRow}>
-              {agent ? <ChatPrompt agent={agent} /> : <Prompt cwd={cwd} />}
-              <div className={styles.inputWrap}>
-                {/* Mirrors the input to position a block caret exactly, even
-                    across wrapped lines, without measuring anything. */}
-                <div className={styles.mirror} aria-hidden>
-                  {value.slice(0, caret)}
-                  <span className={`${styles.caret} ${busy ? styles.caretBusy : ''}`} />
-                  {value.slice(caret)}
+            {agent ? (
+              <div className={styles.chatBox}>
+                <div className={styles.chatLabel}>
+                  <span className={styles.agent}>
+                    {AGENTS[agent].sigil} {agent}
+                  </span>
                 </div>
-                <textarea
-                  ref={inputRef}
-                  className={styles.input}
-                  value={value}
-                  rows={1}
-                  spellCheck={false}
-                  autoCapitalize="off"
-                  autoCorrect="off"
-                  autoComplete="off"
-                  aria-label="Command input"
-                  onChange={(event) => {
-                    lastListed.current = null
-                    setValue(event.target.value)
-                    setCaret(event.target.selectionStart ?? 0)
-                    setHistoryIndex(null)
-                  }}
-                  onKeyDown={onKeyDown}
-                  onKeyUp={syncCaret}
-                  onClick={syncCaret}
-                  onSelect={syncCaret}
-                />
+                <div className={styles.inputWrap}>
+                  {/* Mirrors the input to position a block caret exactly, even
+                      across wrapped lines, without measuring anything. */}
+                  <div className={styles.mirror} aria-hidden>
+                    {value.slice(0, caret)}
+                    <span className={`${styles.caret} ${busy ? styles.caretBusy : ''}`} />
+                    {value.slice(caret)}
+                  </div>
+                  <textarea
+                    ref={inputRef}
+                    className={styles.input}
+                    value={value}
+                    rows={1}
+                    spellCheck={false}
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    autoComplete="off"
+                    aria-label={`Ask ${agent} a question`}
+                    onChange={(event) => {
+                      lastListed.current = null
+                      setValue(event.target.value)
+                      setCaret(event.target.selectionStart ?? 0)
+                      setHistoryIndex(null)
+                    }}
+                    onKeyDown={onKeyDown}
+                    onKeyUp={syncCaret}
+                    onClick={syncCaret}
+                    onSelect={syncCaret}
+                  />
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className={styles.inputRow}>
+                <Prompt cwd={cwd} />
+                <div className={styles.inputWrap}>
+                  <div className={styles.mirror} aria-hidden>
+                    {value.slice(0, caret)}
+                    <span className={`${styles.caret} ${busy ? styles.caretBusy : ''}`} />
+                    {value.slice(caret)}
+                  </div>
+                  <textarea
+                    ref={inputRef}
+                    className={styles.input}
+                    value={value}
+                    rows={1}
+                    spellCheck={false}
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    autoComplete="off"
+                    aria-label="Command input"
+                    onChange={(event) => {
+                      lastListed.current = null
+                      setValue(event.target.value)
+                      setCaret(event.target.selectionStart ?? 0)
+                      setHistoryIndex(null)
+                    }}
+                    onKeyDown={onKeyDown}
+                    onKeyUp={syncCaret}
+                    onClick={syncCaret}
+                    onSelect={syncCaret}
+                  />
+                </div>
+              </div>
+            )}
           </div>
           </div>
 
@@ -1110,15 +1177,6 @@ function AskPrompt({
         ) : null}
       </div>
     </div>
-  )
-}
-
-function ChatPrompt({ agent }: { agent: AgentName }) {
-  return (
-    <span className={styles.prompt} aria-hidden>
-      <span className={styles.agent}>{AGENTS[agent].label.toLowerCase()}</span>
-      <span className={styles.sigil}>&gt;</span>
-    </span>
   )
 }
 

@@ -1,5 +1,6 @@
 'use client'
 
+import { AGENTS } from '@/lib/shell/commands/ai'
 import type { OutputNode } from '@/lib/shell/output'
 
 import { useTerminalActions } from './actions'
@@ -62,6 +63,37 @@ function Art({ node }: { node: Extract<OutputNode, { kind: 'art' }> }) {
   )
 }
 
+function AgentWelcome({ node }: { node: Extract<OutputNode, { kind: 'agent' }> }) {
+  const actions = useTerminalActions()
+  const chrome = AGENTS[node.agent]
+  return (
+    <div className={styles.agentBox} role="group" aria-label={`${chrome.label} mode`}>
+      <div className={styles.agentHeader}>
+        <span className={styles.agentSigil} aria-hidden>
+          {chrome.sigil}
+        </span>
+        <span className={styles.agentName}>{chrome.label}</span>
+        <span className={styles.agentBlurb}> — {node.blurb}.</span>
+      </div>
+      <p className={styles.agentHint}>
+        It can read files here and open them for you. Click a question, or type your own below.
+      </p>
+      <div className={styles.agentExamples}>
+        {node.examples.map((question) => (
+          <button
+            key={question}
+            type="button"
+            className={styles.agentExample}
+            onClick={() => actions.run(question)}
+          >
+            {question}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export function OutputNodeView({ node }: { node: OutputNode }) {
   switch (node.kind) {
     case 'lines':
@@ -76,6 +108,8 @@ export function OutputNodeView({ node }: { node: OutputNode }) {
       return <Split node={node} />
     case 'notice':
       return <Notice node={node} />
+    case 'agent':
+      return <AgentWelcome node={node} />
   }
 }
 

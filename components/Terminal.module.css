@@ -176,6 +176,29 @@
   align-items: flex-start;
 }
 
+/* In chat mode the prompt is unmistakably a different place: a bordered
+   composer box with its own label, versus the bare shell prompt. */
+.chatBox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+  padding: 0.5em 0.85em 0.6em;
+  background: var(--bg-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+}
+
+.chatLabel {
+  color: var(--fg-faint);
+  font-size: var(--fs-sm);
+  line-height: 1.3;
+  user-select: none;
+}
+
+.chatLabel .agent {
+  font-weight: 700;
+}
+
 .inputWrap {
   position: relative;
   flex: 1;

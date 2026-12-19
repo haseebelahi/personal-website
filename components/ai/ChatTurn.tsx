@@ -20,7 +20,7 @@ export function ChatQuestion({ text }: { text: string }) {
 }
 
 function toolLabel(trace: ToolTrace): string {
-  return trace.path ? `${trace.name}(${trace.path})` : trace.name
+  return trace.path ? `${trace.name} ${trace.path}` : trace.name
 }
 
 export function ChatReply({
@@ -44,8 +44,8 @@ export function ChatReply({
         <div className={styles.tools}>
           {tools.map((trace, index) => (
             <div key={index} className={styles.tool}>
-              <span className={styles.toolArrow} aria-hidden>
-                ↳
+              <span className={styles.toolMark} aria-hidden>
+                ⏺
               </span>
               {toolLabel(trace)}
             </div>

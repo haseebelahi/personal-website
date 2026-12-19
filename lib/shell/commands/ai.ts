@@ -7,8 +7,7 @@
  */
 
 import { parseFlags } from '../flags.ts'
-import { ok, span } from '../output.ts'
-import type { Span } from '../output.ts'
+import { ok } from '../output.ts'
 import type { AgentName, Command, CommandContext } from '../registry.ts'
 
 interface AgentChrome {
@@ -21,7 +20,7 @@ export const AGENTS: Record<AgentName, AgentChrome> = {
   claude: {
     sigil: '✦',
     label: 'Claude',
-    blurb: 'briefed on Haseeb’s résumé, projects, and writing',
+    blurb: 'briefed on Haseeb’s résumé, projects and writing',
   },
   codex: {
     sigil: '◆',
@@ -30,24 +29,18 @@ export const AGENTS: Record<AgentName, AgentChrome> = {
   },
 }
 
-function banner(agent: AgentName): Span[][] {
-  const chrome = AGENTS[agent]
-  return [
-    [
-      { text: `${chrome.sigil} ${chrome.label}`, tone: 'accent', bold: true },
-      span(`  —  ${chrome.blurb}.`, 'dim'),
-    ],
-    [
-      span('  It can read the files here and open them on your screen. ', 'faint'),
-    ],
-    [
-      span('  ', 'faint'),
-      { text: 'exit', tone: 'accent', run: 'exit' },
-      span(' or ', 'faint'),
-      span('^C', 'accent'),
-      span(' to leave.', 'faint'),
-    ],
-  ]
+/** Clickable starter questions shown in the assistant start screen. */
+export const AGENT_EXAMPLES: Record<AgentName, string[]> = {
+  claude: [
+    'What does Haseeb do at Manifest Global?',
+    'Open his most interesting project',
+    'How do I get in touch?',
+  ],
+  codex: [
+    'What does Haseeb do at Manifest Global?',
+    'Open his most interesting project',
+    'How do I get in touch?',
+  ],
 }
 
 function makeAgentCommand(agent: AgentName): Command {
@@ -61,10 +54,11 @@ function makeAgentCommand(agent: AgentName): Command {
       `filesystem — if it does not know something, it will say so.`,
     run(ctx: CommandContext) {
       // `claude what is codegraph` asks straight away; a bare `claude` just
-      // opens the prompt.
+      // opens the prompt. The start screen itself is emitted by startChat so
+      // every route into chat mode gets the same welcome box.
       const question = parseFlags(ctx.argv).positional.join(' ').trim()
       ctx.effects.startChat(agent, question || undefined)
-      return ok({ kind: 'lines', lines: banner(agent) })
+      return ok()
     },
   }
 }
