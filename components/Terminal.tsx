@@ -14,6 +14,7 @@ import { completePaths } from '@/lib/shell/commands/fs'
 import type { OutputNode, Span } from '@/lib/shell/output'
 import type { AgentName, ShellEffects, WindowRequest } from '@/lib/shell/registry'
 import { THEMES, useTheme, writeTheme } from '@/lib/theme'
+import { looksLikeQuestion } from '@/lib/shell/question'
 import { runLine } from '@/lib/shell/run'
 import { writeMode } from '@/lib/mode'
 import { lookup } from '@/lib/vfs/resolve'
@@ -37,6 +38,7 @@ import styles from './Terminal.module.css'
 type Entry =
   | { id: number; kind: 'command'; cwd: string; input: string; output: OutputNode[] }
   | { id: number; kind: 'log'; output: OutputNode[] }
+  | { id: number; kind: 'ask'; text: string; resolved?: 'yes' | 'no' }
   | { id: number; kind: 'chat-user'; text: string }
   | {
       id: number
@@ -83,6 +85,8 @@ export function Terminal({ root }: { root: VDir }) {
   const appRef = useRef<WindowRequest | null>(null)
   /** Non-null while the prompt belongs to an assistant instead of the shell. */
   const [agent, setAgent] = useState<AgentName | null>(null)
+  /** A sentence the visitor typed that looks like a question for Claude. */
+  const [pendingAsk, setPendingAsk] = useState<{ id: number; text: string } | null>(null)
 
   const router = useRouter()
   const inputRef = useRef<HTMLTextAreaElement>(null)
@@ -367,6 +371,37 @@ export function Terminal({ root }: { root: VDir }) {
     setAgent(null)
   }, [])
 
+  const dismissAsk = useCallback(
+    (mark?: 'yes' | 'no') => {
+      if (pendingAsk) {
+        setEntries((previous) =>
+          previous.map((entry) =>
+            entry.id === pendingAsk.id && entry.kind === 'ask'
+              ? { ...entry, resolved: mark ?? 'no' }
+              : entry,
+          ),
+        )
+      }
+      setPendingAsk(null)
+      setValue('')
+      setCaret(0)
+    },
+    [pendingAsk],
+  )
+
+  const resolveAsk = useCallback(
+    (accept: boolean) => {
+      if (!pendingAsk) return
+      const { text } = pendingAsk
+      dismissAsk(accept ? 'yes' : 'no')
+      if (accept) {
+        focusInput()
+        effects.startChat('claude', text)
+      }
+    },
+    [dismissAsk, effects, focusInput, pendingAsk],
+  )
+
   const EXIT_WORDS = ['exit', 'quit', ':q']
 
   /**
@@ -378,6 +413,40 @@ export function Terminal({ root }: { root: VDir }) {
     (text: string) => {
       if (busy) return
       if (!agent) {
+        if (pendingAsk) {
+          const answer = text.trim().toLowerCase()
+          if (answer === '' || answer === 'y' || answer === 'yes') {
+            resolveAsk(true)
+            return
+          }
+          if (answer === 'n' || answer === 'no') {
+            resolveAsk(false)
+            return
+          }
+          // They typed something else: treat it as a fresh command.
+          dismissAsk(undefined)
+        }
+        if (
+          looksLikeQuestion(text, (name) => Boolean(registry.get(name)))
+        ) {
+          const id = nextId.current++
+          const question = text.trim()
+          trackCommand(question, false)
+          setEntries((previous) => [
+            ...previous,
+            { id, kind: 'ask' as const, text: question },
+          ])
+          setPendingAsk({ id, text: question })
+          if (history.current[history.current.length - 1] !== question) {
+            history.current = [...history.current, question]
+          }
+          setValue('')
+          setCaret(0)
+          setHistoryIndex(null)
+          draft.current = ''
+          lastListed.current = null
+          return
+        }
         submit(text)
         return
       }
@@ -400,7 +469,7 @@ export function Terminal({ root }: { root: VDir }) {
     },
     // EXIT_WORDS is a module-level constant in spirit; it is stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [agent, busy, leaveChat, sendChat, submit],
+    [agent, busy, dismissAsk, leaveChat, pendingAsk, registry, resolveAsk, sendChat, submit],
   )
 
   useEffect(() => {
@@ -604,6 +673,34 @@ export function Terminal({ root }: { root: VDir }) {
         return
       }
 
+      if (event.key === 'Escape') {
+        if (agent) {
+          event.preventDefault()
+          leaveChat()
+          setEntries((previous) => [
+            ...previous,
+            {
+              id: nextId.current++,
+              kind: 'log' as const,
+              output: [
+                {
+                  kind: 'lines',
+                  lines: [[{ text: '← back to zsh', tone: 'faint' }]],
+                },
+              ],
+            },
+          ])
+          setValue('')
+          setCaret(0)
+          return
+        }
+        if (pendingAsk) {
+          event.preventDefault()
+          resolveAsk(false)
+          return
+        }
+      }
+
       if (event.key === 'Tab') {
         // Tab is how keyboard-only visitors move between controls, so it can
         // only be stolen when there is actually something to complete.
@@ -693,7 +790,7 @@ export function Terminal({ root }: { root: VDir }) {
           break
       }
     },
-    [agent, complete, cwd, leaveChat, submitLine, value, walkHistory],
+    [agent, complete, cwd, leaveChat, pendingAsk, resolveAsk, submitLine, value, walkHistory],
   )
 
   // Clicking anywhere in the terminal focuses the prompt, unless the visitor
@@ -787,6 +884,15 @@ export function Terminal({ root }: { root: VDir }) {
                   </>
                 ) : null}
                 {entry.kind === 'log' ? <OutputView nodes={entry.output} /> : null}
+                {entry.kind === 'ask' ? (
+                  <AskPrompt
+                    text={entry.text}
+                    active={pendingAsk?.id === entry.id}
+                    resolved={entry.resolved}
+                    onYes={() => resolveAsk(true)}
+                    onNo={() => resolveAsk(false)}
+                  />
+                ) : null}
                 {entry.kind === 'chat-user' ? <ChatQuestion text={entry.text} /> : null}
                 {entry.kind === 'chat-reply' ? (
                   <ChatReply
@@ -869,6 +975,53 @@ export function Terminal({ root }: { root: VDir }) {
         />
       ) : null}
     </TerminalActionsContext.Provider>
+  )
+}
+
+function AskPrompt({
+  text,
+  active,
+  resolved,
+  onYes,
+  onNo,
+}: {
+  text: string
+  active: boolean
+  resolved?: 'yes' | 'no'
+  onYes: () => void
+  onNo: () => void
+}) {
+  return (
+    <div className={styles.ask}>
+      <div className={styles.askEcho}>
+        <span className={styles.askSigil} aria-hidden>
+          ?
+        </span>
+        <span className={styles.askText}>{text}</span>
+      </div>
+      <div className={styles.askLine}>
+        <span className={styles.askMessage}>
+          that looks like a question for claude — ask it?{' '}
+          {active ? (
+            <span className={styles.askKeys}>[Y/n]</span>
+          ) : (
+            <span className={styles.askResolved}>
+              {resolved === 'yes' ? '→ asked claude' : '— dismissed'}
+            </span>
+          )}
+        </span>
+        {active ? (
+          <span className={styles.askButtons}>
+            <button type="button" className={styles.askButton} onClick={onYes}>
+              Y · ask claude
+            </button>
+            <button type="button" className={styles.askButton} onClick={onNo}>
+              n · keep typing
+            </button>
+          </span>
+        ) : null}
+      </div>
+    </div>
   )
 }
 

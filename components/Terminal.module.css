@@ -283,3 +283,67 @@
     display: none;
   }
 }
+
+/* --- Ask-claude prompt --------------------------------------------------- */
+
+.ask {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+}
+
+.askEcho {
+  display: flex;
+  gap: 1ch;
+  align-items: baseline;
+}
+
+.askSigil {
+  flex: none;
+  color: var(--accent);
+  font-weight: 700;
+  user-select: none;
+}
+
+.askText {
+  color: var(--fg);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.askLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 1.5ch;
+  align-items: center;
+  color: var(--fg-dim);
+}
+
+.askKeys {
+  color: var(--accent);
+}
+
+.askResolved {
+  color: var(--fg-faint);
+}
+
+.askButtons {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.askButton {
+  padding: 2px 10px;
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.askButton:hover,
+.askButton:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent-line);
+}
