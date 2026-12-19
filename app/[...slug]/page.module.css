@@ -122,6 +122,16 @@
   text-wrap: pretty;
 }
 
+/* The shared Markdown list gutter is measured in mono `ch`, which turns into
+   a wide gap once the item text is sans. Tighten it to the prose face. */
+.page > div li {
+  gap: 0.45em;
+}
+
+.page > div li > :first-child {
+  min-width: 0.9em;
+}
+
 /* URLs and long identifiers wrap instead of widening the page on phones. */
 .page > div p,
 .page > div li,

@@ -153,6 +153,14 @@
   text-wrap: pretty;
 }
 
+.answer > div li {
+  gap: 0.45em;
+}
+
+.answer > div li > :first-child {
+  min-width: 0.9em;
+}
+
 .answer > div p,
 .answer > div li,
 .answer > div a {
