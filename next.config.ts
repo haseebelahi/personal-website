@@ -31,6 +31,13 @@ const CSP = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Dev only: hosts other than localhost (a phone on the LAN or Tailscale)
+  // are blocked from dev assets, so the page renders but never hydrates.
+  // Comma-separated in ALLOWED_DEV_ORIGINS; ignored by `next build`.
+  allowedDevOrigins: (process.env.ALLOWED_DEV_ORIGINS ?? '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean),
   turbopack: {
     // Pin the workspace root. Without this, Turbopack walks up past the repo
     // and picks up an unrelated lockfile in the home directory.
