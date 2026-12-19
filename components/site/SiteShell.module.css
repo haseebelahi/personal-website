@@ -130,8 +130,14 @@
   font-weight: 400;
 }
 
+.terminalAnchor {
+  position: relative;
+  display: inline-flex;
+}
+
 /* Quiet but always present — the way out is never hidden, and never shouts. */
 .terminalSwitch {
+  position: relative;
   display: inline-flex;
   gap: 1ch;
   align-items: center;
@@ -141,6 +147,19 @@
   border: 1px solid var(--border);
   border-radius: 999px;
   white-space: nowrap;
+}
+
+/* Nudge: stays until the visitor has opened the terminal at least once. */
+.terminalDot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--bg);
+  pointer-events: none;
 }
 
 .terminalSwitch:hover {
