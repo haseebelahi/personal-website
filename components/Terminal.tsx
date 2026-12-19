@@ -78,8 +78,14 @@ const WELCOME_STEPS: { label: string; command: string; href?: string }[] = [
   { label: 'help', command: 'help' },
 ]
 
-/** Shown only on narrow screens, where typing commands is unrealistic. */
-const MOBILE_CHIPS = ['ls', 'resume', 'claude', 'ls projects', 'help']
+/** Persistent shell-mode hint bar chips. */
+const HINT_CHIPS: { label: string; command: string }[] = [
+  { label: 'about', command: 'about' },
+  { label: 'projects', command: 'projects' },
+  { label: 'resume', command: 'resume' },
+  { label: '✦ ask claude', command: 'claude' },
+  { label: 'help', command: 'help' },
+]
 
 export function Terminal({ root }: { root: VDir }) {
   const [entries, setEntries] = useState<Entry[]>([])
@@ -385,6 +391,21 @@ export function Terminal({ root }: { root: VDir }) {
     setAgent(null)
   }, [])
 
+  /** Leaves chat mode and prints the shell's "back to zsh" note. */
+  const exitChat = useCallback(() => {
+    leaveChat()
+    setValue('')
+    setCaret(0)
+    setEntries((previous) => [
+      ...previous,
+      {
+        id: nextId.current++,
+        kind: 'log' as const,
+        output: [{ kind: 'lines', lines: [[{ text: '← back to zsh', tone: 'faint' }]] }],
+      },
+    ])
+  }, [leaveChat])
+
   const dismissAsk = useCallback(
     (mark?: 'yes' | 'no') => {
       if (pendingAsk) {
@@ -473,9 +494,7 @@ export function Terminal({ root }: { root: VDir }) {
           ...previous,
           { id: nextId.current++, kind: 'chat-user' as const, text: question },
         ])
-        setValue('')
-        setCaret(0)
-        leaveChat()
+        exitChat()
         return
       }
 
@@ -483,7 +502,7 @@ export function Terminal({ root }: { root: VDir }) {
     },
     // EXIT_WORDS is a module-level constant in spirit; it is stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [agent, busy, dismissAsk, leaveChat, pendingAsk, registry, resolveAsk, sendChat, submit],
+    [agent, busy, dismissAsk, exitChat, pendingAsk, registry, resolveAsk, sendChat, submit],
   )
 
   useEffect(() => {
@@ -675,22 +694,7 @@ export function Terminal({ root }: { root: VDir }) {
       if (event.key === 'Escape') {
         if (agent) {
           event.preventDefault()
-          leaveChat()
-          setEntries((previous) => [
-            ...previous,
-            {
-              id: nextId.current++,
-              kind: 'log' as const,
-              output: [
-                {
-                  kind: 'lines',
-                  lines: [[{ text: '← back to zsh', tone: 'faint' }]],
-                },
-              ],
-            },
-          ])
-          setValue('')
-          setCaret(0)
+          exitChat()
           return
         }
         if (pendingAsk) {
@@ -730,9 +734,7 @@ export function Terminal({ root }: { root: VDir }) {
           event.preventDefault()
           if (agent) {
             // In a chat, ^C abandons the conversation, as it would a program.
-            leaveChat()
-            setValue('')
-            setCaret(0)
+            exitChat()
             return
           }
           // Otherwise abandon the line, leaving it visible with a `^C` marker.
@@ -789,7 +791,7 @@ export function Terminal({ root }: { root: VDir }) {
           break
       }
     },
-    [agent, complete, cwd, leaveChat, pendingAsk, resolveAsk, submitLine, value, walkHistory],
+    [agent, complete, cwd, exitChat, pendingAsk, resolveAsk, submitLine, value, walkHistory],
   )
 
   // Clicking anywhere in the terminal focuses the prompt, unless the visitor
@@ -977,23 +979,6 @@ export function Terminal({ root }: { root: VDir }) {
               </div>
             ))}
 
-            {/* Tap targets for visitors with no physical keyboard. Hidden on
-                wider viewports, where typing is the point. */}
-            {!agent ? (
-              <div className={styles.chips}>
-                {MOBILE_CHIPS.map((command) => (
-                  <button
-                    key={command}
-                    type="button"
-                    className={styles.chip}
-                    onClick={() => submitLine(command)}
-                  >
-                    {command}
-                  </button>
-                ))}
-              </div>
-            ) : null}
-
             <div className={styles.inputRow}>
               {agent ? <ChatPrompt agent={agent} /> : <Prompt cwd={cwd} />}
               <div className={styles.inputWrap}>
@@ -1033,6 +1018,38 @@ export function Terminal({ root }: { root: VDir }) {
           {openFile && app?.app === 'nano' ? (
             <NanoPane key={openFile.path} file={openFile} onClose={closeApp} />
           ) : null}
+        </div>
+
+        <div className={styles.hintbar}>
+          {agent ? (
+            <>
+              <span className={styles.hintStatus}>
+                <span className={styles.hintAgent}>
+                  {AGENTS[agent].sigil} {agent}
+                </span>{' '}
+                — ask about Haseeb · esc / exit to leave
+              </span>
+              <button type="button" className={styles.hintExit} onClick={exitChat}>
+                exit
+              </button>
+            </>
+          ) : (
+            <>
+              <span className={styles.hintChips}>
+                {HINT_CHIPS.map((chip) => (
+                  <button
+                    key={chip.command}
+                    type="button"
+                    className={styles.hintChip}
+                    onClick={() => submitLine(chip.command)}
+                  >
+                    {chip.label}
+                  </button>
+                ))}
+              </span>
+              <span className={styles.hintKeys}>Tab completes · ↑↓ history</span>
+            </>
+          )}
         </div>
       </div>
 

@@ -2,16 +2,43 @@
 
 import type { OutputNode } from '@/lib/shell/output'
 
+import { useTerminalActions } from './actions'
 import { Lines } from './Lines'
 import { Listing } from './Listing'
 import { Markdown } from './Markdown'
 import styles from './output.module.css'
 
+function Hint({ text }: { text: string }) {
+  const actions = useTerminalActions()
+  const parts = text.split(/(`[^`]+`)/g)
+  return (
+    <span className={styles.hint}>
+      {parts.map((part, index) => {
+        if (part.length > 2 && part.startsWith('`') && part.endsWith('`')) {
+          const command = part.slice(1, -1)
+          return (
+            <button
+              key={index}
+              type="button"
+              className={styles.runnable}
+              onClick={() => actions.run(command)}
+              title={`run \`${command}\``}
+            >
+              {command}
+            </button>
+          )
+        }
+        return <span key={index}>{part}</span>
+      })}
+    </span>
+  )
+}
+
 function Notice({ node }: { node: Extract<OutputNode, { kind: 'notice' }> }) {
   return (
     <div className={styles.notice}>
       <span className={styles[`tone-${node.tone}`]}>{node.text}</span>
-      {node.hint ? <span className={styles.hint}>{node.hint}</span> : null}
+      {node.hint ? <Hint text={node.hint} /> : null}
     </div>
   )
 }

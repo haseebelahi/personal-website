@@ -170,10 +170,6 @@
 
 /* --- Input --------------------------------------------------------------- */
 
-.chips {
-  display: none;
-}
-
 .inputRow {
   display: flex;
   gap: 1ch;
@@ -248,26 +244,85 @@
   outline: none;
 }
 
+/* --- Persistent hint bar ------------------------------------------------- */
+
+.hintbar {
+  display: flex;
+  flex: none;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 34px;
+  padding: 4px 12px;
+  background: var(--bg-raised);
+  border-top: 1px solid var(--border);
+}
+
+.hintChips {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.hintChips::-webkit-scrollbar {
+  display: none;
+}
+
+.hintChip,
+.hintExit {
+  flex: none;
+  padding: 2px 9px;
+  color: var(--fg-dim);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  background: var(--bg-overlay);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  transition:
+    color 120ms ease,
+    border-color 120ms ease;
+}
+
+.hintChip:hover,
+.hintChip:focus-visible,
+.hintExit:hover,
+.hintExit:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent-line);
+}
+
+.hintStatus {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg-dim);
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hintAgent {
+  color: var(--accent);
+}
+
+.hintKeys {
+  flex: none;
+  color: var(--fg-faint);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .hintKeys {
+    display: none;
+  }
+}
+
 @media (max-width: 700px) {
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 0.6em;
-  }
-
-  .chip {
-    padding: 5px 11px;
-    color: var(--fg-dim);
-    font-size: var(--fs-sm);
-    background: var(--bg-raised);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-  }
-
-  .chip:active {
-    color: var(--accent);
-    border-color: var(--accent-line);
+  .hintbar {
+    padding: 5px 10px;
   }
 
   .stream {
