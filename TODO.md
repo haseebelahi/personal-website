@@ -113,7 +113,12 @@ A11y & SEO
 - [ ] 10.1 Résumé PDF at `public/haseeb-elahi-cv.pdf` (keeps the existing public URL working); `resume --pdf` points to it
 - [ ] 10.2 Real README, SPEC synced to the code, remove boilerplate/stray files, wire bundle budget into `check`
 - [ ] 10.3 Haseeb: OpenRouter hard credit cap, Turnstile keys, Upstash via Vercel Marketplace
-- [ ] 10.4 GitHub (`haseebelahi/personal-website` — currently holds the old Netlify site; decide history), Vercel project, env vars, move haseebelahi.dev DNS from Netlify
+- [ ] 10.4 GitHub `haseebelahi/personal-website` (holds the old Netlify site at 86c7fc3). Decided: preserve old site in its own branch, force-push this repo to `main`. Order:
+  1. Push the old `main` (86c7fc3) to a `legacy-netlify-site` branch
+  2. In Netlify: stop auto-deploys or set its production branch to `legacy-netlify-site` (so the force-push doesn't rebuild the live site)
+  3. Force-push this repo to `main` (with lease on 86c7fc3)
+  4. Create the Vercel project from `main`, set env vars, verify on the `*.vercel.app` URL
+  5. Point haseebelahi.dev DNS at Vercel; then retire the Netlify site
 - [ ] 10.5 Post-deploy smoke: Lighthouse, chat, rate-limit trip, analytics events
 
 ## Deferred to v1.1
