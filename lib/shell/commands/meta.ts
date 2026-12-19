@@ -37,7 +37,6 @@ export const help: Command = {
       return ok({ kind: 'lines', lines })
     }
 
-    const width = Math.max(...ctx.registry.visible().map((command) => command.name.length))
     const lines: Span[][] = []
 
     const section = (title: string, names: string[], notes?: Record<string, string>) => {
@@ -45,13 +44,18 @@ export const help: Command = {
       if (present.length === 0) return
       if (lines.length > 0) lines.push([])
       lines.push([{ text: title, tone: 'accent', bold: true }])
+      // One button column width per section, so the section reads as a table
+      // rather than a ragged list.
+      const width = Math.max(...present.map((name) => name.length))
       for (const name of present) {
         const command = ctx.registry.get(name)!
         lines.push([
           span('  '),
           // Non-breaking spaces keep the column width inside the button,
           // where ordinary trailing spaces would collapse.
-          { text: name.padEnd(width + 2, '\u00a0'), run: name },
+          { text: name.padEnd(width, '\u00a0'), run: name },
+          // A real 2ch gap between the button column and its description.
+          span('  '),
           span(command.summary, 'dim'),
           ...(notes?.[name] ? [span(`  ${notes[name]}`, 'faint')] : []),
         ])

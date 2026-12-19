@@ -64,7 +64,7 @@ export default function Home() {
               <span className={styles.location}> · {text(identity.location)}</span>
             ) : null}
           </p>
-          <p className={styles.pitch}>{TAGLINE}</p>
+          <p className={styles.pitch}>{text(identity.tagline) ?? TAGLINE}</p>
 
           <div className={styles.heroActions}>
             <Link href="/about" className={styles.primary}>

@@ -43,6 +43,7 @@ export function deriveWelcome(root: VDir): Welcome {
     .join(' · ')
 
   const summary =
+    text(meta.tagline) ||
     text(meta.description) ||
     content
       .split('\n')
