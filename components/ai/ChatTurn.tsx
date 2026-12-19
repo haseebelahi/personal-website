@@ -39,7 +39,15 @@ export function ChatReply({
   const chrome = AGENTS[agent]
 
   return (
-    <div className={styles.reply}>
+    <div className={`${styles.reply} ${agent === 'codex' ? styles.agentCodex : styles.agentClaude}`}>
+      <div className={styles.replyHeader}>
+        <span className={styles.assistantBadge}>
+          <span className={styles.sigil} aria-hidden>
+            {chrome.sigil}
+          </span>
+          {chrome.label}
+        </span>
+      </div>
       {tools.length > 0 ? (
         <div className={styles.tools}>
           {tools.map((trace, index) => (
@@ -55,9 +63,6 @@ export function ChatReply({
 
       {text ? (
         <div className={styles.body}>
-          <span className={styles.sigil} aria-hidden>
-            {chrome.sigil}
-          </span>
           <div className={styles.markdown}>
             <Markdown source={text} />
           </div>
@@ -67,9 +72,6 @@ export function ChatReply({
       {/* Something has to move while the first token is in flight. */}
       {streaming && !text && !error ? (
         <div className={styles.thinking}>
-          <span className={styles.sigil} aria-hidden>
-            {chrome.sigil}
-          </span>
           <span className={styles.dots}>
             <i />
             <i />

@@ -195,13 +195,30 @@
 /* In chat mode the prompt is unmistakably a different place: a bordered
    composer box with its own label, versus the bare shell prompt. */
 .chatBox {
+  --agent-accent: var(--accent);
+  --agent-soft: var(--accent-soft);
+  --agent-line: var(--accent-line);
   display: flex;
   flex-direction: column;
   gap: 0.25em;
   padding: 0.5em 0.85em 0.6em;
   background: var(--bg-raised);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--agent-line);
   border-radius: var(--radius-lg);
+}
+
+/* `codex` keeps the site's violet tag palette so the two agents are
+   distinguishable at a glance in both dark and light themes. */
+.agentCodex {
+  --agent-accent: var(--tag-fg);
+  --agent-soft: var(--tag-bg);
+  --agent-line: var(--tag-fg);
+}
+
+.agentClaude {
+  --agent-accent: var(--accent);
+  --agent-soft: var(--accent-soft);
+  --agent-line: var(--accent-line);
 }
 
 .chatLabel {
@@ -211,8 +228,21 @@
   user-select: none;
 }
 
-.chatLabel .agent {
+.agentBadge {
+  display: inline-flex;
+  gap: 0.5ch;
+  align-items: baseline;
+  padding: 1px 9px;
+  color: var(--agent-accent);
+  font-size: var(--fs-sm);
   font-weight: 700;
+  background: var(--agent-soft);
+  border: 1px solid var(--agent-line);
+  border-radius: 999px;
+}
+
+.agentGlyph {
+  color: var(--agent-accent);
 }
 
 .inputWrap {
@@ -343,7 +373,8 @@
 }
 
 .hintAgent {
-  color: var(--accent);
+  color: var(--agent-accent, var(--accent));
+  font-weight: 700;
 }
 
 .hintKeys {
