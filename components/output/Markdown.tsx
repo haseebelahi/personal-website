@@ -157,7 +157,22 @@ function block(token: Token, key: string): ReactNode {
   }
 }
 
-export function Markdown({ source }: { source: string }) {
+export function Markdown({
+  source,
+  variant = 'terminal',
+}: {
+  source: string
+  /**
+   * `terminal` keeps the `#` markers and mono grid of shell output; `prose`
+   * is the reading view used by the editor's Preview tab.
+   */
+  variant?: 'terminal' | 'prose'
+}) {
   const tokens = marked.lexer(source)
-  return <div className={styles.root}>{tokens.map((token, index) => block(token, `b${index}`))}</div>
+  const className = variant === 'prose' ? `${styles.root} ${styles.prose}` : styles.root
+  return (
+    <div className={className}>
+      {tokens.map((token, index) => block(token, `b${index}`))}
+    </div>
+  )
 }

@@ -566,18 +566,21 @@
   border-color: var(--accent-line);
 }
 
-/* When an editor is docked to the right on a wide screen, shift the terminal
-   into the leftover space so the conversation column and the window sit side
-   by side instead of on top of each other. */
-@media (min-width: 1280px) {
-  .deskDocked {
-    justify-content: flex-start;
+/* Two-pane split: when the editor is docked and the viewport can fit
+   16px margins + 600px terminal + 16px gap + 560px editor (1208px), the
+   terminal and the editor share one row, centred as a pair with even outer
+   margins and matching top/bottom edges. The terminal may shrink below its
+   86-column measure and wrap; the editor takes the rest (min 560, max 900,
+   see Window.module.css). Below the breakpoint the editor becomes a centred
+   overlay and the frame stays as the normal single centred window. */
+@media (min-width: 1208px) {
+  .deskSplit {
+    gap: 16px;
   }
 
-  .deskDocked .frame {
-    margin-left: max(
-      0px,
-      calc((100vw - 32px - var(--term-width) - var(--dock-w) - 24px) / 2)
-    );
+  .deskSplit .frame {
+    width: auto;
+    flex: 0 1 var(--term-width);
+    min-width: 600px;
   }
 }

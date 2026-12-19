@@ -104,7 +104,7 @@ export default function MonacoEditor({
         getComputedStyle(document.body).fontFamily || 'ui-monospace, monospace',
       fontSize: 13,
       lineHeight: 21,
-      minimap: { enabled: true, renderCharacters: false, maxColumn: 60 },
+      minimap: { enabled: false },
       scrollBeyondLastLine: false,
       renderWhitespace: 'selection',
       smoothScrolling: true,
