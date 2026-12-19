@@ -45,9 +45,9 @@ understand the business as well as anyone else in the company.
 
 ## Elsewhere
 
-- GitHub — <https://github.com/haseebelahi>
-- LinkedIn — <https://www.linkedin.com/in/haseebelaahi/>
-- Writing — <https://dev.to/haseebelaahi>
+- GitHub — [github.com/haseebelahi](https://github.com/haseebelahi)
+- LinkedIn — [linkedin.com/in/haseebelaahi](https://www.linkedin.com/in/haseebelaahi/)
+- Writing — [dev.to/haseebelaahi](https://dev.to/haseebelaahi)
 - Email — `haseebelaahi@gmail.com`
 
 `ls experience` for the long version, `ls projects` for things I built for

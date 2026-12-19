@@ -1,4 +1,4 @@
-# haseeb.sh — Terminal Personal Site
+# haseebelahi.dev — Terminal Personal Site
 
 A personal website that presents as a shell. Visitors run commands (`ls`, `cat`,
 `code`, `claude`) to explore content. Decision record from the design session.
@@ -17,7 +17,7 @@ A personal website that presents as a shell. Visitors run commands (`ls`, `cat`,
 | 6 | **Shell depth** | Solid basics: history (↑/↓), tab-completion, `^C` `^L` `^A` `^E`, pipes to builtins, `&&`, quoted args, `--flags` | ~1 day; covers 99% of what visitors try. No env vars / redirection / job control. |
 | 7 | **Content source** | Markdown in `content/` — the directory tree **is** the virtual filesystem | Single source of truth for `ls`, `cat`, `code`, SSR pages, and the AI system prompt. Site updates = editing markdown. |
 | 8 | **AI persona** | Claude, briefed on Haseeb. Third person. | Honest framing, can say "ask him", can't put false words in your mouth, and the `claude` command name lands. |
-| 9 | **AI powers** | **Tool use** — the model can drive the terminal | The genuinely novel part. `read_file`, `list_dir`, `open_editor`, `print`. |
+| 9 | **AI powers** | **Tool use** — the model can drive the terminal | The genuinely novel part. `list_dir`, `read_file`, `open_editor` (server tools + one client action; no `print`). |
 | 10 | **SEO** | SSR page per content file (`/projects/codegraph`) + shareable command URLs (`/?c=cat+about.md`) | Crawlable, previewable, no-JS fallback, and links that boot into a demo. |
 | 11 | **Stack** | Next.js App Router on Vercel. Upstash-compatible Redis for rate limits when configured, in-memory otherwise. | Lowest friction for SSR + a secret-holding streaming route. |
 | 12 | **Theme** | Modern dark, Claude-Code-flavored: `#0d0d0e` bg, `#e8e6e3` fg, `#d97757` accent, JetBrains Mono | Reads as 2026, not nostalgia. Quietly signals the toolchain. |
@@ -34,30 +34,49 @@ A personal website that presents as a shell. Visitors run commands (`ls`, `cat`,
 ## 3. Architecture
 
 ```
-content/*.md ──build──> fs.json (tree + contents)
+content/*.md ──runtime──> content loader (memoised in production)
                           ├──> terminal VFS (ls, cat, tree, code, nano)
                           ├──> SSR routes /[...slug]  (SEO, no-JS fallback)
-                          └──> AI system prompt (concatenated, build-time)
+                          └──> AI system prompt (built per request)
 
 browser                          server
 ────────                         ──────
-Terminal (React)                 /api/chat  (Edge, streaming)
-  ├─ CommandRegistry               ├─ Turnstile verify (first msg)
-  ├─ RichOutput renderer           ├─ Vercel KV rate limit (per IP)
-  ├─ WindowManager                 ├─ Anthropic SDK, Haiku 4.5
-  │    ├─ MonacoWindow (`code`)    └─ tool loop → emits client actions
-  │    └─ NanoPane (`nano`)
-  └─ ChatSession (`claude`) ◄──── SSE: text deltas + tool actions
+Terminal (React)                 /api/chat  (Node runtime, NDJSON stream)
+  ├─ CommandRegistry               ├─ Turnstile verify → signed short-lived token
+  ├─ RichOutput renderer           ├─ Upstash REST rate limit (per IP)
+  ├─ WindowManager                 │    in-memory fallback when unset
+  │    ├─ MonacoWindow (`code`)    ├─ OpenRouter via fetch
+  │    └─ NanoPane (`nano`)        │    (OPENROUTER_MODEL, default openrouter/auto)
+  └─ ChatSession (`claude`) ◄──── └─ tool loop → emits client actions
+       │                              stream: NDJSON events
+       └─ shared client (lib/ai/client.ts), also used by the plain site
 ```
 
-**Tool-use safety model:** the loop runs server-side; tool *results* return to the
-browser as actions the terminal already knows how to execute (`open_editor`,
-`print`). The model cannot do anything the client can't already do. Safe by
-construction.
-
-**Abuse controls:** Cloudflare Turnstile before first message · ~15 msgs/IP/hour
-in KV · `max_tokens` 1024 · monthly spend alert on the Anthropic key · system
-prompt refuses off-topic requests.
+- **Content loader:** reads `content/` at runtime; memoised in production,
+  uncached in development so edits show up live. The same loader feeds sitemap
+  and `[...slug]`.
+- **AI route:** Node runtime, OpenRouter chat completions over `fetch`
+  (OpenAI-shaped tool calls), streamed to the browser as newline-delimited JSON
+  events (`text`, `tool`, `action`, `error`, `done`). The system prompt is
+  assembled per request from `content/` plus surface-specific guidance.
+- **Tool loop:** runs server-side; `list_dir` and `read_file` execute on the
+  server, `open_editor` returns a client action the terminal already knows how
+  to execute. The model cannot do anything the client can't already do. Safe
+  by construction.
+- **Abuse controls:** Cloudflare Turnstile (target design: verify once per
+  conversation, then issue a signed short-lived token) · ~15 msgs/IP/hour
+  (Upstash REST via `UPSTASH_REDIS_REST_*`, or `KV_REST_API_*`; in-memory
+  fallback) · `max_tokens` 1024 · hard credit limit on the OpenRouter key ·
+  system prompt refuses off-topic requests and encodes the red lines in
+  `lib/ai/prompt.ts`.
+- **Mobile:** the terminal degrades gracefully below 1024px (`code`/GUI
+  windows refuse with an in-fiction "display too small" error); `nano`
+  refuses below 420px. Phones default to the plain site.
+- **Security headers:** `next.config.ts` sets `X-Content-Type-Options`,
+  `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`,
+  `Strict-Transport-Security`, `poweredByHeader: false`, and a
+  `Content-Security-Policy-Report-Only` (self + Cloudflare Turnstile, inline
+  scripts/styles, Monaco blob workers).
 
 ## 4. Build order
 
@@ -83,10 +102,10 @@ Realistically ~2–3 weeks of evenings. M1 alone is a shippable site.
 | # | Item |
 |---|---|
 | ~~O1~~ | ~~**Content.**~~ Done — written from the CV, LinkedIn export and GitHub. See RESEARCH.md for sources and open questions. |
-| O2 | **Anthropic API key** + spend alert configured. |
-| O3 | **Vercel account** + domain choice. |
+| O2 | **OpenRouter key** + hard credit cap configured. |
+| O3 | **Vercel project** + `haseebelahi.dev` domain. |
 | O4 | **Cloudflare Turnstile** site + secret keys (free). |
-| O5 | **Résumé PDF** for the `resume` command. |
-| O6 | **Photo or logo** to convert to ASCII for `neofetch`. |
+| ~~O5~~ | ~~**Résumé PDF.**~~ Done — `public/haseeb-elahi-cv.pdf`; `resume --pdf` points to it. |
+| O6 | **Photo or logo** to convert to ASCII for `neofetch` (deferred to v1.1). |
 | ~~O7~~ | ~~**`codex` behavior.**~~ Settled: same backend and model, different chrome only. |
-| O8 | **AI red lines.** What should it refuse — salary expectations, personal life, opinions on employers? Needs an explicit list for the system prompt. |
+| ~~O8~~ | ~~**AI red lines.**~~ Done — default red lines in `lib/ai/prompt.ts`, confirmed by Haseeb. |
