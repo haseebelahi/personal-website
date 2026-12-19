@@ -1,5 +1,6 @@
 ---
 title: About
+name: Haseeb Elahi
 description: Senior staff engineer building the agent infrastructure an EdTech platform ships on.
 tagline: Most of my focus is making engineering AI-native — building the agents, tooling and platform that let a team ship faster with AI.
 order: 1

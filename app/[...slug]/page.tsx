@@ -3,9 +3,11 @@ import Link from 'next/link'
 import { notFound, permanentRedirect } from 'next/navigation'
 
 import { Markdown } from '@/components/output/Markdown'
+import { JsonLd } from '@/components/site/JsonLd'
 import { SiteShell } from '@/components/site/SiteShell'
 import { TerminalLink } from '@/components/site/TerminalLink'
 import { allContentSlugs, findBySlug, getNavigation } from '@/lib/content'
+import { contentJsonLd } from '@/lib/structured-data'
 import { isDir } from '@/lib/vfs/types'
 
 import styles from './page.module.css'
@@ -74,6 +76,7 @@ export default async function ContentPage({ params }: PageParams) {
   if (!node) notFound()
 
   const title = typeof node.meta.title === 'string' ? node.meta.title : node.name
+  const jsonLd = contentJsonLd(slug, node)
   // Deep-links back into the shell with the equivalent command already run.
   const terminalHref = isDir(node)
     ? `/terminal?c=${encodeURIComponent(`ls ${node.path}`)}`
@@ -81,6 +84,7 @@ export default async function ContentPage({ params }: PageParams) {
 
   return (
     <SiteShell nav={getNavigation()}>
+      {jsonLd ? <JsonLd data={jsonLd} /> : null}
       <article className={styles.page}>
         <header className={styles.header}>
           <nav className={styles.breadcrumb}>

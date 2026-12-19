@@ -5,9 +5,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import matter from 'gray-matter'
 
-import { isDir } from './vfs/types'
-import type { FileMeta, VDir, VFile, VNode } from './vfs/types'
-import { lookup } from './vfs/resolve'
+import { isDir } from './vfs/types.ts'
+import type { FileMeta, VDir, VFile, VNode } from './vfs/types.ts'
+import { lookup } from './vfs/resolve.ts'
 
 const CONTENT_ROOT = path.join(process.cwd(), 'content')
 
