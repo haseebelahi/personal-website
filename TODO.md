@@ -85,14 +85,14 @@ device, and a technical visitor sees why the terminal is worth trying.
 
 ## M9 — First impression & UX
 Terminal
-- [ ] 9.1 Boot to a welcome card (name, title, one-liner, clickable next steps), SSR-rendered; no `about.md` dump, no scrolling past the name
-- [ ] 9.2 Word commands `about` `projects` `experience` `contact`; question-like input offers "ask claude? (y)"
-- [ ] 9.3 Grouped `help` (Start here / Explore / Unix / Fun)
-- [ ] 9.4 Persistent, context-aware hint bar on all viewports; hints look like buttons
-- [ ] 9.5 Claude mode unmistakable: boxed input, status line, mobile exit chip, "back to zsh" on exit
-- [ ] 9.6 AI-opened windows don't cover the conversation
-- [ ] 9.7 Visible terminal window frame, width fitted to the 80-col text
-- [ ] 9.8 `?c=` deep links scroll to the start of the output
+- [x] 9.1 Boot to a welcome card (name, title, one-liner, clickable next steps), SSR-rendered; no `about.md` dump, no scrolling past the name
+- [x] 9.2 Word commands `about` `projects` `experience` `contact`; question-like input offers "ask claude? (y)"
+- [x] 9.3 Grouped `help` (Start here / Explore / Unix / Fun)
+- [x] 9.4 Persistent, context-aware hint bar on all viewports; hints look like buttons
+- [x] 9.5 Claude mode unmistakable: boxed input, status line, mobile exit chip, "back to zsh" on exit
+- [x] 9.6 AI-opened windows don't cover the conversation
+- [x] 9.7 Visible terminal window frame, width fitted to the 80-col text
+- [x] 9.8 `?c=` deep links scroll to the start of the output
 
 GUI
 - [x] 9.9 Sans-serif body text (mono for headings, labels, tags)
@@ -104,12 +104,12 @@ GUI
 - [x] 9.13 Polish: project grid gap, tag contrast, replace the "Rust" suggested prompt
 
 Mobile
-- [ ] 9.14 Phones default to the plain site when no stored preference
+- [x] 9.14 Phones default to the plain site when no stored preference
 
 A11y & SEO
-- [ ] 9.15 Contrast ≥ 4.5:1, pinch-zoom allowed, `<main>` landmark, live region outside the input + announce completed replies, descriptive link text
+- [x] 9.15 Contrast ≥ 4.5:1, pinch-zoom allowed, `<main>` landmark, live region outside the input + announce completed replies, descriptive link text
   - [x] contrast tokens (all themes ≥ 4.5:1), pinch-zoom, labelled links — merged from v1/b-seo-docs
-  - [ ] `<main>` landmark + live region → wave 2 (Terminal.tsx)
+  - [x] `<main>` landmark + live region (D)
   - [x] Monaco theme faint colours (A)
   - [x] `/home` role-link underline (C)
 - [x] 9.16 sitemap, robots, OG image, security headers (CSP report-only for now), `poweredByHeader: false`
