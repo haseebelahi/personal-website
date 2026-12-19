@@ -1,4 +1,4 @@
-import { writeMode } from '@/lib/mode'
+import { readMode, writeMode } from '@/lib/mode'
 
 /**
  * Shared state for the plain site's "this site is also a terminal" hint.
@@ -34,9 +34,17 @@ export function markTerminalHintSeen(): void {
   }
 }
 
-/** Whether the visitor has opened the terminal at least once. */
+/**
+ * Whether the visitor has opened the terminal at least once.
+ *
+ * A stored mode also counts: arriving on the plain site from the terminal (the
+ * `gui` command or "view as page") leaves `haseeb:mode=page` without the tried
+ * flag, and those visitors have plainly already seen the shell. Visitors
+ * auto-redirected by the mobile default have no stored mode, so they still
+ * get the nudge.
+ */
 export function hasTriedTerminal(): boolean {
-  return read(TRIED_KEY) !== null
+  return read(TRIED_KEY) !== null || readMode() !== null
 }
 
 export function markTerminalTried(): void {
