@@ -1,9 +1,9 @@
 .card {
   display: grid;
-  gap: 20px;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 32px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
   align-items: center;
-  padding: 24px;
+  padding: 28px 32px;
   background: var(--bg-raised);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -18,15 +18,16 @@
 
 .title {
   color: var(--fg);
-  font-size: 1.05rem;
+  font-size: 1.15rem;
   font-weight: 700;
   line-height: 1.3;
 }
 
 .body {
+  max-width: 36em;
   color: var(--fg-dim);
   font-family: var(--sans);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: 1.6;
   text-wrap: pretty;
 }
@@ -58,25 +59,25 @@
   background: var(--bg-inset);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.55;
 }
 
 .demoBar {
   display: flex;
   align-items: center;
-  padding: 5px 10px;
+  padding: 7px 14px;
   color: var(--fg-faint);
-  font-size: 10.5px;
+  font-size: 11.5px;
   border-bottom: 1px solid var(--border);
 }
 
 .demoBody {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  min-height: 13.5em;
-  padding: 10px;
+  gap: 8px;
+  min-height: 11.5em;
+  padding: 14px;
   overflow: hidden;
 }
 
@@ -118,7 +119,21 @@
 
 @media (max-width: 640px) {
   .card {
+    gap: 20px;
     grid-template-columns: 1fr;
     padding: 20px;
+  }
+
+  .body {
+    font-size: 0.9375rem;
+  }
+
+  .demo {
+    font-size: 11.5px;
+  }
+
+  .demoBody {
+    min-height: 13.5em;
+    padding: 10px;
   }
 }
