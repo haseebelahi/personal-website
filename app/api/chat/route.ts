@@ -4,6 +4,7 @@ import { buildSystemPrompt, type Surface } from '@/lib/ai/prompt'
 import { checkRateLimit, RATE_LIMIT, usingSharedStore } from '@/lib/ai/ratelimit'
 import { runTool, toolsFor, type ClientAction } from '@/lib/ai/tools'
 import { turnstileConfigured, verifyTurnstile } from '@/lib/ai/turnstile'
+import { validateChatMessages } from '@/lib/ai/validate'
 import { getFilesystem } from '@/lib/content'
 
 /**
@@ -26,15 +27,11 @@ const MODEL = process.env.OPENROUTER_MODEL ?? 'openrouter/auto'
 const MAX_TOKENS = 1024
 /** Tool round trips before we stop. Two is plenty for read-then-answer. */
 const MAX_TOOL_ROUNDS = 3
-const MAX_MESSAGE_LENGTH = 800
-const MAX_HISTORY = 12
+
+/** Shown to the visitor when something breaks upstream; detail is logged only. */
+const GENERIC_ERROR = 'claude: something went wrong on this host — try again in a moment.'
 
 // --- Wire types ------------------------------------------------------------
-
-interface IncomingMessage {
-  role: 'user' | 'assistant'
-  content: string
-}
 
 interface ToolCall {
   id: string
@@ -101,16 +98,8 @@ export async function POST(request: Request) {
     return badRequest('malformed request')
   }
 
-  const incoming = Array.isArray(payload.messages) ? (payload.messages as IncomingMessage[]) : null
-  if (!incoming || incoming.length === 0) return badRequest('no messages')
-
-  const latest = incoming[incoming.length - 1]
-  if (latest.role !== 'user' || typeof latest.content !== 'string') {
-    return badRequest('last message must be from the user')
-  }
-  if (latest.content.length > MAX_MESSAGE_LENGTH) {
-    return badRequest(`message too long (max ${MAX_MESSAGE_LENGTH} characters)`)
-  }
+  const validation = validateChatMessages(payload.messages)
+  if (!validation.ok) return badRequest(validation.error)
 
   // Which face of the site is asking. Changes the advice the model gives and
   // which tools make sense — there is no editor to open on the plain site.
@@ -137,12 +126,9 @@ export async function POST(request: Request) {
 
   const root = getFilesystem()
 
-  // Only the trailing turns are sent: this is a portfolio Q&A, not a
-  // long-running session, and an unbounded history is an unbounded bill.
-  const history: ChatMessage[] = incoming
-    .slice(-MAX_HISTORY)
-    .filter((message) => typeof message.content === 'string' && message.content.length > 0)
-    .map((message) => ({ role: message.role, content: message.content }))
+  // Already validated above: user/assistant turns only, capped per message,
+  // per history length, and in total.
+  const history: ChatMessage[] = validation.messages
 
   const messages: ChatMessage[] = [
     { role: 'system', content: buildSystemPrompt(surface) },
@@ -167,8 +153,8 @@ export async function POST(request: Request) {
               Authorization: `Bearer ${apiKey}`,
               'Content-Type': 'application/json',
               // OpenRouter uses these for attribution on its dashboards.
-              'HTTP-Referer': process.env.SITE_URL ?? 'https://haseeb.sh',
-              'X-Title': 'haseeb.sh',
+              'HTTP-Referer': process.env.SITE_URL ?? 'https://haseebelahi.dev',
+              'X-Title': 'haseebelahi.dev',
             },
             body: JSON.stringify({
               model: MODEL,
@@ -183,10 +169,10 @@ export async function POST(request: Request) {
 
           if (!response.ok || !response.body) {
             const detail = await response.text().catch(() => '')
-            send({
-              type: 'error',
-              message: `upstream error ${response.status}${detail ? `: ${detail.slice(0, 200)}` : ''}`,
-            })
+            console.error(
+              `[chat] upstream error ${response.status}: ${detail.slice(0, 500)}`,
+            )
+            send({ type: 'error', message: GENERIC_ERROR })
             break
           }
 
@@ -235,7 +221,8 @@ export async function POST(request: Request) {
               }
 
               if (chunk.error) {
-                send({ type: 'error', message: chunk.error.message ?? 'model error' })
+                console.error('[chat] upstream stream error:', chunk.error.message ?? chunk.error)
+                send({ type: 'error', message: GENERIC_ERROR })
                 break readLoop
               }
 
@@ -283,10 +270,8 @@ export async function POST(request: Request) {
 
         send({ type: 'done' })
       } catch (error) {
-        send({
-          type: 'error',
-          message: error instanceof Error ? error.message : 'unknown error',
-        })
+        console.error('[chat] request failed:', error)
+        send({ type: 'error', message: GENERIC_ERROR })
       } finally {
         controller.close()
       }
