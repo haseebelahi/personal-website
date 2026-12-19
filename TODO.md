@@ -100,6 +100,8 @@ GUI
 - [x] 9.11 One "this site is also a terminal" teaser card with a short looping demo
 - [x] 9.12 Mobile header: scrollable nav with affordance, terminal switch visible
 - [x] 9.13a Wider `/home` (960px), 3-up projects, header constrained to 1200px
+- [ ] 9.19 AI-opened files: rendered Preview tab by default (Source/Monaco lazy, one click away), compact docked mode (explorer collapsed, no minimap), equal-height centred two-pane split; overlay when too narrow
+- [ ] 9.20 Terminal popover on phones waits until the visitor scrolls past the hero
 - [x] 9.18 One-time "this site is also a terminal" popover under the header terminal button (compact demo, open/later); accent dot until the terminal is tried; compact on mobile; analytics events
 - [x] 9.13 Polish: project grid gap, tag contrast, replace the "Rust" suggested prompt
 
