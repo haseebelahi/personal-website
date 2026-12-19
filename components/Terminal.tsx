@@ -129,6 +129,8 @@ export function Terminal({ root }: { root: VDir }) {
   const sendChatRef = useRef<((question: string, agent: AgentName) => Promise<void>) | null>(null)
   /** Clicked output routes through here, so it matches what typing would do. */
   const submitLineRef = useRef<((text: string) => void) | null>(null)
+  /** Entry whose top should stay pinned to the top of the viewport (`?c=`). */
+  const pinEntry = useRef<number | null>(null)
 
   const registry = useMemo(() => createRegistry(), [])
   const welcome = useMemo(() => deriveWelcome(root), [root])
@@ -150,9 +152,26 @@ export function Terminal({ root }: { root: VDir }) {
   }, [])
 
   // Keep the newest output in view. `entries` and `busy` both change height.
+  // A deep-linked command pins its echoed line to the top instead, so a
+  // shared link lands on the start of its output rather than several screens
+  // further down.
   useEffect(() => {
     const element = scrollRef.current
-    if (element) element.scrollTop = element.scrollHeight
+    if (!element) return
+    if (pinEntry.current !== null) {
+      const target = element.querySelector<HTMLElement>(
+        `[data-entry-id="${pinEntry.current}"]`,
+      )
+      if (target) {
+        const top =
+          target.getBoundingClientRect().top -
+          element.getBoundingClientRect().top +
+          element.scrollTop
+        element.scrollTop = Math.max(0, top - 16)
+        return
+      }
+    }
+    element.scrollTop = element.scrollHeight
   }, [entries, busy])
 
   const effects = useMemo<ShellEffects>(
@@ -209,9 +228,13 @@ export function Terminal({ root }: { root: VDir }) {
   )
 
   const runCommand = useCallback(
-    async (input: string, { record }: { record: boolean }) => {
+    async (
+      input: string,
+      { record, alignStart = false }: { record: boolean; alignStart?: boolean },
+    ) => {
       const trimmed = input.trim()
       const id = nextId.current++
+      pinEntry.current = alignStart ? id : null
 
       // The echoed command line is added before the command runs, so a slow
       // command still shows what is happening.
@@ -585,7 +608,7 @@ export function Terminal({ root }: { root: VDir }) {
         setDeepLinked(true)
         setEntries([])
         pushLog(DEEP_LINK_BANNER)
-        await runCommandRef.current(deepLink, { record: false })
+        await runCommandRef.current(deepLink, { record: false, alignStart: true })
       } else {
         // Give the staggered fade-in time to finish before announcing focus.
         await new Promise<void>((resolve) => setTimeout(resolve, BOOT_DURATION))
@@ -987,6 +1010,7 @@ export function Terminal({ root }: { root: VDir }) {
             {entries.map((entry) => (
               <div
                 key={entry.id}
+                data-entry-id={entry.id}
                 className={styles.entry}
                 aria-busy={entry.kind === 'chat-reply' && entry.streaming ? true : undefined}
               >
