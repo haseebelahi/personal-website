@@ -60,3 +60,66 @@ Working through `SPEC.md` §4 milestone by milestone. `[x]` = done and verified.
 - [x] 7.5 `gui` command + persistent switch in the terminal title bar
 - [x] 7.6 Chat panel on the simple site
 - [x] 7.7 Verify: both modes, the switch, memory, SEO, mobile
+
+---
+
+# v1 — launch haseebelahi.dev
+
+Defined 2026-12-20 after a full review (code audit, prod build + Lighthouse, hands-on QA).
+
+**Done means:** live on haseebelahi.dev (Vercel), chat safe in production, no known
+high-severity bugs, a non-technical visitor gets the story in under 60 seconds on any
+device, and a technical visitor sees why the terminal is worth trying.
+
+## M8 — Correctness & safety
+- [ ] 8.1 Theme persists across reload (Terminal no longer overwrites the stored theme)
+- [ ] 8.2 Monaco shows the file clicked in its explorer
+- [ ] 8.3 `nano` takes keyboard focus when opened
+- [ ] 8.4 `/home` "use the terminal" CTA resets mode to terminal
+- [ ] 8.5 Small fixes: `nano` mobile min-width message, `rm -rf /` real filenames, ambiguous Tab prints once, 404 page links home + terminal, `/about.md` redirects to `/about`
+- [ ] 8.6 Chat: validate every history message (role user/assistant only, string, per-message + total caps)
+- [ ] 8.7 Chat: generic client errors, upstream detail logged server-side only
+- [ ] 8.8 Turnstile client widget on both chat surfaces; verify once per conversation
+- [ ] 8.9 Rate limit: atomic Upstash INCR+EXPIRE, trusted client IP on Vercel
+- [ ] 8.10 AI red lines (`lib/ai/prompt.ts`) — confirmed by Haseeb; record in SPEC
+
+## M9 — First impression & UX
+Terminal
+- [ ] 9.1 Boot to a welcome card (name, title, one-liner, clickable next steps), SSR-rendered; no `about.md` dump, no scrolling past the name
+- [ ] 9.2 Word commands `about` `projects` `experience` `contact`; question-like input offers "ask claude? (y)"
+- [ ] 9.3 Grouped `help` (Start here / Explore / Unix / Fun)
+- [ ] 9.4 Persistent, context-aware hint bar on all viewports; hints look like buttons
+- [ ] 9.5 Claude mode unmistakable: boxed input, status line, mobile exit chip, "back to zsh" on exit
+- [ ] 9.6 AI-opened windows don't cover the conversation
+- [ ] 9.7 Visible terminal window frame, width fitted to the 80-col text
+- [ ] 9.8 `?c=` deep links scroll to the start of the output
+
+GUI
+- [ ] 9.9 Sans-serif body text (mono for headings, labels, tags)
+- [ ] 9.10 Hero: non-repeating tagline; About / Résumé / Get in touch CTAs
+- [ ] 9.11 One "this site is also a terminal" teaser card with a short looping demo
+- [ ] 9.12 Mobile header: scrollable nav with affordance, terminal switch visible
+- [ ] 9.13 Polish: project grid gap, tag contrast, replace the "Rust" suggested prompt
+
+Mobile
+- [ ] 9.14 Phones default to the plain site when no stored preference
+
+A11y & SEO
+- [ ] 9.15 Contrast ≥ 4.5:1, pinch-zoom allowed, `<main>` landmark, live region outside the input + announce completed replies, descriptive link text
+- [ ] 9.16 sitemap, robots, OG image, security headers, `poweredByHeader: false`
+- [ ] 9.17 `SITE_URL` → `https://haseebelahi.dev`; rename `haseeb.sh`; meta description says Lahore
+
+## M10 — Launch
+- [ ] 10.1 Résumé PDF at `public/haseeb-elahi-cv.pdf` (keeps the existing public URL working); `resume --pdf` points to it
+- [ ] 10.2 Real README, SPEC synced to the code, remove boilerplate/stray files, wire bundle budget into `check`
+- [ ] 10.3 Haseeb: OpenRouter hard credit cap, Turnstile keys, Upstash via Vercel Marketplace
+- [ ] 10.4 GitHub (`haseebelahi/personal-website` — currently holds the old Netlify site; decide history), Vercel project, env vars, move haseebelahi.dev DNS from Netlify
+- [ ] 10.5 Post-deploy smoke: Lighthouse, chat, rate-limit trip, analytics events
+
+## Deferred to v1.1
+- ASCII portrait for `neofetch` (O6), photo
+- Light-theme terminal framing
+- Shell: `oldpwd` within one line, completion after `;`/`&&`, per-command `complete()` hooks
+- Tests for chat route and components
+- JSON-LD, CSS render-blocking and legacy polyfills
+- Distinct `codex` styling, Monaco unsaved-changes prompt
