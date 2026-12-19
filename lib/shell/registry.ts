@@ -26,8 +26,6 @@ export interface WindowRequest {
   path: string
   /** Where the window should sit so it does not cover the conversation. */
   placement?: 'center' | 'dock-right'
-  /** `ai` opens on Preview with the Explorer collapsed; `shell` is `code`. */
-  origin?: 'ai' | 'shell'
 }
 
 export interface ShellEffects {

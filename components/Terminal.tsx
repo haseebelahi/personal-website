@@ -412,7 +412,6 @@ export function Terminal({ root }: { root: VDir }) {
                     app: 'code',
                     path: event.action.path,
                     placement: 'dock-right',
-                    origin: 'ai',
                   })
                 }
                 break
@@ -1179,15 +1178,9 @@ export function Terminal({ root }: { root: VDir }) {
           siblings={openFileDir}
           theme={theme}
           placement={app.placement}
-          origin={app.origin ?? 'shell'}
           onClose={closeApp}
           onOpenFile={(path) =>
-            setAppState({
-              app: 'code',
-              path,
-              placement: app.placement,
-              origin: app.origin,
-            })
+            setAppState({ app: 'code', path, placement: app.placement })
           }
         />
       ) : null}

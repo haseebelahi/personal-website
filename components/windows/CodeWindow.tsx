@@ -1,7 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 
 import type { ThemeName } from '@/lib/shell/registry'
 import { dirname } from '@/lib/vfs/resolve'
@@ -26,7 +26,6 @@ const MonacoEditor = dynamic(() => import('./MonacoEditor'), {
   loading: () => <div className={styles.loading}>loading editor…</div>,
 })
 
-export type EditorOrigin = 'ai' | 'shell'
 export type EditorMode = 'preview' | 'source'
 
 interface CodeWindowProps {
@@ -34,8 +33,6 @@ interface CodeWindowProps {
   siblings: VDir | null
   theme: ThemeName
   placement?: 'center' | 'dock-right'
-  /** `ai` opens on Preview with the Explorer collapsed; `shell` is `code`. */
-  origin?: EditorOrigin
   onClose: () => void
   onOpenFile: (path: string) => void
 }
@@ -50,7 +47,6 @@ export function CodeWindow({
   siblings,
   theme,
   placement,
-  origin = 'ai',
   onClose,
   onOpenFile,
 }: CodeWindowProps) {
@@ -59,16 +55,10 @@ export function CodeWindow({
   // state even before any effect runs, without remounting the window itself.
   const [edit, setEdit] = useState({ path: file.path, content: file.content })
   const [cursor, setCursor] = useState({ path: file.path, line: 1, column: 1 })
-  const [mode, setMode] = useState<EditorMode>(origin === 'shell' ? 'source' : 'preview')
-  const [explorerOpen, setExplorerOpen] = useState(origin === 'shell')
-  const previousOrigin = useRef(origin)
-
-  useEffect(() => {
-    if (previousOrigin.current === origin) return
-    previousOrigin.current = origin
-    setMode(origin === 'shell' ? 'source' : 'preview')
-    setExplorerOpen(origin === 'shell')
-  }, [origin])
+  // Every path into the editor — `code` or the AI's `open_editor` — lands on
+  // the rendered Preview with the Explorer collapsed; Source is one click away.
+  const [mode, setMode] = useState<EditorMode>('preview')
+  const [explorerOpen, setExplorerOpen] = useState(false)
 
   const content = edit.path === file.path ? edit.content : file.content
   const position = cursor.path === file.path ? cursor : { line: 1, column: 1 }
@@ -90,9 +80,6 @@ export function CodeWindow({
   )
 
   const lines = content === '' ? 0 : content.split('\n').length
-  // AI-opened windows keep the explorer as a compact overlay so all of the
-  // width goes to reading; `code` from the shell keeps the classic column.
-  const compactExplorer = origin !== 'shell'
 
   return (
     <Window
@@ -105,10 +92,7 @@ export function CodeWindow({
     >
       <div className={styles.layout}>
         {explorerOpen ? (
-          <aside
-            className={`${styles.sidebar} ${compactExplorer ? styles.sidebarOverlay : ''}`}
-            aria-label="Explorer"
-          >
+          <aside className={styles.sidebar} aria-label="Explorer">
             <div className={styles.sidebarHeader}>Explorer</div>
             <div className={styles.treeRoot}>
               {dirname(file.path) === '/' ? '~' : dirname(file.path).slice(1)}

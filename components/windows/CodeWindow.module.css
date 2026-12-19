@@ -7,26 +7,20 @@
 
 /* --- Sidebar ------------------------------------------------------------- */
 
+/* The explorer floats over the preview so the content keeps the full width
+   until the visitor asks for the tree via the ☰ toggle. */
 .sidebar {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  width: 176px;
-  overflow-y: auto;
-  background: var(--bg-inset);
-  border-right: 1px solid var(--border);
-}
-
-/* In AI-opened windows the explorer floats over the preview so the content
-   keeps the full width until the visitor asks for the tree. */
-.sidebarOverlay {
   position: absolute;
   top: 0;
   bottom: 0;
   left: 0;
   z-index: 6;
+  display: flex;
+  flex-direction: column;
   width: 210px;
-  border-right-color: var(--border-strong);
+  overflow-y: auto;
+  background: var(--bg-inset);
+  border-right: 1px solid var(--border-strong);
   box-shadow: var(--shadow-window);
 }
 
