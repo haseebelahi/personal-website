@@ -368,7 +368,11 @@ export function Terminal({ root }: { root: VDir }) {
               case 'action':
                 // The model can only ask for things the terminal already does.
                 if (event.action.kind === 'open_editor') {
-                  setAppState({ app: 'code', path: event.action.path })
+                  setAppState({
+                    app: 'code',
+                    path: event.action.path,
+                    placement: 'dock-right',
+                  })
                 }
                 break
               case 'error':
@@ -857,7 +861,16 @@ export function Terminal({ root }: { root: VDir }) {
 
   return (
     <TerminalActionsContext.Provider value={actions}>
-      <div className={styles.desk}>
+      <div
+        className={`${styles.desk} ${
+          app?.app === 'code' && app.placement === 'dock-right' ? styles.deskDocked : ''
+        }`}
+        style={
+          app?.app === 'code' && app.placement === 'dock-right'
+            ? ({ '--dock-w': 'clamp(420px, 34vw, 620px)' } as React.CSSProperties)
+            : undefined
+        }
+      >
       <div className={styles.frame}>
         <div className={styles.titlebar}>
           <span className={styles.lights} aria-hidden>
@@ -1127,8 +1140,11 @@ export function Terminal({ root }: { root: VDir }) {
           file={openFile}
           siblings={openFileDir}
           theme={theme}
+          placement={app.placement}
           onClose={closeApp}
-          onOpenFile={(path) => setAppState({ app: 'code', path })}
+          onOpenFile={(path) =>
+            setAppState({ app: 'code', path, placement: app.placement })
+          }
         />
       ) : null}
     </TerminalActionsContext.Provider>

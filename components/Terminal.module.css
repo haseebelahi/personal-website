@@ -565,3 +565,19 @@
   color: var(--accent);
   border-color: var(--accent-line);
 }
+
+/* When an editor is docked to the right on a wide screen, shift the terminal
+   into the leftover space so the conversation column and the window sit side
+   by side instead of on top of each other. */
+@media (min-width: 1280px) {
+  .deskDocked {
+    justify-content: flex-start;
+  }
+
+  .deskDocked .frame {
+    margin-left: max(
+      0px,
+      calc((100vw - 32px - var(--term-width) - var(--dock-w) - 24px) / 2)
+    );
+  }
+}
