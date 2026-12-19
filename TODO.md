@@ -75,7 +75,7 @@ device, and a technical visitor sees why the terminal is worth trying.
 - [x] 8.1 Theme persists across reload (Terminal no longer overwrites the stored theme)
 - [x] 8.2 Monaco shows the file clicked in its explorer
 - [x] 8.3 `nano` takes keyboard focus when opened
-- [ ] 8.4 (package C) `/home` "use the terminal" CTA resets mode to terminal
+- [x] 8.4 `/home` "use the terminal" CTA resets mode to terminal
 - [x] 8.5 Small fixes: `nano` mobile min-width message, `rm -rf /` real filenames, ambiguous Tab prints once, 404 page links home + terminal, `/about.md` redirects to `/about`
 - [x] 8.6 Chat: validate every history message (role user/assistant only, string, per-message + total caps)
 - [x] 8.7 Chat: generic client errors, upstream detail logged server-side only
@@ -95,11 +95,11 @@ Terminal
 - [ ] 9.8 `?c=` deep links scroll to the start of the output
 
 GUI
-- [ ] 9.9 Sans-serif body text (mono for headings, labels, tags)
-- [ ] 9.10 Hero: non-repeating tagline; About / Résumé / Get in touch CTAs
-- [ ] 9.11 One "this site is also a terminal" teaser card with a short looping demo
-- [ ] 9.12 Mobile header: scrollable nav with affordance, terminal switch visible
-- [ ] 9.13 Polish: project grid gap, tag contrast, replace the "Rust" suggested prompt
+- [x] 9.9 Sans-serif body text (mono for headings, labels, tags)
+- [x] 9.10 Hero: non-repeating tagline; About / Résumé / Get in touch CTAs
+- [x] 9.11 One "this site is also a terminal" teaser card with a short looping demo
+- [x] 9.12 Mobile header: scrollable nav with affordance, terminal switch visible
+- [x] 9.13 Polish: project grid gap, tag contrast, replace the "Rust" suggested prompt
 
 Mobile
 - [ ] 9.14 Phones default to the plain site when no stored preference
@@ -109,7 +109,7 @@ A11y & SEO
   - [x] contrast tokens (all themes ≥ 4.5:1), pinch-zoom, labelled links — merged from v1/b-seo-docs
   - [ ] `<main>` landmark + live region → wave 2 (Terminal.tsx)
   - [x] Monaco theme faint colours (A)
-  - [ ] `/home` role-link underline → package C
+  - [x] `/home` role-link underline (C)
 - [x] 9.16 sitemap, robots, OG image, security headers (CSP report-only for now), `poweredByHeader: false`
 - [x] 9.17 `SITE_URL` → `https://haseebelahi.dev`; rename `haseeb.sh`; meta description says Lahore
 
