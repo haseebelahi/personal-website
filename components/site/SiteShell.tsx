@@ -12,8 +12,8 @@ import { TerminalHint } from './TerminalHint'
 import styles from './SiteShell.module.css'
 
 /**
- * Chrome for the plain-page mode: header navigation, the switch back to the
- * terminal, and the assistant panel.
+ * Chrome for the plain site: header navigation, a prominent switch to the
+ * terminal at `/terminal`, and the assistant panel.
  *
  * Same design tokens as the terminal — one palette, one typeface, and the
  * `theme` command still governs both — so this reads as the same site in a
@@ -77,16 +77,16 @@ export function SiteShell({
   }, [])
 
   const toTerminal = useCallback(() => {
-    // Remember the choice, so the redirect on `/` stops sending them here.
+    // Remember the choice and mark the terminal as tried.
     enterTerminal()
-    router.push('/')
+    router.push('/terminal')
   }, [router])
 
   return (
     <div className={styles.root}>
       <header className={styles.header}>
         <div className={styles.headerInner}>
-          <Link href="/home" className={styles.brand}>
+          <Link href="/" className={styles.brand}>
             haseeb
           </Link>
 
@@ -129,8 +129,10 @@ export function SiteShell({
                 title="This site is also a working shell"
                 aria-label="Open the terminal"
               >
-                <span aria-hidden>❯</span>
-                <span className={styles.terminalLabel}>terminal</span>
+                <span className={styles.terminalGlyph} aria-hidden>
+                  &gt;_
+                </span>
+                <span className={styles.terminalLabel}>Open terminal</span>
                 {!tried ? <span className={styles.terminalDot} aria-hidden="true" /> : null}
               </button>
               <TerminalHint triggerRef={terminalRef} />

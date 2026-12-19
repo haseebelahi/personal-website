@@ -18,18 +18,18 @@ export default function NotFound() {
         <span style={{ color: 'var(--error)' }}>404</span> — no such file or directory
       </p>
       <p style={{ color: 'var(--fg-faint)' }}>
-        <Link href="/?c=ls" style={{ color: 'var(--accent)' }}>
+        <Link href="/terminal?c=ls" style={{ color: 'var(--accent)' }}>
           run `ls`
         </Link>{' '}
         to see what is actually here.
       </p>
       <p style={{ color: 'var(--fg-faint)' }}>
         or go back to the{' '}
-        <Link href="/" style={{ color: 'var(--accent)' }}>
+        <Link href="/terminal" style={{ color: 'var(--accent)' }}>
           terminal
         </Link>{' '}
         or the{' '}
-        <Link href="/home" style={{ color: 'var(--accent)' }}>
+        <Link href="/" style={{ color: 'var(--accent)' }}>
           plain site
         </Link>
         .

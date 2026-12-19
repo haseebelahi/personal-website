@@ -167,6 +167,13 @@
   border-color: var(--accent-line);
 }
 
+/* The prompt glyph reads as the shell; the label names the destination. */
+.terminalGlyph {
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
 .main {
   flex: 1;
   width: 100%;

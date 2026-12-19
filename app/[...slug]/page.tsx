@@ -76,15 +76,15 @@ export default async function ContentPage({ params }: PageParams) {
   const title = typeof node.meta.title === 'string' ? node.meta.title : node.name
   // Deep-links back into the shell with the equivalent command already run.
   const terminalHref = isDir(node)
-    ? `/?c=${encodeURIComponent(`ls ${node.path}`)}`
-    : `/?c=${encodeURIComponent(`cat ${node.path}`)}`
+    ? `/terminal?c=${encodeURIComponent(`ls ${node.path}`)}`
+    : `/terminal?c=${encodeURIComponent(`cat ${node.path}`)}`
 
   return (
     <SiteShell nav={getNavigation()}>
       <article className={styles.page}>
         <header className={styles.header}>
           <nav className={styles.breadcrumb}>
-            <Link href="/home">home</Link>
+            <Link href="/">home</Link>
             {slug.map((segment, index) => (
               <span key={segment} className={styles.crumb}>
                 <span className={styles.slash}>/</span>

@@ -11,6 +11,8 @@ import type { NextConfig } from 'next'
  *  - worker-src blob:: Monaco creates its workers from blob URLs.
  *  - img data: blob:: inline SVG/favicons and editor assets.
  *  - frame-ancestors 'none': no framing, same intent as X-Frame-Options DENY.
+ * No `upgrade-insecure-requests`: browsers warn about it in a report-only
+ * policy on every page load.
  * Vercel Analytics is served first-party from /_vercel/insights (self).
  */
 const CSP = [
@@ -26,7 +28,6 @@ const CSP = [
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
-  'upgrade-insecure-requests',
 ].join('; ')
 
 const nextConfig: NextConfig = {
@@ -42,6 +43,19 @@ const nextConfig: NextConfig = {
     // Pin the workspace root. Without this, Turbopack walks up past the repo
     // and picks up an unrelated lockfile in the home directory.
     root: path.resolve(import.meta.dirname),
+  },
+  async redirects() {
+    return [
+      // The plain site now lives at `/`; the old URL is permanent.
+      { source: '/home', destination: '/', permanent: true },
+      // Old terminal command deep links: `/?c=…` → `/terminal?c=…` (query preserved).
+      {
+        source: '/',
+        has: [{ type: 'query', key: 'c' }],
+        destination: '/terminal',
+        permanent: true,
+      },
+    ]
   },
   async headers() {
     return [

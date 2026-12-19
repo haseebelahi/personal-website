@@ -6,9 +6,9 @@ import type { ReactNode } from 'react'
 import { enterTerminal } from './terminal'
 
 /**
- * A link back into the terminal that also remembers the choice, so the next
- * bare visit to `/` does not bounce the visitor back to the plain page.
- * Works as a plain link without JavaScript.
+ * A link into the terminal at `/terminal` that also remembers the choice
+ * (used to keep the nudge dot and one-time hint quiet afterwards). Works as a
+ * plain link without JavaScript.
  */
 export function TerminalLink({
   href,

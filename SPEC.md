@@ -1,7 +1,9 @@
 # haseebelahi.dev — Terminal Personal Site
 
-A personal website that presents as a shell. Visitors run commands (`ls`, `cat`,
-`code`, `claude`) to explore content. Decision record from the design session.
+A personal website for Haseeb Elahi. The plain site lives at `/` (server-rendered
+content pages at `/about`, `/projects`, etc.); a terminal version lives at
+`/terminal`, where visitors run commands (`ls`, `cat`, `code`, `claude`) to
+explore the same content. Decision record from the design session.
 
 ---
 
@@ -18,7 +20,7 @@ A personal website that presents as a shell. Visitors run commands (`ls`, `cat`,
 | 7 | **Content source** | Markdown in `content/` — the directory tree **is** the virtual filesystem | Single source of truth for `ls`, `cat`, `code`, SSR pages, and the AI system prompt. Site updates = editing markdown. |
 | 8 | **AI persona** | Claude, briefed on Haseeb. Third person. | Honest framing, can say "ask him", can't put false words in your mouth, and the `claude` command name lands. |
 | 9 | **AI powers** | **Tool use** — the model can drive the terminal | The genuinely novel part. `list_dir`, `read_file`, `open_editor` (server tools + one client action; no `print`). |
-| 10 | **SEO** | SSR page per content file (`/projects/codegraph`) + shareable command URLs (`/?c=cat+about.md`) | Crawlable, previewable, no-JS fallback, and links that boot into a demo. |
+| 10 | **SEO** | SSR page per content file (`/projects/codegraph`) + shareable command URLs (`/terminal?c=cat+about.md`) | Crawlable, previewable, no-JS fallback, and links that boot into a demo. |
 | 11 | **Stack** | Next.js App Router on Vercel. Upstash-compatible Redis for rate limits when configured, in-memory otherwise. | Lowest friction for SSR + a secret-holding streaming route. |
 | 12 | **Theme** | Modern dark, Claude-Code-flavored: `#0d0d0e` bg, `#e8e6e3` fg, `#d97757` accent, JetBrains Mono | Reads as 2026, not nostalgia. Quietly signals the toolchain. |
 | 13 | **AI model** | OpenRouter, `openrouter/auto` (env-overridable) | One key, any model. Auto has no fixed per-token price, so the hard credit limit on the key is the real spend cap. |
@@ -69,9 +71,14 @@ Terminal (React)                 /api/chat  (Node runtime, NDJSON stream)
   fallback) · `max_tokens` 1024 · hard credit limit on the OpenRouter key ·
   system prompt refuses off-topic requests and encodes the red lines in
   `lib/ai/prompt.ts`.
+- **Routes:** `/` is always the plain site (no mode or device redirect);
+  `/terminal` is always the shell. `/home` permanently redirects to `/`, and
+  old `/?c=…` deep links redirect to `/terminal?c=…`. The stored mode in
+  `localStorage` is only a hint (nudge dot / one-time hint suppression).
 - **Mobile:** the terminal degrades gracefully below 1024px (`code`/GUI
   windows refuse with an in-fiction "display too small" error); `nano`
-  refuses below 420px. Phones default to the plain site.
+  refuses below 420px. Phones get the plain site at `/` by default and can
+  still open `/terminal`.
 - **Security headers:** `next.config.ts` sets `X-Content-Type-Options`,
   `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`,
   `Strict-Transport-Security`, `poweredByHeader: false`, and a

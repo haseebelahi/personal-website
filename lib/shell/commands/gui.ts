@@ -1,10 +1,9 @@
 /**
  * `gui` — leave the shell for the plain version of the site.
  *
- * The terminal is the default because the novelty is the point, but a visitor
- * who does not want to type commands needs a way out that does not involve
- * guessing. This is that way out, and the title bar carries the same switch
- * for anyone who would never think to type it.
+ * A visitor who does not want to type commands needs a way out that does not
+ * involve guessing. This is that way out, and the title bar carries the same
+ * switch for anyone who would never think to type it.
  */
 
 import { ok, span } from '../output.ts'
@@ -26,8 +25,8 @@ export const gui: Command = {
         [span('switching to the plain site…', 'faint')],
         [
           span('this choice is remembered — the ', 'faint'),
-          { text: '❯ terminal', tone: 'accent' },
-          span(' button brings you back.', 'faint'),
+          { text: '>_ Open terminal', tone: 'accent' },
+          span(' button on the plain site brings you back.', 'faint'),
         ],
       ],
     })
