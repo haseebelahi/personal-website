@@ -13,7 +13,7 @@ import { fail, ok, span } from '../output.ts'
 import type { Span } from '../output.ts'
 import type { Command } from '../registry.ts'
 
-export const RESUME_PDF = '/resume.pdf'
+export const RESUME_PDF = '/haseeb-elahi-cv.pdf'
 
 export const resume: Command = {
   name: 'resume',
