@@ -1,6 +1,7 @@
 import { after } from 'next/server'
 
 import { buildSystemPrompt, type Surface } from '@/lib/ai/prompt'
+import { clientIp } from '@/lib/ai/ip'
 import { checkRateLimit, RATE_LIMIT, usingSharedStore } from '@/lib/ai/ratelimit'
 import { runTool, toolsFor, type ClientAction } from '@/lib/ai/tools'
 import { turnstileConfigured, verifyChatGate } from '@/lib/ai/turnstile'
@@ -51,12 +52,6 @@ type StreamEvent =
   | { type: 'action'; action: ClientAction }
   | { type: 'error'; message: string }
   | { type: 'done' }
-
-function clientIp(request: Request): string {
-  const forwarded = request.headers.get('x-forwarded-for')
-  if (forwarded) return forwarded.split(',')[0].trim()
-  return request.headers.get('x-real-ip') ?? 'unknown'
-}
 
 function badRequest(message: string, status = 400) {
   return Response.json({ error: message }, { status })
@@ -111,7 +106,7 @@ export async function POST(request: Request) {
   const surface: Surface = payload.surface === 'page' ? 'page' : 'terminal'
   const tools = toolsFor(surface)
 
-  const ip = clientIp(request)
+  const ip = clientIp(request.headers)
 
   const gate = await verifyChatGate(
     {
