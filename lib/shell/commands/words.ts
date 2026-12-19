@@ -103,7 +103,7 @@ export const projects: Command = digest(
   '/projects',
   (entry) => entry.name.replace(/\.md$/, ''),
   () => '',
-  'cat projects/<name> for the full write-up — or `claude` to ask about one.',
+  'cat projects/<name> for the full write-up — or type claude to ask about one.',
 )
 
 export const experience: Command = digest(
@@ -112,5 +112,5 @@ export const experience: Command = digest(
   (entry) =>
     typeof entry.meta.title === 'string' ? entry.meta.title : entry.name.replace(/\.md$/, ''),
   (entry) => (typeof entry.meta.period === 'string' ? entry.meta.period : ''),
-  'cat experience/<name> for detail — or `resume` for the whole CV.',
+  'cat experience/<name> for detail — or type resume for the whole CV.',
 )
