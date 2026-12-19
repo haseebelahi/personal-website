@@ -34,9 +34,9 @@ const MAX_HEIGHT = 760
 const TOP_MARGIN = 8
 /** Dock geometry mirrors the CSS in Terminal.module.css (--dock-w). */
 const DOCK_BREAKPOINT = 1280
-const DOCK_MIN_WIDTH = 420
+const DOCK_MIN_WIDTH = 486
 const DOCK_MAX_WIDTH = 620
-const DOCK_WIDTH_RATIO = 0.34
+const DOCK_WIDTH_RATIO = 0.38
 
 /**
  * Computed as the initial state rather than in an effect: the geometry is

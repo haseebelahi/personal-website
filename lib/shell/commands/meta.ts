@@ -49,7 +49,9 @@ export const help: Command = {
         const command = ctx.registry.get(name)!
         lines.push([
           span('  '),
-          { text: name.padEnd(width + 2), run: name },
+          // Non-breaking spaces keep the column width inside the button,
+          // where ordinary trailing spaces would collapse.
+          { text: name.padEnd(width + 2, '\u00a0'), run: name },
           span(command.summary, 'dim'),
           ...(notes?.[name] ? [span(`  ${notes[name]}`, 'faint')] : []),
         ])

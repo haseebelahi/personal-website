@@ -912,7 +912,7 @@ export function Terminal({ root }: { root: VDir }) {
         }`}
         style={
           app?.app === 'code' && app.placement === 'dock-right'
-            ? ({ '--dock-w': 'clamp(420px, 34vw, 620px)' } as React.CSSProperties)
+            ? ({ '--dock-w': 'clamp(486px, 38vw, 620px)' } as React.CSSProperties)
             : undefined
         }
       >
