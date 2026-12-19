@@ -16,11 +16,11 @@ export const metadata: Metadata = {
     template: '%s — haseeb',
   },
   description:
-    'Personal site of Haseeb Elahi, engineer in Singapore. Runs as a shell: type a command.',
-  metadataBase: new URL('https://haseeb.sh'),
+    'Personal site of Haseeb Elahi, senior staff engineer in Lahore, Pakistan. Runs as a shell: type a command.',
+  metadataBase: new URL(process.env.SITE_URL ?? 'https://haseebelahi.dev'),
   openGraph: {
     type: 'website',
-    siteName: 'haseeb.sh',
+    siteName: 'haseebelahi.dev',
     title: 'haseeb — engineer',
     description: 'A personal site you explore with a shell. Try `ls`.',
   },
