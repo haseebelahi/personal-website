@@ -99,6 +99,8 @@ GUI
 - [x] 9.10 Hero: non-repeating tagline; About / Résumé / Get in touch CTAs
 - [x] 9.11 One "this site is also a terminal" teaser card with a short looping demo
 - [x] 9.12 Mobile header: scrollable nav with affordance, terminal switch visible
+- [x] 9.13a Wider `/home` (960px), 3-up projects, header constrained to 1200px
+- [ ] 9.18 One-time "this site is also a terminal" popover under the header terminal button (compact demo, open/later); accent dot until the terminal is tried; compact on mobile; analytics events
 - [x] 9.13 Polish: project grid gap, tag contrast, replace the "Rust" suggested prompt
 
 Mobile
