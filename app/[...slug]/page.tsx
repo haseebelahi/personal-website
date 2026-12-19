@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 
 import { Markdown } from '@/components/output/Markdown'
 import { SiteShell } from '@/components/site/SiteShell'
+import { TerminalLink } from '@/components/site/TerminalLink'
 import { allContentSlugs, findBySlug, getNavigation } from '@/lib/content'
 import { isDir } from '@/lib/vfs/types'
 
@@ -73,9 +74,9 @@ export default async function ContentPage({ params }: PageParams) {
               </span>
             ))}
           </nav>
-          <Link href={terminalHref} className={styles.openTerminal}>
+          <TerminalLink href={terminalHref} className={styles.openTerminal}>
             open in terminal ↗
-          </Link>
+          </TerminalLink>
         </header>
 
         {isDir(node) ? (

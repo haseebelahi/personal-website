@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { NavItem } from '@/lib/content'
 import { writeMode } from '@/lib/mode'
@@ -28,6 +28,37 @@ export function SiteShell({
   const [chatOpen, setChatOpen] = useState(false)
   const pathname = usePathname()
   const router = useRouter()
+  const navRef = useRef<HTMLElement>(null)
+  // Edge fades on the scrollable nav: a quiet cue that there is more to the
+  // right (or left) when the header cannot fit every link.
+  const [navFade, setNavFade] = useState({ left: false, right: false })
+
+  const updateNavFade = useCallback(() => {
+    const el = navRef.current
+    if (!el) return
+    const left = el.scrollLeft > 2
+    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 2
+    setNavFade((previous) =>
+      previous.left === left && previous.right === right ? previous : { left, right },
+    )
+  }, [])
+
+  useEffect(() => {
+    const el = navRef.current
+    if (!el) return
+    updateNavFade()
+    el.addEventListener('scroll', updateNavFade, { passive: true })
+    const observer = new ResizeObserver(updateNavFade)
+    observer.observe(el)
+    return () => {
+      el.removeEventListener('scroll', updateNavFade)
+      observer.disconnect()
+    }
+  }, [updateNavFade])
+
+  useEffect(() => {
+    updateNavFade()
+  }, [pathname, updateNavFade])
 
   const toTerminal = useCallback(() => {
     // Remember the choice, so the redirect on `/` stops sending them here.
@@ -42,7 +73,13 @@ export function SiteShell({
           haseeb
         </Link>
 
-        <nav className={styles.nav}>
+        <nav
+          ref={navRef}
+          className={styles.nav}
+          aria-label="Primary"
+          data-fade-left={navFade.left || undefined}
+          data-fade-right={navFade.right || undefined}
+        >
           {nav.map((item) => (
             <Link
               key={item.href}
@@ -69,8 +106,10 @@ export function SiteShell({
             className={styles.terminalSwitch}
             onClick={toTerminal}
             title="This site is also a working shell"
+            aria-label="Open the terminal"
           >
-            <span aria-hidden>❯</span> terminal
+            <span aria-hidden>❯</span>
+            <span className={styles.terminalLabel}>terminal</span>
           </button>
         </div>
       </header>
