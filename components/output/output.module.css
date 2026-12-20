@@ -182,13 +182,14 @@
   flex-wrap: wrap;
 }
 
-/* The portrait is Braille art. JetBrains Mono lacks Braille glyphs, so the
-   browser falls back to the system Braille face (uniform 9.57px advance at
-   14px on macOS); 12.4px brings a cell to ~8.48px, matching the terminal's
-   8.4px mono cell, and 28 columns fit beside the info block at 722px. */
+/* Braille art uses the --braille face (0.7em exact advance): 12px gives an
+   8.4px cell — exactly the terminal's mono cell — so 28 columns = 235.2px and
+   with the 2ch gap sit beside the 462px info block at the 722px dock width.
+   16 rows × 14.7px = 235.2px, so the dot grid is square. */
 .split .art {
   flex: none;
-  font-size: 12.4px;
+  font-family: var(--braille);
+  font-size: 12px;
   line-height: 14.7px;
 }
 

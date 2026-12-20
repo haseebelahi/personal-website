@@ -32,8 +32,6 @@ const CSP = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // next/image serves AVIF where the browser accepts it, WebP otherwise.
-  images: { formats: ['image/avif', 'image/webp'] },
   // Dev only: hosts other than localhost (a phone on the LAN or Tailscale)
   // are blocked from dev assets, so the page renders but never hydrates.
   // Comma-separated in ALLOWED_DEV_ORIGINS; ignored by `next build`.

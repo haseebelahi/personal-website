@@ -1,0 +1,73 @@
+/* Braille portrait as live text. Cells use the `--braille` face (a 2.6 KB
+   Braille-only webfont first, system Braille fonts as fallback), whose advance
+   is an exact 0.7em, so sizes are set from that — not from `ch` of the site
+   mono. The box has a fixed width/height up front, so there is no layout shift
+   if the face arrives after first paint. */
+
+.portrait {
+  position: relative;
+  flex: none;
+  color: var(--accent);
+}
+
+.art {
+  display: block;
+  margin: 0;
+  color: inherit;
+  font-family: var(--braille);
+  font-weight: 400;
+  white-space: pre;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+}
+
+/* Hero: 126px square on desktop (28 cells × 0.7em × 6.43px = 126px;
+   16 rows × 7.875px = 126px), 100px square on phones. */
+.hero {
+  width: 126px;
+  height: 126px;
+}
+
+.hero .art {
+  font-size: 6.4286px;
+  line-height: 7.875px;
+  letter-spacing: 0;
+}
+
+@media (max-width: 640px) {
+  .hero {
+    width: 100px;
+    height: 100px;
+  }
+
+  .hero .art {
+    font-size: 5.102px;
+    line-height: 6.25px;
+  }
+}
+
+/* About page: 230px square. */
+.about {
+  width: 230px;
+  height: 230px;
+}
+
+.about .art {
+  font-size: 11.7347px;
+  line-height: 14.375px;
+  letter-spacing: 0;
+}
+
+/* One slow fade-in on load; nothing loops. Reduced motion gets it instantly. */
+@media (prefers-reduced-motion: no-preference) {
+  .portrait {
+    animation: portrait-in 450ms ease-out both;
+  }
+
+  @keyframes portrait-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
