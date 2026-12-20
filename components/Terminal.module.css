@@ -615,3 +615,114 @@
     min-width: 600px;
   }
 }
+
+
+/* --- Light theme: a paper window on a warm desk --------------------------- */
+
+:global([data-theme='light']) .desk {
+  background: radial-gradient(120% 85% at 50% 0%, #f8f5f0 0%, #f1ede6 52%, #e9e4db 100%);
+}
+
+:global([data-theme='light']) .frame {
+  background: #fffdfa;
+  border-color: #ddd6cb;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(74, 58, 38, 0.06),
+    0 16px 36px -16px rgba(74, 58, 38, 0.22),
+    0 44px 80px -44px rgba(74, 58, 38, 0.2);
+}
+
+@media (max-width: 700px) {
+  :global([data-theme='light']) .frame {
+    box-shadow: none;
+  }
+}
+
+:global([data-theme='light']) .titlebar {
+  background: linear-gradient(#f9f6f1, #f4f0e9);
+  border-bottom-color: #e9e3da;
+}
+
+:global([data-theme='light']) .title {
+  color: #6e685f;
+}
+
+/* Traffic lights tuned for a light title bar: slightly deeper, with a hairline
+   ring so they keep their shape against the warm chrome. */
+:global([data-theme='light']) .lights i {
+  box-shadow: inset 0 0 0 0.5px rgba(60, 45, 25, 0.18);
+}
+:global([data-theme='light']) .lights i:first-child {
+  background: #ec6a5e;
+}
+:global([data-theme='light']) .lights i:nth-child(2) {
+  background: #f2bd4b;
+}
+:global([data-theme='light']) .lights i:last-child {
+  background: #5ec269;
+}
+
+:global([data-theme='light']) .pageButton,
+:global([data-theme='light']) .themeButton {
+  color: #5c5952;
+  background: #fffdfa;
+  border-color: #ddd6cb;
+}
+:global([data-theme='light']) .pageButton:hover,
+:global([data-theme='light']) .themeButton:hover {
+  color: var(--accent);
+  border-color: var(--accent-line);
+}
+
+:global([data-theme='light']) .welcome {
+  background: #fffdfa;
+  border-color: #e6e0d6;
+  box-shadow: 0 1px 2px rgba(74, 58, 38, 0.04);
+}
+
+:global([data-theme='light']) .step {
+  background: #f6f2ec;
+  border-color: #e2dbd0;
+}
+:global([data-theme='light']) .step:hover,
+:global([data-theme='light']) .step:focus-visible {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+}
+
+:global([data-theme='light']) .hintCmd {
+  background: #f6f2ec;
+  border-color: #e2dbd0;
+}
+
+/* Chat composer: warm paper with a soft accent edge, not a peach wireframe. */
+:global([data-theme='light']) .chatBox {
+  background: #fdf9f5;
+  border-color: #ead2c3;
+  box-shadow: 0 1px 2px rgba(74, 58, 38, 0.04);
+}
+:global([data-theme='light']) .chatBox.agentCodex {
+  background: #faf7fe;
+  border-color: #ddc9f3;
+}
+
+:global([data-theme='light']) .hintbar {
+  background: #f7f4ee;
+  border-top-color: #e8e2d8;
+}
+
+:global([data-theme='light']) .hintChip,
+:global([data-theme='light']) .hintExit {
+  color: #4f4b44;
+  background: #fffdfa;
+  border-color: #ddd6cb;
+}
+:global([data-theme='light']) .hintChip:hover,
+:global([data-theme='light']) .hintChip:focus-visible,
+:global([data-theme='light']) .hintExit:hover,
+:global([data-theme='light']) .hintExit:focus-visible {
+  color: var(--accent);
+  background: #fdf7f2;
+  border-color: var(--accent-line);
+}

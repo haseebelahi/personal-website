@@ -278,3 +278,28 @@
   color: var(--agent-accent);
   border-color: var(--agent-line);
 }
+
+
+/* --- Light theme: assistant cards in warm paper --------------------------- */
+
+:global([data-theme='light']) .agentBox {
+  background: #fdf9f5;
+  border-color: #e6e0d6;
+  box-shadow: 0 1px 2px rgba(74, 58, 38, 0.04);
+}
+:global([data-theme='light']) .agentBox.agentClaude {
+  border-color: #ead2c3;
+}
+:global([data-theme='light']) .agentBox.agentCodex {
+  background: #faf7fe;
+  border-color: #ddc9f3;
+}
+:global([data-theme='light']) .agentExample {
+  background: #fffdfa;
+  border-color: #e2dbd0;
+}
+:global([data-theme='light']) .agentExample:hover,
+:global([data-theme='light']) .agentExample:focus-visible {
+  background: var(--accent-soft);
+  border-color: var(--agent-line);
+}
