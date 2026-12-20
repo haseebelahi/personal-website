@@ -126,6 +126,12 @@
   --braille: 'Haseeb Braille', 'Apple Braille', 'Segoe UI Symbol',
     'Noto Sans Symbols 2', 'Noto Sans Symbols', 'DejaVu Sans Mono',
     'DejaVu Sans', Symbola, sans-serif;
+
+  /* Braille line-height: measured dot pitch within a line is 0.25em vertically
+     (horizontal within-cell is 0.267em, so the face's dots are already ~7%
+     taller than wide). 1em makes the pitch across the line break 4 × 0.25em =
+     the within-line pitch, so all 64 dot rows are evenly spaced. */
+  --braille-lh: 1;
 }
 
 @font-face {

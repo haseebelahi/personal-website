@@ -185,12 +185,13 @@
 /* Braille art uses the --braille face (0.7em exact advance): 12px gives an
    8.4px cell — exactly the terminal's mono cell — so 28 columns = 235.2px and
    with the 2ch gap sit beside the 462px info block at the 722px dock width.
-   16 rows × 14.7px = 235.2px, so the dot grid is square. */
+   22 rows × 12px × --braille-lh (1) = 264px, so the dot rows are evenly
+   spaced across line breaks. */
 .split .art {
   flex: none;
   font-family: var(--braille);
   font-size: 12px;
-  line-height: 14.7px;
+  line-height: var(--braille-lh);
 }
 
 /* --- Assistant start screen --------------------------------------------- */
