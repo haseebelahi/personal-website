@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
 import { notFound, permanentRedirect } from 'next/navigation'
 
@@ -77,6 +78,8 @@ export default async function ContentPage({ params }: PageParams) {
 
   const title = typeof node.meta.title === 'string' ? node.meta.title : node.name
   const jsonLd = contentJsonLd(slug, node)
+  // The About page leads with the portrait; every other page is text only.
+  const isAbout = slug.length === 1 && slug[0] === 'about'
   // Deep-links back into the shell with the equivalent command already run.
   const terminalHref = isDir(node)
     ? `/terminal?c=${encodeURIComponent(`ls ${node.path}`)}`
@@ -104,6 +107,17 @@ export default async function ContentPage({ params }: PageParams) {
             open in terminal ↗
           </TerminalLink>
         </header>
+
+        {isAbout ? (
+          <Image
+            src="/haseeb.jpg"
+            alt="Haseeb Elahi"
+            width={160}
+            height={160}
+            sizes="160px"
+            className={styles.portrait}
+          />
+        ) : null}
 
         {isDir(node) ? (
           <>

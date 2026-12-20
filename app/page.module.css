@@ -20,6 +20,30 @@
   align-items: flex-start;
 }
 
+/* Portrait beside the name: 96px on desktop, 72px on phones. */
+.identity {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+}
+
+.identityText {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.avatar {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+}
+
 .name {
   color: var(--fg);
   font-size: clamp(1.9rem, 6vw, 2.6rem);
@@ -253,6 +277,21 @@
   font-size: 0.9375rem;
   line-height: 1.55;
   text-wrap: pretty;
+}
+
+@media (max-width: 640px) {
+  .identity {
+    gap: 14px;
+  }
+
+  .identityText {
+    gap: 10px;
+  }
+
+  .avatar {
+    width: 72px;
+    height: 72px;
+  }
 }
 
 @media (max-width: 480px) {

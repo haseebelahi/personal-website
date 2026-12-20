@@ -86,12 +86,8 @@ export function personJsonLd() {
     jobTitle: text(identity.role),
     description: text(identity.description) ?? text(identity.tagline),
     url: `${base}/`,
-    image: {
-      '@type': 'ImageObject',
-      url: `${base}/opengraph-image`,
-      width: 1200,
-      height: 630,
-    },
+    // The portrait, not the OG card: og:image stays the /opengraph-image card.
+    image: `${base}/haseeb.jpg`,
     ...(employer
       ? {
           worksFor: {

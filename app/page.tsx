@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
 
 import { JsonLd } from '@/components/site/JsonLd'
@@ -65,19 +66,31 @@ export default function Home() {
       <SiteShell nav={nav}>
         <div className={styles.page}>
           <section className={styles.hero} data-terminal-hint-hero>
-            <h1 className={styles.name}>Haseeb Elahi</h1>
-            <p className={styles.role}>
-              {text(identity.role) ?? 'Engineer'}
-              {current ? (
-                <>
-                  {' · '}
-                  <Link href={`/${current.slug}`}>{text(current.meta.title)}</Link>
-                </>
-              ) : null}
-              {text(identity.location) ? (
-                <span className={styles.location}> · {text(identity.location)}</span>
-              ) : null}
-            </p>
+            <div className={styles.identity}>
+              <Image
+                src="/haseeb.jpg"
+                alt="Haseeb Elahi"
+                width={96}
+                height={96}
+                sizes="(max-width: 640px) 72px, 96px"
+                className={styles.avatar}
+              />
+              <div className={styles.identityText}>
+                <h1 className={styles.name}>Haseeb Elahi</h1>
+                <p className={styles.role}>
+                  {text(identity.role) ?? 'Engineer'}
+                  {current ? (
+                    <>
+                      {' · '}
+                      <Link href={`/${current.slug}`}>{text(current.meta.title)}</Link>
+                    </>
+                  ) : null}
+                  {text(identity.location) ? (
+                    <span className={styles.location}> · {text(identity.location)}</span>
+                  ) : null}
+                </p>
+              </div>
+            </div>
             <p className={styles.pitch}>{text(identity.tagline) ?? TAGLINE}</p>
 
             <div className={styles.heroActions}>
