@@ -131,8 +131,8 @@ A11y & SEO
 - [x] 10.5 Post-deploy smoke: Lighthouse, chat, rate-limit trip, analytics events (vercel.app run done: all green except chat, which automation can't pass through Turnstile; needs one manual message)
 
 ## Deferred to v1.1
-- ASCII portrait for `neofetch` (O6), photo
-- Light-theme terminal framing
+- [x] Braille portrait for `neofetch` (O6); photo on `/` and `/about`; photo as JSON-LD Person.image
+- [x] Light-theme terminal framing (warm paper frame, light Monaco theme)
 - [x] Shell: `oldpwd` within one line, completion after `;`/`&&`, per-command `complete()` hooks
 - Tests for chat route and components
 - [x] JSON-LD (Person + WebSite on `/`, SoftwareSourceCode on projects)
