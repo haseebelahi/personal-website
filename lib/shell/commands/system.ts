@@ -8,26 +8,10 @@ import { lookup } from '../../vfs/resolve.ts'
 import { ok, span } from '../output.ts'
 import type { Span } from '../output.ts'
 import type { Command, CommandContext } from '../registry.ts'
-
-/**
- * Placeholder monogram. Replace with a real ASCII portrait — see SPEC.md O6.
- *
- * Deliberately pure ASCII: box-drawing and block glyphs are not in the mono
- * font and get substituted at other advance widths, which visibly warps art
- * that assumes a uniform grid.
- */
-const LOGO = [
-  ".-----------------.",
-  "|  _   _          |",
-  "| | | | |         |",
-  "| | |_| |         |",
-  "| |  _  |         |",
-  "| |_| |_|         |",
-  "|                 |",
-  "|  haseeb@web >_  |",
-  "'-----------------'",
-]
-
+// ASCII portrait of Haseeb, generated from public/haseeb.jpg. See
+// scripts/generate-portrait.mjs; deliberately pure ASCII so every cell has
+// the mono font's exact advance width.
+import { PORTRAIT } from '../portrait.ts'
 
 function countTree(root: VDir): { files: number; dirs: number } {
   let dirs = 0
@@ -105,6 +89,6 @@ export const neofetch: Command = {
       ],
     ]
 
-    return ok({ kind: 'split', left: LOGO, right, leftTone: 'accent' })
+    return ok({ kind: 'split', left: PORTRAIT, right, leftTone: 'accent' })
   },
 }

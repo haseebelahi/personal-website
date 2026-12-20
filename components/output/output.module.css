@@ -177,14 +177,19 @@
    not depend on box-drawing glyphs sharing the mono font's metrics. */
 .split {
   display: flex;
-  gap: 3ch;
-  align-items: center;
+  gap: 2ch;
+  align-items: flex-start; /* real neofetch: art starts level with the info block */
   flex-wrap: wrap;
 }
 
+/* The portrait is Braille art. JetBrains Mono lacks Braille glyphs, so the
+   browser falls back to the system Braille face (uniform 9.57px advance at
+   14px on macOS); 12.4px brings a cell to ~8.48px, matching the terminal's
+   8.4px mono cell, and 28 columns fit beside the info block at 722px. */
 .split .art {
   flex: none;
-  line-height: 1.05;
+  font-size: 12.4px;
+  line-height: 14.7px;
 }
 
 /* --- Assistant start screen --------------------------------------------- */

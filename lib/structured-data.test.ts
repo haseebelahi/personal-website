@@ -23,7 +23,7 @@ test('home JSON-LD is a Person plus a WebSite built from content', () => {
   assert.equal((person.worksFor as { name: string }).name, 'Manifest Global')
   assert.equal((person.address as { addressLocality: string }).addressLocality, 'Lahore')
   assert.equal((person.address as { addressCountry: string }).addressCountry, 'Pakistan')
-  assert.match(String((person.image as { url: string }).url), /\/opengraph-image$/)
+  assert.match(String(person.image), /\/haseeb\.jpg$/)
   assert.ok((person.sameAs as string[]).length >= 4)
   assert.equal(site.name, 'haseebelahi.dev')
 })
