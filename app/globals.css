@@ -117,6 +117,24 @@
   /* The terminal face, named so prose contexts can switch back to it. */
   --mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Consolas,
     monospace;
+
+  /* Braille art (neofetch portrait, site portrait). `Haseeb Braille` is a
+     2.6 KB Noto Sans Symbols 2 subset (OFL) with just U+2800–28FF: truly blank
+     blanks and an exact 0.7em uniform advance in every engine, so the dot grid
+     and sizing are deterministic. The rest of the stack covers Braille glyphs
+     on macOS/iOS, Windows, Android/Linux if the webfont cannot load. */
+  --braille: 'Haseeb Braille', 'Apple Braille', 'Segoe UI Symbol',
+    'Noto Sans Symbols 2', 'Noto Sans Symbols', 'DejaVu Sans Mono',
+    'DejaVu Sans', Symbola, sans-serif;
+}
+
+@font-face {
+  font-family: 'Haseeb Braille';
+  src: url('/fonts/braille.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+2800-28FF;
 }
 
 /* --- Reset -------------------------------------------------------------- */

@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
 import Link from 'next/link'
 
 import { JsonLd } from '@/components/site/JsonLd'
+import { Portrait } from '@/components/site/Portrait'
 import { SiteShell } from '@/components/site/SiteShell'
 import { TerminalTeaser } from '@/components/site/TerminalTeaser'
 import { getFilesystem, getIdentity, getNavigation } from '@/lib/content'
@@ -67,14 +67,7 @@ export default function Home() {
         <div className={styles.page}>
           <section className={styles.hero} data-terminal-hint-hero>
             <div className={styles.identity}>
-              <Image
-                src="/haseeb.jpg"
-                alt="Haseeb Elahi"
-                width={96}
-                height={96}
-                sizes="(max-width: 640px) 72px, 96px"
-                className={styles.avatar}
-              />
+              <Portrait variant="hero" />
               <div className={styles.identityText}>
                 <h1 className={styles.name}>Haseeb Elahi</h1>
                 <p className={styles.role}>

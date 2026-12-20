@@ -1,5 +1,6 @@
 /**
- * Generates the Braille portrait used by `neofetch` from scripts/portrait-source.webp.
+ * Generates the Braille portrait used by `neofetch` and the site's Portrait
+ * component from scripts/portrait-source.webp.
  *
  *   node scripts/generate-portrait.mjs
  *

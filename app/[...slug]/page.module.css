@@ -61,18 +61,6 @@
   font-weight: 700;
 }
 
-/* About page portrait; the 1px border keeps the dark circle composed on the
-   light theme too. */
-.portrait {
-  flex: none;
-  width: 160px;
-  height: 160px;
-  object-fit: cover;
-  background: var(--bg-raised);
-  border: 1px solid var(--border);
-  border-radius: 50%;
-}
-
 /* Directory descriptions are prose, not labels. */
 .indexDescription {
   max-width: 34em;
