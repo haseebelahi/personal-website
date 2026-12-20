@@ -11,10 +11,17 @@
  * shoulders. Keeping the keyed crop here makes this script reproducible from
  * the repo alone — public/haseeb.jpg has the backdrop baked in.
  *
- * 28 columns × 16 rows: each Braille cell (U+2800–U+28FF) packs 2×4 dots, so
- * the art is a 56×64-dot bitmap, dithered with Atkinson error diffusion on a
+ * 28 columns × 22 rows: each Braille cell (U+2800–U+28FF) packs 2×4 dots, so
+ * the art is a 56×88-dot bitmap, dithered with Atkinson error diffusion on a
  * contrast-stretched, sharpened grayscale crop. Transparent pixels produce
  * no dots, so the backdrop is empty rather than noise.
+ *
+ * The dot grid is NOT square in the rendering font: horizontal pitch is
+ * 0.35em per dot column (advance 0.7em / 2) while vertical pitch is 0.25em
+ * per dot row (line-height 1em / 4), so the font's dot cell is 0.35 × 0.25em.
+ * At 28 columns the art is 19.6em wide; the 300×343 source wants 19.6 × 343/300
+ * = 22.4em tall → 22 rows (22em, aspect 1.122). The source is resampled to
+ * 56×88 with fit:'fill' so each dot samples a non-square region.
  *
  * Glyphs: JetBrains Mono has no Braille glyphs; browsers fall back to the
  * system Braille face, whose 256 patterns all share one advance (9.57px at
@@ -37,7 +44,7 @@ const SOURCE = path.join(ROOT, 'scripts/portrait-source.webp')
 const TARGET = path.join(ROOT, 'lib/shell/portrait.ts')
 
 const COLS = 28
-const ROWS = 16
+const ROWS = 22
 // Levels: backdrop alpha is 0 → black → no dots; hair sits just above the
 // black point; highlights cap at white. Gamma opens the midtones.
 const BLACK = 36
