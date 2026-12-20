@@ -1,13 +1,26 @@
 /**
- * Generates the ASCII portrait used by `neofetch` from public/haseeb.jpg.
+ * Generates the Braille portrait used by `neofetch` from scripts/portrait-source.webp.
  *
  *   node scripts/generate-portrait.mjs
  *
  * Writes lib/shell/portrait.ts (commit the result; nothing runs at runtime).
- * 24 columns × 14 rows: 24 columns leaves room for the info block beside it in
- * the terminal frame (30 wrapped), and the split renders at line-height 1.05,
- * so 24×14 cells is almost exactly a square crop. Dark-to-bright ramp tuned
- * for the dark terminal background.
+ *
+ * `portrait-source.webp` is the approved photo toned over the dark studio
+ * backdrop with its background removed (alpha), cropped tight to head and
+ * shoulders. Keeping the keyed crop here makes this script reproducible from
+ * the repo alone — public/haseeb.jpg has the backdrop baked in.
+ *
+ * 28 columns × 16 rows: each Braille cell (U+2800–U+28FF) packs 2×4 dots, so
+ * the art is a 56×64-dot bitmap, dithered with Atkinson error diffusion on a
+ * contrast-stretched, sharpened grayscale crop. Transparent pixels produce
+ * no dots, so the backdrop is empty rather than noise.
+ *
+ * Glyphs: JetBrains Mono has no Braille glyphs; browsers fall back to the
+ * system Braille face, whose 256 patterns all share one advance (9.57px at
+ * 14px on macOS). output.module.css scales the split art to 12.4px so the
+ * cell is ~8.48px — essentially the terminal's 8.4px mono cell — and 28
+ * columns sit beside the info block at the 722px terminal width.
+ *
  * sharp is already present as Next's optional image dependency.
  */
 
@@ -19,48 +32,113 @@ const require = createRequire(import.meta.url)
 const sharp = require('sharp')
 
 const ROOT = path.resolve(import.meta.dirname, '..')
-const SOURCE = path.join(ROOT, 'public/haseeb.jpg')
+const SOURCE = path.join(ROOT, 'scripts/portrait-source.webp')
 const TARGET = path.join(ROOT, 'lib/shell/portrait.ts')
 
-const COLS = 25
-const ROWS = 14
-// Square crop in source pixels (560×560): full head, hair to beard.
-const CROP = { left: 40, top: 40, width: 480, height: 480 }
-// Levels: the warm dark backdrop sits below `black` (→ space), highlights cap
-// at `white`; gamma lifts hair and beard detail out of the shadows.
-const BLACK = 35
-const WHITE = 195
-const GAMMA = 0.72
-const SHARPEN = 1.2
-const RAMP = ' .:-=+*#%@'
+const COLS = 28
+const ROWS = 16
+// Levels: backdrop alpha is 0 → black → no dots; hair sits just above the
+// black point; highlights cap at white. Gamma opens the midtones.
+const BLACK = 36
+const WHITE = 162
+const GAMMA = 0.66
+const SHARPEN = 2.0
 
-const { data, info } = await sharp(SOURCE)
-  .extract(CROP)
-  .greyscale()
+// Braille dot bit for (dx ∈ 0..1, dy ∈ 0..3) inside one cell.
+const BITS = [
+  [0, 0, 0x01],
+  [0, 1, 0x02],
+  [0, 2, 0x04],
+  [1, 0, 0x08],
+  [1, 1, 0x10],
+  [1, 2, 0x20],
+  [0, 3, 0x40],
+  [1, 3, 0x80],
+]
+
+const DOT_W = COLS * 2
+const DOT_H = ROWS * 4
+
+const { data, info } = await sharp(SOURCE).raw().toBuffer({ resolveWithObject: true })
+const W = info.width
+const H = info.height
+const C = info.channels
+if (C !== 4) throw new Error(`expected RGBA portrait source, got ${C} channels`)
+
+// Premultiply luminance by alpha, so the removed background is pure black.
+const gray = Buffer.alloc(W * H)
+for (let i = 0; i < W * H; i++) {
+  const r = data[i * C]
+  const g = data[i * C + 1]
+  const b = data[i * C + 2]
+  const a = data[i * C + 3] / 255
+  const lum = 0.299 * r + 0.587 * g + 0.114 * b
+  gray[i] = Math.round(lum * a)
+}
+
+const { data: small, info: sinfo } = await sharp(gray, {
+  raw: { width: W, height: H, channels: 1 },
+})
   .sharpen({ sigma: SHARPEN })
-  .resize(COLS, ROWS, { fit: 'fill', kernel: 'lanczos3' })
+  .resize(DOT_W, DOT_H, { fit: 'fill', kernel: 'lanczos3' })
   .raw()
   .toBuffer({ resolveWithObject: true })
 
-const lines = []
-for (let y = 0; y < ROWS; y++) {
-  let line = ''
-  for (let x = 0; x < COLS; x++) {
-    const i = (y * COLS + x) * info.channels
-    let t = (data[i] - BLACK) / (WHITE - BLACK)
+const channels = sinfo.channels
+const buf = new Float32Array(DOT_W * DOT_H)
+for (let y = 0; y < DOT_H; y++) {
+  for (let x = 0; x < DOT_W; x++) {
+    const L = small[(y * DOT_W + x) * channels]
+    let t = (L - BLACK) / (WHITE - BLACK)
     t = Math.max(0, Math.min(1, t))
-    t = Math.pow(t, GAMMA)
-    line += RAMP[Math.round(t * (RAMP.length - 1))]
+    buf[y * DOT_W + x] = Math.pow(t, GAMMA)
+  }
+}
+
+// Atkinson error diffusion: 6/8 of the error spread to neighbours — higher
+// contrast and less grain than Floyd–Steinberg at this dot resolution.
+const on = new Uint8Array(DOT_W * DOT_H)
+const at = (x, y) => (x < 0 || y < 0 || x >= DOT_W || y >= DOT_H ? -1 : y * DOT_W + x)
+for (let y = 0; y < DOT_H; y++) {
+  for (let x = 0; x < DOT_W; x++) {
+    const i = y * DOT_W + x
+    const out = buf[i] >= 0.5 ? 1 : 0
+    on[i] = out
+    const e = (buf[i] - out) / 8
+    if (e === 0) continue
+    for (const [dx, dy] of [
+      [1, 0],
+      [2, 0],
+      [-1, 1],
+      [0, 1],
+      [1, 1],
+      [0, 2],
+    ]) {
+      const j = at(x + dx, y + dy)
+      if (j >= 0) buf[j] += e
+    }
+  }
+}
+
+const lines = []
+for (let cy = 0; cy < ROWS; cy++) {
+  let line = ''
+  for (let cx = 0; cx < COLS; cx++) {
+    let code = 0x2800
+    for (const [dx, dy, bit] of BITS) {
+      if (on[(cy * 4 + dy) * DOT_W + cx * 2 + dx]) code |= bit
+    }
+    line += String.fromCodePoint(code)
   }
   lines.push(line)
 }
 
 const output = `/**
- * ASCII portrait for \`neofetch\`.
+ * Braille portrait for \`neofetch\`.
  *
- * Generated from public/haseeb.jpg by scripts/generate-portrait.mjs — do not
- * edit by hand; rerun the script after the photo changes.
- * ${COLS} columns × ${ROWS} rows, ramp dark → bright: \`${RAMP}\`.
+ * Generated from scripts/portrait-source.webp by scripts/generate-portrait.mjs
+ * — do not edit by hand; rerun the script after the photo or crop changes.
+ * ${COLS} columns × ${ROWS} rows (${DOT_W}×${DOT_H} dots), Atkinson-dithered.
  */
 export const PORTRAIT: string[] = [
 ${lines.map((line) => `  ${JSON.stringify(line)},`).join('\n')}
