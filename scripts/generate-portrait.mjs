@@ -5,6 +5,8 @@
  *   node scripts/generate-portrait.mjs
  *
  * Writes lib/shell/portrait.ts (commit the result; nothing runs at runtime).
+ * Exports PORTRAIT (light dots for dark/retro themes) and PORTRAIT_INK
+ * (inverted: dark-feature dots for the light theme).
  *
  * `portrait-source.webp` is the approved photo toned over the dark studio
  * backdrop with its background removed (alpha), cropped tight to head and
@@ -15,6 +17,10 @@
  * the art is a 56×88-dot bitmap, dithered with Atkinson error diffusion on a
  * contrast-stretched, sharpened grayscale crop. Transparent pixels produce
  * no dots, so the backdrop is empty rather than noise.
+ *
+ * The inverted variant lights dots where the photo is dark (hair, beard,
+ * glasses) and leaves skin mostly empty, so it reads as ink on paper. Alpha
+ * is preserved as a hard mask and transparent pixels stay empty.
  *
  * The dot grid is NOT square in the rendering font: horizontal pitch is
  * 0.35em per dot column (advance 0.7em / 2) while vertical pitch is 0.25em
@@ -52,6 +58,13 @@ const WHITE = 162
 const GAMMA = 0.66
 const SHARPEN = 2.0
 
+// Ink-on-paper levels for the inverted luminance. Black point rejects the
+// bright skin; white point saturates hair/beard; gamma darkens midtones so
+// shadow masses read solid while skin gets only light dither shading.
+const INK_BLACK = 148
+const INK_WHITE = 215
+const INK_GAMMA = 1.45
+
 // Braille dot bit for (dx ∈ 0..1, dy ∈ 0..3) inside one cell.
 const BITS = [
   [0, 0, 0x01],
@@ -75,6 +88,8 @@ if (C !== 4) throw new Error(`expected RGBA portrait source, got ${C} channels`)
 
 // Premultiply luminance by alpha, so the removed background is pure black.
 const gray = Buffer.alloc(W * H)
+const inkGray = Buffer.alloc(W * H)
+const alphaBuf = Buffer.alloc(W * H)
 for (let i = 0; i < W * H; i++) {
   const r = data[i * C]
   const g = data[i * C + 1]
@@ -82,64 +97,96 @@ for (let i = 0; i < W * H; i++) {
   const a = data[i * C + 3] / 255
   const lum = 0.299 * r + 0.587 * g + 0.114 * b
   gray[i] = Math.round(lum * a)
+  // Inverted: dark features become bright dots. Transparent pixels stay black
+  // and the resized alpha below masks the whole outside so no dots can appear.
+  inkGray[i] = a > 0 ? Math.round(255 - lum) : 0
+  alphaBuf[i] = Math.round(a * 255)
 }
 
-const { data: small, info: sinfo } = await sharp(gray, {
+const dotFilter = (channel) =>
+  sharp(channel, { raw: { width: W, height: H, channels: 1 } })
+    .sharpen({ sigma: SHARPEN })
+    .resize(DOT_W, DOT_H, { fit: 'fill', kernel: 'lanczos3' })
+    .raw()
+    .toBuffer({ resolveWithObject: true })
+
+const { data: small, info: sinfo } = await dotFilter(gray)
+const { data: inkSmall, info: iinfo } = await dotFilter(inkGray)
+const { data: maskSmall, info: minfo } = await sharp(alphaBuf, {
   raw: { width: W, height: H, channels: 1 },
 })
-  .sharpen({ sigma: SHARPEN })
   .resize(DOT_W, DOT_H, { fit: 'fill', kernel: 'lanczos3' })
   .raw()
   .toBuffer({ resolveWithObject: true })
 
 const channels = sinfo.channels
 const buf = new Float32Array(DOT_W * DOT_H)
+const inkBuf = new Float32Array(DOT_W * DOT_H)
+const mask = new Uint8Array(DOT_W * DOT_H)
 for (let y = 0; y < DOT_H; y++) {
   for (let x = 0; x < DOT_W; x++) {
-    const L = small[(y * DOT_W + x) * channels]
+    const i = y * DOT_W + x
+    const L = small[i * channels]
     let t = (L - BLACK) / (WHITE - BLACK)
     t = Math.max(0, Math.min(1, t))
-    buf[y * DOT_W + x] = Math.pow(t, GAMMA)
+    buf[i] = Math.pow(t, GAMMA)
+
+    const IL = inkSmall[i * iinfo.channels]
+    let it = (IL - INK_BLACK) / (INK_WHITE - INK_BLACK)
+    it = Math.max(0, Math.min(1, it))
+    const alpha = maskSmall[i * minfo.channels]
+    mask[i] = alpha >= 128 ? 1 : 0
+    inkBuf[i] = Math.pow(it, INK_GAMMA) * (alpha / 255)
   }
 }
 
 // Atkinson error diffusion: 6/8 of the error spread to neighbours — higher
 // contrast and less grain than Floyd–Steinberg at this dot resolution.
-const on = new Uint8Array(DOT_W * DOT_H)
-const at = (x, y) => (x < 0 || y < 0 || x >= DOT_W || y >= DOT_H ? -1 : y * DOT_W + x)
-for (let y = 0; y < DOT_H; y++) {
-  for (let x = 0; x < DOT_W; x++) {
-    const i = y * DOT_W + x
-    const out = buf[i] >= 0.5 ? 1 : 0
-    on[i] = out
-    const e = (buf[i] - out) / 8
-    if (e === 0) continue
-    for (const [dx, dy] of [
-      [1, 0],
-      [2, 0],
-      [-1, 1],
-      [0, 1],
-      [1, 1],
-      [0, 2],
-    ]) {
-      const j = at(x + dx, y + dy)
-      if (j >= 0) buf[j] += e
+function dither(field, keep) {
+  const on = new Uint8Array(DOT_W * DOT_H)
+  const at = (x, y) => (x < 0 || y < 0 || x >= DOT_W || y >= DOT_H ? -1 : y * DOT_W + x)
+  for (let y = 0; y < DOT_H; y++) {
+    for (let x = 0; x < DOT_W; x++) {
+      const i = y * DOT_W + x
+      if (keep && !keep[i]) continue
+      const out = field[i] >= 0.5 ? 1 : 0
+      on[i] = out
+      const e = (field[i] - out) / 8
+      if (e === 0) continue
+      for (const [dx, dy] of [
+        [1, 0],
+        [2, 0],
+        [-1, 1],
+        [0, 1],
+        [1, 1],
+        [0, 2],
+      ]) {
+        const j = at(x + dx, y + dy)
+        if (j >= 0 && (!keep || keep[j])) field[j] += e
+      }
     }
   }
+  return on
 }
 
-const lines = []
-for (let cy = 0; cy < ROWS; cy++) {
-  let line = ''
-  for (let cx = 0; cx < COLS; cx++) {
-    let code = 0x2800
-    for (const [dx, dy, bit] of BITS) {
-      if (on[(cy * 4 + dy) * DOT_W + cx * 2 + dx]) code |= bit
+function toLines(on) {
+  const lines = []
+  for (let cy = 0; cy < ROWS; cy++) {
+    let line = ''
+    for (let cx = 0; cx < COLS; cx++) {
+      let code = 0x2800
+      for (const [dx, dy, bit] of BITS) {
+        if (on[(cy * 4 + dy) * DOT_W + cx * 2 + dx]) code |= bit
+      }
+      line += String.fromCodePoint(code)
     }
-    line += String.fromCodePoint(code)
+    lines.push(line)
   }
-  lines.push(line)
+  return lines
 }
+
+const lines = toLines(dither(buf))
+const inkLines = toLines(dither(inkBuf, mask))
 
 const output = `/**
  * Braille portrait for \`neofetch\`.
@@ -151,7 +198,14 @@ const output = `/**
 export const PORTRAIT: string[] = [
 ${lines.map((line) => `  ${JSON.stringify(line)},`).join('\n')}
 ]
+
+/** Inverted variant for the light theme: dots where the photo is dark. */
+export const PORTRAIT_INK: string[] = [
+${inkLines.map((line) => `  ${JSON.stringify(line)},`).join('\n')}
+]
 `
 writeFileSync(TARGET, output)
 console.log(`wrote ${path.relative(ROOT, TARGET)} (${COLS}×${ROWS})`)
 console.log(lines.join('\n'))
+console.log('\n--- ink ---\n')
+console.log(inkLines.join('\n'))

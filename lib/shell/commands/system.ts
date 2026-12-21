@@ -11,7 +11,7 @@ import type { Command, CommandContext } from '../registry.ts'
 // ASCII portrait of Haseeb, generated from public/haseeb.jpg. See
 // scripts/generate-portrait.mjs; deliberately pure ASCII so every cell has
 // the mono font's exact advance width.
-import { PORTRAIT } from '../portrait.ts'
+import { PORTRAIT, PORTRAIT_INK } from '../portrait.ts'
 
 function countTree(root: VDir): { files: number; dirs: number } {
   let dirs = 0
@@ -89,6 +89,12 @@ export const neofetch: Command = {
       ],
     ]
 
-    return ok({ kind: 'split', left: PORTRAIT, right, leftTone: 'accent' })
+    return ok({
+      kind: 'split',
+      left: PORTRAIT,
+      leftInk: PORTRAIT_INK,
+      right,
+      leftTone: 'accent',
+    })
   },
 }

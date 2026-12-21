@@ -24,6 +24,19 @@
 
 /* Hero: 126px wide on desktop (28 cells × 0.7em × 6.43px = 126px) and
    22 rows × 6.4286px × 1.0 = 141.43px → 142px tall. 100×113 on phones. */
+.inkArt {
+  display: none;
+  color: var(--portrait-ink);
+}
+
+:global([data-theme='light']) .lightArt {
+  display: none;
+}
+
+:global([data-theme='light']) .inkArt {
+  display: block;
+}
+
 .hero {
   width: 126px;
   height: 142px;
