@@ -11,12 +11,12 @@ import styles from './Portrait.module.css'
  * light-on-dark and inverted ink-on-paper variants are rendered, and CSS picks
  * one from `data-theme` — the server need not know the theme.
  */
-export function Portrait({ variant }: { variant: 'hero' | 'about' }) {
+export function Portrait() {
   return (
     <div
       role="img"
       aria-label="Portrait of Haseeb Elahi in Braille dots"
-      className={`${styles.portrait} ${variant === 'hero' ? styles.hero : styles.about}`}
+      className={`${styles.portrait} ${styles.hero}`}
     >
       <pre className={`${styles.art} ${styles.lightArt}`} aria-hidden="true">
         {PORTRAIT.join('\n')}
