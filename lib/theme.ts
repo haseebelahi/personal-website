@@ -41,6 +41,10 @@ function subscribe(onChange: () => void): () => void {
   }
 }
 
+export function nextTheme(theme: ThemeName): ThemeName {
+  return THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]
+}
+
 export function writeTheme(theme: ThemeName): void {
   document.documentElement.dataset.theme = theme
   try {

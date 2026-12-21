@@ -4,12 +4,39 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { trackThemeToggle } from '@/lib/analytics'
 import type { NavItem } from '@/lib/content'
+import { nextTheme, useTheme, writeTheme } from '@/lib/theme'
+import type { ThemeName } from '@/lib/shell/registry'
 
 import { ChatPanel } from './ChatPanel'
 import { enterTerminal, hasTriedTerminal, TRIED_EVENT } from './terminal'
 import { TerminalHint } from './TerminalHint'
 import styles from './SiteShell.module.css'
+
+function ThemeIcon({ theme }: { theme: ThemeName }) {
+  if (theme === 'light') {
+    return (
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.5" />
+        <path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
+      </svg>
+    )
+  }
+  if (theme === 'retro') {
+    return (
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="13" rx="2" />
+        <path d="M8 21h8M12 17v4M7 9h6M7 12h10" />
+      </svg>
+    )
+  }
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5Z" />
+    </svg>
+  )
+}
 
 /**
  * Chrome for the plain site: header navigation, a prominent switch to the
@@ -27,6 +54,8 @@ export function SiteShell({
   children: React.ReactNode
 }) {
   const [chatOpen, setChatOpen] = useState(false)
+  const theme = useTheme()
+  const upcomingTheme = nextTheme(theme)
   const pathname = usePathname()
   const router = useRouter()
   const navRef = useRef<HTMLElement>(null)
@@ -81,6 +110,12 @@ export function SiteShell({
     enterTerminal()
     router.push('/terminal')
   }, [router])
+
+  const toggleTheme = useCallback(() => {
+    const next = nextTheme(theme)
+    writeTheme(next)
+    trackThemeToggle(next, 'site')
+  }, [theme])
 
   return (
     <div className={styles.root}>
@@ -137,6 +172,16 @@ export function SiteShell({
               </button>
               <TerminalHint triggerRef={terminalRef} />
             </div>
+            <button
+              type="button"
+              className={styles.themeToggle}
+              onClick={toggleTheme}
+              title={`Switch to ${upcomingTheme} theme`}
+              aria-label={`Switch to ${upcomingTheme} theme`}
+              data-theme-current={theme}
+            >
+              <ThemeIcon theme={theme} />
+            </button>
           </div>
         </div>
       </header>

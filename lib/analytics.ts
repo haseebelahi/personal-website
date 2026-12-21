@@ -26,3 +26,8 @@ export function trackCommand(input: string, found: boolean): void {
 export function trackChatStart(agent: string): void {
   track('chat_start', { agent })
 }
+
+/** Records a theme change: which theme was selected, and where. */
+export function trackThemeToggle(to: string, surface: 'site' | 'terminal'): void {
+  track('theme_toggle', { to, surface })
+}

@@ -51,11 +51,12 @@ interface Harness {
   run(input: string): Promise<{ text: string; code: number; cwd: string }>
   cleared: number
   opened: string[]
+  left: number
   cwd: string
 }
 
 function harness(): Harness {
-  const state = { cwd: '/', oldpwd: '/', cleared: 0, opened: [] as string[] }
+  const state = { cwd: '/', oldpwd: '/', cleared: 0, opened: [] as string[], left: 0 }
   const registry = createRegistry()
 
   const effects: ShellEffects = {
@@ -73,7 +74,9 @@ function harness(): Harness {
       state.opened.push(url)
     },
     startChat() {},
-    leaveTerminal() {},
+    leaveTerminal() {
+      state.left++
+    },
   }
 
   const env: ShellEnv = {
@@ -105,6 +108,9 @@ function harness(): Harness {
     },
     get cwd() {
       return state.cwd
+    },
+    get left() {
+      return state.left
     },
   }
 }
@@ -259,4 +265,23 @@ test('help lists commands and explains one', async () => {
 
   const one = await sh.run('help grep')
   assert.match(one.text, /usage: grep/)
+})
+
+test('exit and its aliases log out and leave the terminal', async () => {
+  for (const word of ['exit', 'logout', 'quit']) {
+    const sh = harness()
+    const { text, code } = await sh.run(word)
+    assert.equal(code, 0)
+    assert.match(text, /logout/)
+    assert.doesNotMatch(text, /Process completed/)
+    assert.equal(sh.left, 0)
+    await new Promise((resolve) => setTimeout(resolve, 400))
+    assert.equal(sh.left, 1)
+  }
+})
+
+test('help exit describes leaving for the plain site', async () => {
+  const sh = harness()
+  const { text } = await sh.run('help exit')
+  assert.match(text, /return to the plain site/)
 })
