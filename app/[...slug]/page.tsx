@@ -4,7 +4,6 @@ import { notFound, permanentRedirect } from 'next/navigation'
 
 import { Markdown } from '@/components/output/Markdown'
 import { JsonLd } from '@/components/site/JsonLd'
-import { Portrait } from '@/components/site/Portrait'
 import { SiteShell } from '@/components/site/SiteShell'
 import { TerminalLink } from '@/components/site/TerminalLink'
 import { allContentSlugs, findBySlug, getNavigation } from '@/lib/content'
@@ -78,8 +77,6 @@ export default async function ContentPage({ params }: PageParams) {
 
   const title = typeof node.meta.title === 'string' ? node.meta.title : node.name
   const jsonLd = contentJsonLd(slug, node)
-  // The About page leads with the Braille portrait; every other page is text only.
-  const isAbout = slug.length === 1 && slug[0] === 'about'
   // Deep-links back into the shell with the equivalent command already run.
   const terminalHref = isDir(node)
     ? `/terminal?c=${encodeURIComponent(`ls ${node.path}`)}`
@@ -107,8 +104,6 @@ export default async function ContentPage({ params }: PageParams) {
             open in terminal ↗
           </TerminalLink>
         </header>
-
-        {isAbout ? <Portrait variant="about" /> : null}
 
         {isDir(node) ? (
           <>

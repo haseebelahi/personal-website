@@ -67,7 +67,7 @@ export default function Home() {
         <div className={styles.page}>
           <section className={styles.hero} data-terminal-hint-hero>
             <div className={styles.identity}>
-              <Portrait variant="hero" />
+              <Portrait />
               <div className={styles.identityText}>
                 <h1 className={styles.name}>Haseeb Elahi</h1>
                 <p className={styles.role}>
