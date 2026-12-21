@@ -66,8 +66,8 @@
   --tag-fg: #7c3aed;
   --tag-bg: rgba(124, 58, 237, 0.1);
 
-  /* Deep rust ink for the inverted Braille portrait: 8.91:1 on --bg. */
-  --portrait-ink: #7c2d12;
+  /* Warm dark-brown ink for the inverted Braille portrait: 14.87:1 on --bg. */
+  --portrait-ink: #431407;
 
   --selection: rgba(194, 65, 12, 0.2);
   --shadow-window: 0 24px 64px -18px rgba(0, 0, 0, 0.25);

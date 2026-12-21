@@ -58,12 +58,14 @@ const WHITE = 162
 const GAMMA = 0.66
 const SHARPEN = 2.0
 
-// Ink-on-paper levels for the inverted luminance. Black point rejects the
-// bright skin; white point saturates hair/beard; gamma darkens midtones so
-// shadow masses read solid while skin gets only light dither shading.
-const INK_BLACK = 148
-const INK_WHITE = 215
-const INK_GAMMA = 1.45
+// Ink-on-paper levels for the inverted luminance. Black point rejects most
+// of the bright skin; white point saturates hair/beard; a low gamma keeps
+// dark masses dense while skin gets only light dither shading. The inverted
+// art is sharpened more gently so it does not turn skin edges into noise.
+const INK_BLACK = 136
+const INK_WHITE = 186
+const INK_GAMMA = 0.35
+const INK_SHARPEN = 0.4
 
 // Braille dot bit for (dx ∈ 0..1, dy ∈ 0..3) inside one cell.
 const BITS = [
@@ -99,19 +101,19 @@ for (let i = 0; i < W * H; i++) {
   gray[i] = Math.round(lum * a)
   // Inverted: dark features become bright dots. Transparent pixels stay black
   // and the resized alpha below masks the whole outside so no dots can appear.
-  inkGray[i] = a > 0 ? Math.round(255 - lum) : 0
+  inkGray[i] = Math.round((255 - lum) * a)
   alphaBuf[i] = Math.round(a * 255)
 }
 
-const dotFilter = (channel) =>
+const dotFilter = (channel, sigma = SHARPEN) =>
   sharp(channel, { raw: { width: W, height: H, channels: 1 } })
-    .sharpen({ sigma: SHARPEN })
+    .sharpen({ sigma })
     .resize(DOT_W, DOT_H, { fit: 'fill', kernel: 'lanczos3' })
     .raw()
     .toBuffer({ resolveWithObject: true })
 
 const { data: small, info: sinfo } = await dotFilter(gray)
-const { data: inkSmall, info: iinfo } = await dotFilter(inkGray)
+const { data: inkSmall, info: iinfo } = await dotFilter(inkGray, INK_SHARPEN)
 const { data: maskSmall, info: minfo } = await sharp(alphaBuf, {
   raw: { width: W, height: H, channels: 1 },
 })
