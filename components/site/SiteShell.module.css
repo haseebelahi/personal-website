@@ -4,6 +4,8 @@
 .root {
   --shell-gutter: clamp(16px, 4vw, 40px);
 
+  position: relative;
+
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
@@ -133,6 +135,25 @@
 .terminalAnchor {
   position: relative;
   display: inline-flex;
+}
+
+.themeToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 10px;
+  color: var(--fg-dim);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.themeToggle svg {
+  display: block;
+}
+
+.themeToggle:hover {
+  color: var(--accent);
+  border-color: var(--accent-line);
 }
 
 /* Quiet but always present — the way out is never hidden, and never shouts. */
@@ -268,5 +289,24 @@
     min-width: 32px;
     padding: 6px 9px;
     font-size: var(--fs-base);
+  }
+}
+
+/* Retro: the shared tokens already repaint every plain-site surface in
+   phosphor green; a faint CRT scanline is the one site-only flourish. Disabled
+   for visitors who ask for reduced motion or higher contrast. */
+@media (prefers-reduced-motion: no-preference) and (prefers-contrast: no-preference) {
+  :global([data-theme='retro']) .root::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.18) 0 1px,
+      transparent 1px 3px
+    );
+    opacity: 0.35;
+    pointer-events: none;
   }
 }

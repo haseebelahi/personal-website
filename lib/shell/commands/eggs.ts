@@ -103,19 +103,16 @@ export const vim: Command = {
 
 export const exitCmd: Command = {
   name: 'exit',
-  summary: 'log out',
+  summary: 'log out and return to the plain site',
   hidden: true,
   aliases: ['logout', 'quit'],
-  run() {
+  run(ctx) {
+    // Let the logout line paint before handing back to the plain site.
+    const timer = setTimeout(() => ctx.effects.leaveTerminal(), 350)
+    void timer
     return ok({
       kind: 'lines',
-      lines: [
-        [span('logout', 'dim')],
-        [],
-        [{ text: '[Process completed]', tone: 'faint' }],
-        [],
-        [span('…except this one runs in your browser. close the tab, or keep going.', 'faint')],
-      ],
+      lines: [[span('logout', 'dim')]],
     })
   },
 }
