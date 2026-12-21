@@ -47,9 +47,22 @@ function Notice({ node }: { node: Extract<OutputNode, { kind: 'notice' }> }) {
 function Split({ node }: { node: Extract<OutputNode, { kind: 'split' }> }) {
   return (
     <div className={styles.split}>
-      <pre className={`${styles.art} ${node.leftTone ? styles[`tone-${node.leftTone}`] : ''}`}>
+      <pre
+        className={`${styles.art} ${styles.artLight} ${
+          node.leftTone ? styles[`tone-${node.leftTone}`] : ''
+        }`}
+      >
         {node.left.join('\n')}
       </pre>
+      {node.leftInk ? (
+        <pre
+          className={`${styles.art} ${styles.artInk} ${
+            node.leftTone ? styles[`tone-${node.leftTone}`] : ''
+          }`}
+        >
+          {node.leftInk.join('\n')}
+        </pre>
+      ) : null}
       <Lines lines={node.right} />
     </div>
   )

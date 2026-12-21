@@ -194,6 +194,19 @@
   line-height: var(--braille-lh);
 }
 
+.split .artInk {
+  display: none;
+  color: var(--portrait-ink);
+}
+
+:global([data-theme='light']) .split .artLight {
+  display: none;
+}
+
+:global([data-theme='light']) .split .artInk {
+  display: block;
+}
+
 /* --- Assistant start screen --------------------------------------------- */
 
 .agentBox {

@@ -58,7 +58,14 @@ export type OutputNode =
    * fall outside the mono font's metrics — padding by character count leaves
    * the right column visibly ragged, so the two columns must be real elements.
    */
-  | { kind: 'split'; left: string[]; right: Span[][]; leftTone?: Tone }
+  | {
+      kind: 'split'
+      left: string[]
+      /** Inverted art shown by CSS in the light theme. */
+      leftInk?: string[]
+      right: Span[][]
+      leftTone?: Tone
+    }
   /** A single call-out line, optionally with a follow-up hint. */
   | { kind: 'notice'; tone: Tone; text: string; hint?: string }
   /** The bordered start screen shown when entering an assistant mode. */
