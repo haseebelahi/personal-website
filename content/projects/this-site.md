@@ -1,9 +1,9 @@
 ---
 title: this-site
-description: The site you are looking at — a personal website that presents as a shell.
-order: 3
+description: The site you are looking at — plain pages up front, a working shell behind them.
+order: 4
 tags: [Next.js, React, TypeScript]
-repo: https://github.com/haseebelahi/personal-website-haseeb
+repo: https://github.com/haseebelahi/personal-website
 status: active
 ---
 
@@ -11,8 +11,8 @@ status: active
 
 You're looking at it.
 
-A personal site that presents as a shell. There is no navigation bar; there is
-a prompt. `ls` lists content, `cat` prints it, `code` opens it in an editor,
+A personal site with two faces: plain pages for reading, and a terminal at
+[/terminal](/terminal) for poking around. In there, `ls` lists content, `cat` prints it, `code` opens it in an editor,
 and `claude` is a model briefed on everything here that can drive the terminal
 on your behalf.
 
@@ -33,7 +33,7 @@ evidence than a page that lists "React, TypeScript".
 - **The model has tools.** `claude` can call `open_editor` and actually open a
   file in front of you. Tool results are actions the terminal already knows how
   to run, so the model can't do anything the client couldn't.
-- **Monaco is self-hosted and lazy.** The initial page is ~206KB gzipped; the
-  editor's 654KB only arrives if you run `code`.
+- **Monaco is self-hosted and lazy.** The terminal's initial JavaScript is
+  ~214KB gzipped; the editor's 655KB only arrives if you open a file's source.
 
 Try `rm -rf /`.

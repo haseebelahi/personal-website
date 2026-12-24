@@ -23,17 +23,23 @@ and influence how we build.
 
 Most of my focus is **making engineering AI-native**: building the
 infrastructure, agents and practices that let a team ship faster with AI, and
-putting AI automation into the product where it removes real manual work.
+putting AI into the product where it removes real manual work. Lately that has
+been three things.
 
-In practice that has meant a parallel-agent orchestration platform with every
-developer onboarded onto it, a shared skills library so coding agents follow
-consistent codebase-aware playbooks, document-processing agents used across
-several teams, and a propose-not-execute support agent that investigates code
-and data and hands a human a remediation package to approve.
+**A data platform run by agents.** It reads university websites and turns them
+into structured admissions data: courses, entry requirements, fees, deadlines
+and scholarships. Every value keeps the quote and page it came from. If the
+system can't verify a value, it holds it back.
 
-I also own the boring half that makes any of it work — a typed, tenant-scoped
-data-access layer, service-to-service auth with short-lived signed JWTs, and
-framework-level multi-tenancy enforcement.
+**Document AI and eligibility checks.** Student documents are sorted, read and
+checked against a course's entry requirements, so the operations team starts
+from an answer with its evidence attached. I spend as much time on the
+evaluation sets as on the prompts.
+
+**One workspace for engineers and their agents.** One command sets up our main
+apps on a laptop, and shared guardrails decide what a coding agent may do
+without asking. I also moved separate API and web repositories into monorepos,
+so a change that spans both is one pull request.
 
 ## Before that
 
