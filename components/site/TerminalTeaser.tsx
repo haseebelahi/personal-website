@@ -21,7 +21,7 @@ const STEPS: { cmd: string; out: string }[] = [
   { cmd: 'cat about.md', out: 'Most of my focus is making engineering AI-native.' },
   {
     cmd: 'claude "what does he work on?"',
-    out: 'Agent orchestration, document agents, and a support agent that proposes fixes.',
+    out: 'A data platform run by agents, document AI, and a workspace for coding agents.',
   },
 ]
 
