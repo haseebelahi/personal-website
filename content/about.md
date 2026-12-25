@@ -33,10 +33,13 @@ is working.
 eligibility, so our operations teams start from a reasoned answer and spend
 their time on the decision. It shows its evidence and says when it can't tell.
 
-**Process automation.** I look for slow, manual work in our internal processes
-and operations, and build the automation that replaces it. The biggest piece is
-the engine that processes and submits student applications. It is core
-technology for Manifest, and I'm one of the people building it.
+**Process automation.** Good automation depends on where you draw the line
+between agents and plain code. Agents handle the steps that need judgement.
+Deterministic code handles everything that has to be right every time. Getting
+that split right is what makes an automation powerful and still reliable and
+affordable to run. I apply it to our internal operations, and to the engine that
+processes and submits student applications, which is core technology for
+Manifest.
 
 **Data we can trust, at scale.** Good guidance for students depends on accurate
 admissions data, and that has always been slow, manual work. I'm building the
