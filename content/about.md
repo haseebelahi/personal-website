@@ -1,12 +1,12 @@
 ---
 title: About
 name: Haseeb Elahi
-description: Senior Staff Engineer building AI systems at Manifest Global and leading AI across engineering.
-tagline: I build AI systems for education — agents, the data behind them, and the tooling our engineers use to ship. I also guide how we use AI across engineering.
+description: Senior Staff Engineer building AI systems and automation at Manifest Global, and guiding architecture and AI across engineering.
+tagline: I build AI systems and automation for education. I also help guide our architecture, the health of our engineering, and how we use AI.
 order: 1
 role: Senior Staff Engineer
 location: Lahore, Pakistan
-stack: [TypeScript, Ruby, Python, Rails, Angular]
+stack: [AI Agents, LLM Evaluation, AI-Native Engineering, Process Automation, System Architecture, Engineering Security]
 since: 2017
 ---
 
@@ -16,9 +16,10 @@ Senior staff engineer, ~10 years in. Currently at **Manifest Global**, working a
 its brands — Cialfo, BridgeU, Kaaiser and Explore — on EdTech products used by
 thousands of schools, counsellors and students.
 
-Most of my job is hands-on: designing, writing and shipping AI systems. The rest
-is looking after AI across engineering, where I help our teams decide how to
-build with it and set the policy we work to.
+Most of my job is hands-on: designing, writing and shipping AI systems and
+automation. The rest is staff engineering in the wider sense: guiding
+architecture and design, looking after how we use AI, and keeping engineering
+healthy as we grow.
 
 ## What I'm doing now
 
@@ -32,10 +33,20 @@ is working.
 eligibility, so our operations teams start from a reasoned answer and spend
 their time on the decision. It shows its evidence and says when it can't tell.
 
+**Process automation.** I look for slow, manual work in our internal processes
+and operations, and build the automation that replaces it. The biggest piece is
+the engine that processes and submits student applications. It is core
+technology for Manifest, and I'm one of the people building it.
+
 **Data we can trust, at scale.** Good guidance for students depends on accurate
 admissions data, and that has always been slow, manual work. I'm building the
 platform where agents collect it and keep it current, with every value
 traceable to its source.
+
+**Architecture and engineering health.** I give oversight on the architecture
+and design decisions our teams are making, and on the overall health of
+engineering, including security and efficiency. Part of that is thinking ahead,
+so what we build today still fits what we'll need next.
 
 ## Before that
 

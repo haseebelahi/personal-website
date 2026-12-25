@@ -2,9 +2,9 @@
 title: Manifest Global
 role: Staff Engineer → Senior Staff Engineer
 period: Apr 2024 — present
-description: Building AI systems for four EdTech brands, and leading AI across engineering.
+description: Building AI systems and automation for four EdTech brands, and guiding architecture and AI across engineering.
 order: 1
-tags: [TypeScript, Ruby, Python, LLM agents, Evals, Platform]
+tags: [AI agents, LLM evaluation, Process automation, System architecture, TypeScript, Ruby, Python]
 ---
 
 # Manifest Global — Staff Engineer, now Senior Staff Engineer
@@ -16,8 +16,8 @@ brands — **Cialfo, BridgeU, Kaaiser and Explore** — on products used by
 thousands of schools, counsellors and students.
 
 Most of my job is **hands-on**: designing, writing and shipping the systems
-below. Alongside that I look after AI across engineering, covering strategy,
-standards and policy.
+below. Alongside that I guide architecture and design decisions, look after AI
+strategy and policy, and keep an eye on the overall health of engineering.
 
 ## AI-native engineering
 
@@ -48,6 +48,16 @@ AI takes on repetitive judgement. People keep the decision.
 - **Evaluation.** Changes are tested against reviewed answers and past
   decisions. The AI shows its evidence and says when it can't tell.
 
+## Process automation
+
+I look for slow, manual work in our internal processes and operations, and build
+the automation that replaces it.
+
+- **Application engine.** I contribute to the engine that **processes and
+  submits student applications**, which is core technology for Manifest.
+- **Internal operations.** I find the repetitive steps worth automating, then
+  build and ship the replacement.
+
 ## Trusted data at scale
 
 I build and lead the platform that uses agents to collect university admissions
@@ -61,10 +71,12 @@ fees, deadlines and scholarships.
 - **Controlled release.** I built the path into the product, where the data team
   reviews what changed, decides what goes live, and can turn it back off.
 
-## Platform foundations
+## Architecture and engineering health
 
-AI at this scale needs a platform that can carry it.
-
+- **Oversight.** I review and guide the architecture and design decisions our
+  teams are making.
+- **Health.** I look after how engineering is doing overall, including security
+  and efficiency, and plan for what we will need next.
 - Set the strategy for **one source of truth** for reference data across
   separately built products.
 - Designed the **service-to-service auth model**: layered service and user
