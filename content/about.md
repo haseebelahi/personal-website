@@ -16,9 +16,9 @@ Senior staff engineer, ~10 years in. Currently at **Manifest Global**, working a
 its brands — Cialfo, BridgeU, Kaaiser and Explore — on EdTech products used by
 thousands of schools, counsellors and students.
 
-I lead AI across engineering. I set the direction and the final policy, both for
-how our teams build with AI and for how it goes into the product. I also stay
-hands-on, because policy is better when its author has to ship under it.
+I look after AI across engineering: how our teams build with it, and how it goes
+into the product. That includes setting the policy for both. I still spend a lot
+of my time building.
 
 ## What I'm doing now
 
