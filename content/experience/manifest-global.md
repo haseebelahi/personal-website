@@ -37,16 +37,14 @@ faster delivery, without quality paying for it.
 
 ## AI in the product
 
-AI takes on repetitive judgement. People keep the decision.
+I build AI features that take repetitive work off our teams and leave the
+decision with people.
 
-- **Admissions operations.** I build the AI that reads student documents and
-  checks eligibility against a course's requirements, so the team starts from a
-  reasoned answer instead of a blank form.
-- **Support.** An agent investigates code and data and **proposes a fix for a
-  person to approve**. I built the tenant-scoped data-access layer that makes it
-  safe to point at production data.
-- **Evaluation.** Changes are tested against reviewed answers and past
-  decisions. The AI shows its evidence and says when it can't tell.
+- **Admissions operations.** AI that reads student documents and checks
+  eligibility against a course's requirements.
+- **Support.** The tenant-scoped data-access layer behind an agent that
+  investigates issues and proposes fixes for a person to approve.
+- **Evaluation.** Measuring the quality of our AI features as they change.
 
 ## Process automation
 
@@ -64,12 +62,11 @@ I build and lead the platform that uses agents to collect university admissions
 data from official sources and keep it current: courses, entry requirements,
 fees, deadlines and scholarships.
 
-- **Evidence or nothing.** Code checks each quote a model gives against the
-  source page. What can't be verified is withheld.
-- **Built to run without heroics.** The system keeps what it learns about each
-  source, so a refresh is routine and starts from what the last one learned.
-- **Controlled release.** I built the path into the product, where the data team
-  reviews what changed, decides what goes live, and can turn it back off.
+- **Data quality.** Making agent-collected data accurate enough to rely on.
+- **Scale.** Keeping it fresh across many universities without manual effort
+  growing with it.
+- **Into the product.** The tools our data team uses to review changes and
+  release them.
 
 ## Architecture and engineering health
 

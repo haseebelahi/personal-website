@@ -31,7 +31,7 @@ is working.
 
 **AI in the product.** I build AI that reads student documents and checks
 eligibility, so our operations teams start from a reasoned answer and spend
-their time on the decision. It shows its evidence and says when it can't tell.
+their time on the decision.
 
 **Process automation.** I build automations that combine agentic and
 deterministic systems, working on the balance between the two so they are
@@ -41,8 +41,7 @@ technology for Manifest.
 
 **Data we can trust, at scale.** Good guidance for students depends on accurate
 admissions data, and that has always been slow, manual work. I'm building the
-platform where agents collect it and keep it current, with every value
-traceable to its source.
+platform where agents collect it and keep it current.
 
 **Architecture and engineering health.** I give oversight on the architecture
 and design decisions our teams are making, and on the overall health of
