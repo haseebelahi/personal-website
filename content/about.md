@@ -1,8 +1,8 @@
 ---
 title: About
 name: Haseeb Elahi
-description: Senior staff engineer building the agent infrastructure an EdTech platform ships on.
-tagline: Most of my focus is making engineering AI-native — building the agents, tooling and platform that let a team ship faster with AI.
+description: Senior Staff Engineer leading AI across engineering at Manifest Global, from how teams build to what ships in the product.
+tagline: I look after AI across engineering, helping our teams decide how to build with it and where it belongs in the product.
 order: 1
 role: Senior Staff Engineer
 location: Lahore, Pakistan
@@ -16,24 +16,28 @@ Senior staff engineer, ~10 years in. Currently at **Manifest Global**, working a
 its brands — Cialfo, BridgeU, Kaaiser and Explore — on EdTech products used by
 thousands of schools, counsellors and students.
 
-My job is to set technical direction, raise the bar on architecture and tooling,
-and influence how we build.
+I look after AI across engineering: how our teams build with it, and how it goes
+into the product. That includes setting the policy for both. I still spend a lot
+of my time building.
 
 ## What I'm doing now
 
-Most of my focus is **making engineering AI-native**: building the
-infrastructure, agents and practices that let a team ship faster with AI, and
-putting AI automation into the product where it removes real manual work.
+**AI-native engineering.** The goal is a reliable software factory: engineers
+and agents delivering together, faster, with quality holding steady as volume
+grows. I help our teams decide how agents work in our codebases, what they can
+do on their own and where a person has to sign off. Then we measure whether
+delivery is actually improving.
 
-In practice that has meant a parallel-agent orchestration platform with every
-developer onboarded onto it, a shared skills library so coding agents follow
-consistent codebase-aware playbooks, document-processing agents used across
-several teams, and a propose-not-execute support agent that investigates code
-and data and hands a human a remediation package to approve.
+**AI in the product.** I help our teams decide where AI belongs in what we
+sell and run, and what it has to prove before people rely on it. The aim is to take repetitive
+judgement off our operations teams while keeping them in charge of the
+decision. That means showing evidence, admitting uncertainty, and passing an
+evaluation before release.
 
-I also own the boring half that makes any of it work — a typed, tenant-scoped
-data-access layer, service-to-service auth with short-lived signed JWTs, and
-framework-level multi-tenancy enforcement.
+**Data we can trust, at scale.** Good guidance for students depends on accurate
+admissions data, and that has always been slow, manual work. I'm helping
+us move to agents that collect it and keep it current, with every value traceable
+to its source. It is the foundation the rest of our AI builds on.
 
 ## Before that
 
