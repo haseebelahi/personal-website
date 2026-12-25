@@ -15,22 +15,22 @@ Manifest Global is a Singapore-based education company. I work across its
 brands — **Cialfo, BridgeU, Kaaiser and Explore** — on products used by
 thousands of schools, counsellors and students.
 
-I lead all AI efforts in engineering. That covers **strategy, standards and
-final policy**, for engineering workflows and for AI in the product. I also
-build a good part of it myself.
+I look after AI across engineering. That covers **strategy, standards and
+policy**, for engineering workflows and for AI in the product. I also build a
+good part of it myself.
 
 ## AI-native engineering
 
 The aim is a **reliable software factory**: more developer productivity and
 faster delivery, without quality paying for it.
 
-- **Policy.** I set how coding agents are used across engineering: what they may
+- **Policy.** I help our teams decide how coding agents are used: what they may
   do alone, what needs a person's approval, which models we use and what we
   spend on them.
 - **A common way of working.** Every engineer and agent works from the same
   environment, playbooks and quality gates, so good practice doesn't depend on
   who, or what, wrote the code.
-- **Adoption.** I took the engineering team from a pilot of parallel coding
+- **Adoption.** I helped the engineering team go from a pilot of parallel coding
   agents to every developer being onboarded.
 - **Measurement.** An engineering velocity dashboard with **DORA metrics** and
   review times shows whether we are getting faster, and where work gets stuck.

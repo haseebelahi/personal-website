@@ -2,7 +2,7 @@
 title: About
 name: Haseeb Elahi
 description: Senior Staff Engineer leading AI across engineering at Manifest Global, from how teams build to what ships in the product.
-tagline: I lead AI across engineering — how our teams build with it, where it belongs in the product, and the standard it has to meet.
+tagline: I look after AI across engineering, helping our teams decide how to build with it and where it belongs in the product.
 order: 1
 role: Senior Staff Engineer
 location: Lahore, Pakistan
@@ -24,19 +24,19 @@ of my time building.
 
 **AI-native engineering.** The goal is a reliable software factory: engineers
 and agents delivering together, faster, with quality holding steady as volume
-grows. I decide how agents work in our codebases, what they can do on their own
-and where a person has to sign off. Then I measure whether delivery is actually
-improving.
+grows. I help our teams decide how agents work in our codebases, what they can
+do on their own and where a person has to sign off. Then we measure whether
+delivery is actually improving.
 
-**AI in the product.** I decide where AI belongs in what we sell and run, and
-what it has to prove before people rely on it. The aim is to take repetitive
+**AI in the product.** I help our teams decide where AI belongs in what we
+sell and run, and what it has to prove before people rely on it. The aim is to take repetitive
 judgement off our operations teams while keeping them in charge of the
 decision. That means showing evidence, admitting uncertainty, and passing an
 evaluation before release.
 
 **Data we can trust, at scale.** Good guidance for students depends on accurate
-admissions data, and that has always been slow, manual work. I'm leading the
-move to agents that collect it and keep it current, with every value traceable
+admissions data, and that has always been slow, manual work. I'm helping
+us move to agents that collect it and keep it current, with every value traceable
 to its source. It is the foundation the rest of our AI builds on.
 
 ## Before that

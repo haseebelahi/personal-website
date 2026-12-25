@@ -41,7 +41,7 @@ export const metadata: Metadata = {
  * `content/` is owned by the content pipeline; move to frontmatter if wanted.
  */
 const TAGLINE =
-  'I lead AI across engineering — how our teams build with it, where it belongs in the product, and the standard it has to meet.'
+  'I look after AI across engineering, helping our teams decide how to build with it and where it belongs in the product.'
 
 function filesIn(path: string): VFile[] {
   const node = lookup(getFilesystem(), path)
