@@ -18,10 +18,10 @@ import styles from './TerminalTeaser.module.css'
 
 const STEPS: { cmd: string; out: string }[] = [
   { cmd: 'ls projects', out: 'claudia  life-os  psx-portfolio-cli  this-site' },
-  { cmd: 'cat about.md', out: 'Most of my job is hands-on: building AI systems.' },
+  { cmd: 'cat about.md', out: 'Most of my job is hands-on: building AI systems and automation.' },
   {
     cmd: 'claude "what does he work on?"',
-    out: 'He builds AI for the product, the data platform behind it, and the tooling engineers ship with.',
+    out: 'He builds AI systems and automation, and helps guide architecture and engineering health.',
   },
 ]
 

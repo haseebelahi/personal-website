@@ -49,12 +49,19 @@ export const neofetch: Command = {
   run(ctx: CommandContext) {
     const meta = identity(ctx.root)
     const counts = countTree(ctx.root)
-    const stack = Array.isArray(meta.stack) ? meta.stack.join(' · ') : '—'
+    // One long line would push this column under the portrait, so the skills are
+    // broken into short rows: two per line, or one on a phone.
+    const skills = Array.isArray(meta.stack) ? meta.stack.map(String) : ['—']
+    const perLine = ctx.env.viewportWidth < 640 ? 1 : 2
+    const skillRows: [string, string][] = []
+    for (let i = 0; i < skills.length; i += perLine) {
+      skillRows.push([i === 0 ? 'Skills' : ' ', skills.slice(i, i + perLine).join(' · ')])
+    }
 
     const rows: [string, string][] = [
       ['Role', typeof meta.role === 'string' ? meta.role : '—'],
       ['Location', typeof meta.location === 'string' ? meta.location : '—'],
-      ['Stack', stack],
+      ...skillRows,
       ['', ''],
       ['OS', 'haseeb.os 1.0 (browser)'],
       ['Shell', 'haseeb-sh 1.0'],
