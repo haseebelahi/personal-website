@@ -6,7 +6,7 @@ tagline: I build AI systems and automation for education. I also help guide our 
 order: 1
 role: Senior Staff Engineer
 location: Lahore, Pakistan
-stack: [AI Agents, LLM Evaluation, AI-Native Engineering, Process Automation, System Architecture, Engineering Security]
+stack: [AI Agents, LLM Evaluation, AI-Native Engineering, Process Automation, System Architecture, Developer Productivity]
 since: 2017
 ---
 
