@@ -50,18 +50,13 @@ AI takes on repetitive judgement. People keep the decision.
 
 ## Process automation
 
-The work is in **drawing the line between agentic and deterministic systems**.
-Agents alone are flexible, but costly and hard to predict. Code alone is cheap
-and dependable, but stops at the first case nobody planned for.
+I work on finding the balance between **agentic and deterministic systems**, to
+build automations that are powerful, reliable and budget friendly.
 
-- **Agents where judgement is needed.** They read, interpret and deal with the
-  cases that don't fit a rule.
-- **Code where the answer must be the same every time.** Rules, checks and
-  final actions stay deterministic, which keeps results reliable and model
-  spend low.
-- **Where it runs.** I help build the engine that **processes and submits
-  student applications**, core technology for Manifest, and automate manual
-  steps across our internal operations.
+- **Application engine.** I contribute to the engine that processes and submits
+  student applications, core technology for Manifest.
+- **Internal operations.** I find and build automation opportunities across our
+  internal processes.
 
 ## Trusted data at scale
 
