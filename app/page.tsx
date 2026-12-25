@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Haseeb Elahi — Senior Staff Engineer',
     description:
-      'Senior staff engineer in Lahore, Pakistan, leading AI across engineering at Manifest Global. Projects, experience, writing and contact.',
+      'Senior staff engineer in Lahore, Pakistan, building AI systems and leading AI across engineering at Manifest Global. Projects, experience, writing and contact.',
     url: '/',
     type: 'website',
     images: ['/opengraph-image'],
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
  * `content/` is owned by the content pipeline; move to frontmatter if wanted.
  */
 const TAGLINE =
-  'I look after AI across engineering, helping our teams decide how to build with it and where it belongs in the product.'
+  'I build AI systems for education — agents, the data behind them, and the tooling our engineers use to ship. I also guide how we use AI across engineering.'
 
 function filesIn(path: string): VFile[] {
   const node = lookup(getFilesystem(), path)
