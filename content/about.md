@@ -1,8 +1,8 @@
 ---
 title: About
 name: Haseeb Elahi
-description: Senior staff engineer building the agent infrastructure an EdTech platform ships on.
-tagline: Most of my focus is making engineering AI-native — building the agents, tooling and platform that let a team ship faster with AI.
+description: Senior Staff Engineer leading AI across engineering at Manifest Global, from how teams build to what ships in the product.
+tagline: I lead AI across engineering — how our teams build with it, where it belongs in the product, and the standard it has to meet.
 order: 1
 role: Senior Staff Engineer
 location: Lahore, Pakistan
@@ -16,30 +16,28 @@ Senior staff engineer, ~10 years in. Currently at **Manifest Global**, working a
 its brands — Cialfo, BridgeU, Kaaiser and Explore — on EdTech products used by
 thousands of schools, counsellors and students.
 
-My job is to set technical direction, raise the bar on architecture and tooling,
-and influence how we build.
+I lead AI across engineering. I set the direction and the final policy, both for
+how our teams build with AI and for how it goes into the product. I also stay
+hands-on, because policy is better when its author has to ship under it.
 
 ## What I'm doing now
 
-Most of my focus is **making engineering AI-native**: building the
-infrastructure, agents and practices that let a team ship faster with AI, and
-putting AI into the product where it removes real manual work. Lately that has
-been three things.
+**AI-native engineering.** The goal is a reliable software factory: engineers
+and agents delivering together, faster, with quality holding steady as volume
+grows. I decide how agents work in our codebases, what they can do on their own
+and where a person has to sign off. Then I measure whether delivery is actually
+improving.
 
-**A data platform run by agents.** It reads university websites and turns them
-into structured admissions data: courses, entry requirements, fees, deadlines
-and scholarships. Every value keeps the quote and page it came from. If the
-system can't verify a value, it holds it back.
+**AI in the product.** I decide where AI belongs in what we sell and run, and
+what it has to prove before people rely on it. The aim is to take repetitive
+judgement off our operations teams while keeping them in charge of the
+decision. That means showing evidence, admitting uncertainty, and passing an
+evaluation before release.
 
-**Document AI and eligibility checks.** Student documents are sorted, read and
-checked against a course's entry requirements, so the operations team starts
-from an answer with its evidence attached. I spend as much time on the
-evaluation sets as on the prompts.
-
-**One workspace for engineers and their agents.** One command sets up our main
-apps on a laptop, and shared guardrails decide what a coding agent may do
-without asking. I also moved separate API and web repositories into monorepos,
-so a change that spans both is one pull request.
+**Data we can trust, at scale.** Good guidance for students depends on accurate
+admissions data, and that has always been slow, manual work. I'm leading the
+move to agents that collect it and keep it current, with every value traceable
+to its source. It is the foundation the rest of our AI builds on.
 
 ## Before that
 
