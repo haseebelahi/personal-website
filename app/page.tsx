@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Haseeb Elahi — Senior Staff Engineer',
     description:
-      'Senior staff engineer in Lahore, Pakistan, building AI systems and leading AI across engineering at Manifest Global. Projects, experience, writing and contact.',
+      'Senior staff engineer in Lahore, Pakistan, putting AI to work in the product and in how engineers build it at Manifest Global. Projects, experience, writing and contact.',
     url: '/',
     type: 'website',
     images: ['/opengraph-image'],
