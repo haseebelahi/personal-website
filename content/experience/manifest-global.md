@@ -2,7 +2,7 @@
 title: Manifest Global
 role: Staff Engineer → Senior Staff Engineer
 period: Apr 2024 — present
-description: Building AI systems and automation for four EdTech brands, and guiding architecture and AI across engineering.
+description: Putting AI to work in the product and in how engineers build it, and guiding architecture across four EdTech brands.
 order: 1
 tags: [AI agents, LLM evaluation, Process automation, System architecture, TypeScript, Ruby, Python]
 ---

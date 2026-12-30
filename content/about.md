@@ -1,7 +1,7 @@
 ---
 title: About
 name: Haseeb Elahi
-description: Senior Staff Engineer building AI systems and automation at Manifest Global, and guiding architecture and AI across engineering.
+description: Senior Staff Engineer at Manifest Global, putting AI to work in the product and in how engineers build it.
 tagline: "I put AI to work in two places: the products we ship, and the way our engineers build them."
 order: 1
 role: Senior Staff Engineer
@@ -16,10 +16,9 @@ Senior staff engineer, ~10 years in. Currently at **Manifest Global**, working a
 its brands — Cialfo, BridgeU, Kaaiser and Explore — on EdTech products used by
 thousands of schools, counsellors and students.
 
-Most of my job is hands-on: designing, writing and shipping AI systems and
-automation. The rest is staff engineering in the wider sense: guiding
-architecture and design, looking after how we use AI, and keeping engineering
-healthy as we grow.
+Most of my job is hands-on: designing, building and shipping. The rest is staff
+engineering in the wider sense: guiding architecture and design, looking after
+how we use AI, and keeping engineering healthy as we grow.
 
 ## What I'm doing now
 
