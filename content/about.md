@@ -2,7 +2,7 @@
 title: About
 name: Haseeb Elahi
 description: Senior Staff Engineer building AI systems and automation at Manifest Global, and guiding architecture and AI across engineering.
-tagline: I build AI systems and automation for education. I also help guide our architecture, the health of our engineering, and how we use AI.
+tagline: "I put AI to work in two places: the products we ship, and the way our engineers build them."
 order: 1
 role: Senior Staff Engineer
 location: Lahore, Pakistan
